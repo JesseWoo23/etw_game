@@ -1,0 +1,13 @@
+#pragma once
+
+#include "common.hpp"
+#include "tiny_ecs.hpp"
+#include "render_system.hpp"
+
+// These are hardcoded to the dimensions of the entity texture
+// BB = bounding box
+const float FISH_BB_WIDTH  = 0.6f * 165.f;
+const float FISH_BB_HEIGHT = 0.6f * 165.f;
+
+// the prey
+Entity createFish(RenderSystem* renderer, vec2 position);
