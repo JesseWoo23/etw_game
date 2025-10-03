@@ -13,12 +13,14 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 
 	// Initialize the position, scale, and physics components
 	auto& motion = registry.motions.emplace(entity);
-	motion.angle = 0.f;
 	motion.velocity = { 50, 0 };
-	motion.position = position;
+
+	auto& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = position;
 
 	// Setting initial values, scale is negative to make it face the opposite way
-	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+	inspace.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
 
 	registry.renderRequests.insert(
 		entity,

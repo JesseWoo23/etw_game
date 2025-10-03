@@ -3,22 +3,22 @@
 #include "world_init.hpp"
 
 // Returns the local bounding coordinates scaled by the current size of the entity
-vec2 get_bounding_box(const Motion& motion)
+vec2 get_bounding_box(const InSpace& inspace)
 {
 	// abs is to avoid negative scale due to the facing direction.
-	return { abs(motion.scale.x), abs(motion.scale.y) };
+	return { abs(inspace.scale.x), abs(inspace.scale.y) };
 }
 
 // This is a SUPER APPROXIMATE check that puts a circle around the bounding boxes and sees
 // if the center point of either object is inside the other's bounding-box-circle. You can
 // surely implement a more accurate detection
-bool collides(const Motion& motion1, const Motion& motion2)
+bool collides(const InSpace& inspace1, const InSpace& inspace2)
 {
-	vec2 dp = motion1.position - motion2.position;
+	vec2 dp = inspace1.position - inspace2.position;
 	float dist_squared = dot(dp,dp);
-	const vec2 other_bonding_box = get_bounding_box(motion1) / 2.f;
+	const vec2 other_bonding_box = get_bounding_box(inspace1) / 2.f;
 	const float other_r_squared = dot(other_bonding_box, other_bonding_box);
-	const vec2 my_bonding_box = get_bounding_box(motion2) / 2.f;
+	const vec2 my_bonding_box = get_bounding_box(inspace2) / 2.f;
 	const float my_r_squared = dot(my_bonding_box, my_bonding_box);
 	const float r_squared = max(other_r_squared, my_r_squared);
 	if (dist_squared < r_squared)
@@ -37,19 +37,19 @@ void PhysicsSystem::step(float elapsed_ms)
 	}
 
 	// Check for collisions between all moving entities
-    ComponentContainer<Motion> &motion_container = registry.motions;
-	for(uint i = 0; i<motion_container.components.size(); i++)
+	ComponentContainer<InSpace>& inspaces_container = registry.inspaces;
+	for(uint i = 0; i<inspaces_container.components.size(); i++)
 	{
-		Motion& motion_i = motion_container.components[i];
-		Entity entity_i = motion_container.entities[i];
+		InSpace& inspace_i = inspaces_container.components[i];
+		Entity entity_i = inspaces_container.entities[i];
 		
 		// note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
-		for(uint j = i+1; j<motion_container.components.size(); j++)
+		for(uint j = i+1; j<inspaces_container.components.size(); j++)
 		{
-			Motion& motion_j = motion_container.components[j];
-			if (collides(motion_i, motion_j))
+			InSpace& inspace_j = inspaces_container.components[j];
+			if (collides(inspace_i, inspace_j))
 			{
-				Entity entity_j = motion_container.entities[j];
+				Entity entity_j = inspaces_container.entities[j];
 				// Create a collisions event
 				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
 				registry.collisions.emplace_with_duplicates(entity_i, entity_j);

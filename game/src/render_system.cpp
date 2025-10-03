@@ -8,14 +8,14 @@
 void RenderSystem::drawTexturedMesh(Entity entity,
 									const mat3 &projection)
 {
-	Motion &motion = registry.motions.get(entity);
+	InSpace &inspace = registry.inspaces.get(entity);
 	// Transformation code, see Rendering and Transformation in the template
 	// specification for more info Incrementally updates transformation matrix,
 	// thus ORDER IS IMPORTANT
 	Transform transform;
-	transform.translate(motion.position);
-    transform.rotate(motion.angle);
-	transform.scale(motion.scale);
+	transform.translate(inspace.position);
+    transform.rotate(inspace.angle);
+	transform.scale(inspace.scale);
 	// !!! TODO A1: add rotation to the chain of transformations, mind the order
 	// of transformations
 
