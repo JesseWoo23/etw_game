@@ -116,6 +116,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	while (registry.debugComponents.entities.size() > 0)
 	    registry.remove_all_components_of(registry.debugComponents.entities.back());
 
+	for (int i = (int)registry.motions.components.size() - 1; i >= 0; --i) {
+		Motion& motion = registry.motions.components[i];
+		Entity e = registry.motions.entities[i];
+		InSpace& is = registry.inspaces.get(e);
+
+		is.position.x += motion.velocity.x;
+	}
+
 	return true;
 }
 
@@ -133,7 +141,7 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	createFish(renderer, vec2(window_width_px / 2, window_height_px / 2));
+	createFish(renderer, vec2(window_width_px-250, window_height_px / 2));
 }
 
 // Compute collisions between entities
@@ -144,6 +152,14 @@ void WorldSystem::handle_collisions() {
 		// The entity and its collider
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
+
+
+		if (registry.terrains.has(entity)) {
+			if (registry.motions.has(entity_other)) {
+				std::cout << "hit" << std::endl;
+			}
+
+		}
 
 		// for now, we are only interested in collisions that involve the salmon
 		if (registry.players.has(entity)) {
@@ -167,10 +183,13 @@ bool WorldSystem::is_over() const {
 
 // On key callback
 void WorldSystem::on_key(int key, int, int action, int mod) {
+	if (action == GLFW_RELEASE && key == GLFW_KEY_SPACE) {
+		createTerrain(renderer, { window_width_px / 2, window_height_px / 2 }, { window_width_px / 2 + 50, window_height_px / 2 + 100 });
+	}
+
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		exit(0);
 	}
-
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {

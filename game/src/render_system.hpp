@@ -23,8 +23,8 @@ class RenderSystem {
 	// Make sure these paths remain in sync with the associated enumerators.
 	// Associated id with .obj path
 	const std::vector < std::pair<GEOMETRY_BUFFER_ID, std::string>> mesh_paths =
-	{
-		
+	{	
+		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::TERRAIN, mesh_path("block.obj"))
 		  // specify meshes of other assets here
 	};
 

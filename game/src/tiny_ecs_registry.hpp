@@ -21,6 +21,7 @@ public:
 	ComponentContainer<DebugComponent> debugComponents;
 	ComponentContainer<vec3> colors;
 	ComponentContainer<InSpace> inspaces;
+	ComponentContainer<Terrain> terrains;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -37,6 +38,7 @@ public:
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
 		registry_list.push_back(&inspaces);
+		registry_list.push_back(&terrains);
 	}
 
 	void clear_all_components() {

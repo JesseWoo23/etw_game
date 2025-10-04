@@ -1,6 +1,6 @@
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
-
+#include <iostream>
 
 Entity createFish(RenderSystem* renderer, vec2 position)
 {
@@ -13,7 +13,7 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 
 	// Initialize the position, scale, and physics components
 	auto& motion = registry.motions.emplace(entity);
-	motion.velocity = { 50, 0 };
+	motion.velocity = { -1, 0 };
 
 	auto& inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
@@ -28,6 +28,42 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 			TEXTURE_ASSET_ID::FISH,
 			EFFECT_ASSET_ID::TEXTURED,
 			GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+	return entity;
+}
+
+Entity createTerrain(RenderSystem* renderer, vec2 ul, vec2 br) 
+{
+	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	float midX = (ul.x + br.x) / 2;
+	float midY = (ul.y + br.y) / 2;
+
+	auto& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = { midX, midY };
+
+	auto& terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = br;
+	terrain.upLeft = ul;
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	inspace.scale = vec2({br.x - ul.x, br.y - ul.y});
+
+	//std::cout << inspace.scale.x << " " << inspace.scale.y << std::endl;
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::TEXTURE_COUNT,
+			EFFECT_ASSET_ID::COLOURED,
+			GEOMETRY_BUFFER_ID::TERRAIN
 		});
 
 	return entity;

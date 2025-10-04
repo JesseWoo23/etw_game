@@ -26,6 +26,25 @@ bool collides(const InSpace& inspace1, const InSpace& inspace2)
 	return false;
 }
 
+bool terrainCollides(const InSpace& is, const Terrain& t) {
+	float entityLeft = is.position.x - std::abs(is.scale.x);
+	float entityRight = is.position.x + std::abs(is.scale.x);
+	float entityBottom = is.position.y - std::abs(is.scale.y);
+	float entityTop = is.position.y + std::abs(is.scale.y);
+
+	float terrainLeft = t.upLeft.x;
+	float terrainRight = t.bottomRight.x;
+	float terrainTop = t.upLeft.y;
+	float terrainBottom = t.bottomRight.y;
+
+	if (entityRight <= terrainLeft || entityLeft >= terrainRight ||
+		entityTop <= terrainBottom || entityBottom >= terrainTop) {
+		return false;
+	}
+
+	return true;
+}
+
 void PhysicsSystem::step(float elapsed_ms)
 {
 	auto& motion_registry = registry.motions;
@@ -33,7 +52,6 @@ void PhysicsSystem::step(float elapsed_ms)
 	{
 		Motion& motion = motion_registry.components[i];
 		Entity entity = motion_registry.entities[i];
-		// move?
 	}
 
 	// Check for collisions between all moving entities
@@ -46,10 +64,19 @@ void PhysicsSystem::step(float elapsed_ms)
 		// note starting j at i+1 to compare all (i,j) pairs only once (and to not compare with itself)
 		for(uint j = i+1; j<inspaces_container.components.size(); j++)
 		{
+			Entity entity_j = inspaces_container.entities[j];
 			InSpace& inspace_j = inspaces_container.components[j];
-			if (collides(inspace_i, inspace_j))
+
+			if (registry.terrains.has(entity_j)) {
+				Terrain t = registry.terrains.get(entity_j);
+				if (terrainCollides(inspace_i, t)) {
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				}
+			} 
+			else if (collides(inspace_i, inspace_j))
 			{
-				Entity entity_j = inspaces_container.entities[j];
+				
 				// Create a collisions event
 				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
 				registry.collisions.emplace_with_duplicates(entity_i, entity_j);

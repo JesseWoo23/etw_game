@@ -42,6 +42,11 @@ struct InSpace {
 	vec2 scale = { 10, 10 };
 };
 
+struct Terrain {
+	vec2 upLeft = { 0 , 0 };
+	vec2 bottomRight = { 0 , 0 };
+};
+
 // Stucture to store collision information
 struct Collision
 {
@@ -139,7 +144,8 @@ const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 enum class GEOMETRY_BUFFER_ID {
 	SPRITE = 0,
 	SCREEN_TRIANGLE = SPRITE + 1,
-	GEOMETRY_COUNT = SCREEN_TRIANGLE + 1
+	TERRAIN = SCREEN_TRIANGLE + 1,
+	GEOMETRY_COUNT = TERRAIN + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 
