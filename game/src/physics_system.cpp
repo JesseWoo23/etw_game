@@ -43,7 +43,7 @@ bool terrainCollides(const InSpace& is, const Terrain& t) {
 	}
 
 	if (entityTop <= terrainBottom && entityBottom >= terrainTop && (entityLeft <= terrainRight || entityRight >= terrainLeft)) {
-		std::cout << entityBottom << " " << terrainTop << std::endl;
+		//std::cout << entityBottom << " " << terrainTop << std::endl;
 		return true;
 	}
 
