@@ -50,7 +50,7 @@ private:
 
 	// Game state
 	RenderSystem* renderer;
-	Entity player_salmon;
+	Entity player;
 
 	// music references
 	Mix_Music* background_music;

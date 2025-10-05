@@ -57,6 +57,28 @@ void PhysicsSystem::step(float elapsed_ms)
 	{
 		Motion& motion = motion_registry.components[i];
 		Entity entity = motion_registry.entities[i];
+
+		// move?
+
+		float step_seconds = elapsed_ms / 1000.f;
+
+		if (registry.players.has(entity)) { // GRAVITY EFFECT HERE
+			Player &player = registry.players.get(entity);
+			float GRAVITY = 1000.0f;
+			if (motion.position.y > player.jump_start_y) {
+				player.is_jumping = false;
+				motion.velocity.y = 0.0f;
+			}
+			if (player.is_jumping) {
+				motion.velocity.y += GRAVITY * step_seconds;
+			}
+			
+			/* if (motion.velocity.y < 0.0f) {
+				motion.velocity.y += GRAVITY * step_seconds;
+			} */
+		}
+
+		motion.position += motion.velocity * step_seconds;
 	}
 
 	// Check for collisions between all moving entities

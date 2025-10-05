@@ -18,6 +18,8 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 	auto& inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
 	inspace.position = position;
+	motion.angle = 0.f;
+	motion.velocity = { 0, 0 };
 
 	// Setting initial values, scale is negative to make it face the opposite way
 	inspace.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
@@ -33,8 +35,9 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
-Entity createTerrain(RenderSystem* renderer, vec2 ul, vec2 br) 
-{
+
+
+Entity createTerrain(RenderSystem* renderer, vec2 ul, vec2 br) {
 	// Reserve en entity
 	auto entity = Entity();
 
@@ -64,6 +67,34 @@ Entity createTerrain(RenderSystem* renderer, vec2 ul, vec2 br)
 			TEXTURE_ASSET_ID::TEXTURE_COUNT,
 			EFFECT_ASSET_ID::COLOURED,
 			GEOMETRY_BUFFER_ID::TERRAIN
+		});
+	
+	return entity;
+}
+
+
+Entity createPlayer(RenderSystem* renderer, vec2 position)
+{
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	// Initialize the position, scale, and physics components
+	auto& motion = registry.motions.emplace(entity);
+	motion.angle = 0.f;
+	motion.velocity = { 0, 0 };
+	motion.position = position;
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+
+	registry.players.emplace(entity);
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::FISH,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
 		});
 
 	return entity;
