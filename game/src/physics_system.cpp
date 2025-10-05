@@ -38,12 +38,9 @@ bool terrainCollides(const InSpace& is, const Terrain& t) {
 	float terrainTop = t.upLeft.y;
 	float terrainBottom = t.bottomRight.y;
 
-	if (entityLeft <= terrainRight && entityRight >= terrainLeft && (entityTop <= terrainBottom || entityBottom >= terrainTop)) {
-		return true;
-	}
 
-	if (entityTop <= terrainBottom && entityBottom >= terrainTop && (entityLeft <= terrainRight || entityRight >= terrainLeft)) {
-		//std::cout << entityBottom << " " << terrainTop << std::endl;
+	if (entityLeft <= terrainRight && entityRight >= terrainLeft && (entityTop <= terrainBottom && entityBottom >= terrainTop)) {
+		//std::cout << "Terrain hit" << std::endl;
 		return true;
 	}
 
@@ -57,7 +54,7 @@ void PhysicsSystem::step(float elapsed_ms)
 	{
 		Motion& motion = motion_registry.components[i];
 		Entity entity = motion_registry.entities[i];
-
+		InSpace& inspace = registry.inspaces.get(entity);
 		// move?
 
 		float step_seconds = elapsed_ms / 1000.f;
@@ -65,7 +62,7 @@ void PhysicsSystem::step(float elapsed_ms)
 		if (registry.players.has(entity)) { // GRAVITY EFFECT HERE
 			Player &player = registry.players.get(entity);
 			float GRAVITY = 1000.0f;
-			if (motion.position.y > player.jump_start_y) {
+			if (inspace.position.y > player.jump_start_y) {
 				player.is_jumping = false;
 				motion.velocity.y = 0.0f;
 			}
@@ -78,7 +75,7 @@ void PhysicsSystem::step(float elapsed_ms)
 			} */
 		}
 
-		motion.position += motion.velocity * step_seconds;
+		inspace.position += motion.velocity * step_seconds;
 	}
 
 	// Check for collisions between all moving entities
@@ -94,7 +91,7 @@ void PhysicsSystem::step(float elapsed_ms)
 			Entity entity_j = inspaces_container.entities[j];
 			InSpace& inspace_j = inspaces_container.components[j];
 
-			if (registry.terrains.has(entity_j)) {
+			if (registry.terrains.has(entity_j) && !registry.terrains.has(entity_i)) {
 				Terrain t = registry.terrains.get(entity_j);
 				if (terrainCollides(inspace_i, t)) {
 					registry.collisions.emplace_with_duplicates(entity_i, entity_j);

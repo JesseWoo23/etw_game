@@ -116,14 +116,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	while (registry.debugComponents.entities.size() > 0)
 	    registry.remove_all_components_of(registry.debugComponents.entities.back());
 
-	for (int i = (int)registry.motions.components.size() - 1; i >= 0; --i) {
-		Motion& motion = registry.motions.components[i];
-		Entity e = registry.motions.entities[i];
-		InSpace& is = registry.inspaces.get(e);
-
-		is.position += motion.velocity;
-	}
-
 	return true;
 }
 
@@ -141,8 +133,10 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	createFish(renderer, vec2(window_width_px / 2, window_height_px / 2));
-	player = createPlayer(renderer, vec2(window_width_px / 2 + 6, window_height_px / 2 + 6));
+	//createFish(renderer, vec2(window_width_px / 2, window_height_px / 2));
+	player = createPlayer(renderer, vec2(450, 350));
+	createTerrain(renderer, {0, 500}, { window_width_px, 550 });
+	createTerrain(renderer, { 200, 380}, { 250, 500 });
 }
 
 // Compute collisions between entities
@@ -157,7 +151,14 @@ void WorldSystem::handle_collisions() {
 
 		if (registry.terrains.has(entity)) {
 			if (registry.motions.has(entity_other)) {
-				std::cout << "hit" << std::endl;
+				//std::cout << "hit" << std::endl;
+
+				Terrain& t = registry.terrains.get(entity);
+				Motion& m = registry.motions.get(entity_other);
+
+				//std::cout << "hit" << std::endl;
+				//if (t.bottomRight.x)
+
 			}
 
 		}
@@ -184,9 +185,6 @@ bool WorldSystem::is_over() const {
 
 // On key callback
 void WorldSystem::on_key(int key, int, int action, int mod) {
-	if (action == GLFW_RELEASE && key == GLFW_KEY_B) {
-		createTerrain(renderer, { window_width_px / 2, window_height_px / 2 + 100 }, { window_width_px - 250, window_height_px / 2 + 200 });
-	}
 
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		exit(0);
@@ -198,7 +196,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
             registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 10;
         } else */ 
 		 if (registry.motions.get(player).velocity.x < 200) {
-            registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 25;
+            registry.motions.get(player).velocity.x += cos(registry.inspaces.get(player).angle) * 25;
         }
         /* if (registry.motions.get(player).velocity.y > -200) {
             registry.motions.get(player).velocity.y += sin(registry.motions.get(player).angle) * 10;
@@ -213,7 +211,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_A) {
 
         if (registry.motions.get(player).velocity.x > -200) { // capped at -200 x velo
-            registry.motions.get(player).velocity.x -= cos(registry.motions.get(player).angle) * 25;
+            registry.motions.get(player).velocity.x -= cos(registry.inspaces.get(player).angle) * 25;
         } 
 		/* else if (registry.motions.get(player).velocity.x < 200) {
             registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 10;
@@ -227,8 +225,8 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
 		registry.players.get(player).is_jumping = true;
-		registry.motions.get(player).velocity.y = -200;
-		registry.players.get(player).jump_start_y = registry.motions.get(player).position.y;
+		registry.motions.get(player).velocity.y = -400;
+		registry.players.get(player).jump_start_y = registry.inspaces.get(player).position.y;
 	}
 }
 

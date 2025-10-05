@@ -34,6 +34,10 @@ struct Eatable
 // All data relevant to the shape and motion of entities
 struct Motion {
 	vec2 velocity = { 0, 0 };
+	//bool blockLeft = false;
+	//bool blockRight = false;
+	//bool blockUp = false;
+	//bool blockDown = false;
 };
 
 // anything that occupies space in game

@@ -18,7 +18,7 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 	auto& inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
 	inspace.position = position;
-	motion.angle = 0.f;
+	inspace.angle = 0.f;
 	motion.velocity = { 0, 0 };
 
 	// Setting initial values, scale is negative to make it face the opposite way
@@ -75,17 +75,20 @@ Entity createTerrain(RenderSystem* renderer, vec2 ul, vec2 br) {
 
 Entity createPlayer(RenderSystem* renderer, vec2 position)
 {
+	// Reserve en entity
+	auto entity = Entity();
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	// Initialize the position, scale, and physics components
 	auto& motion = registry.motions.emplace(entity);
-	motion.angle = 0.f;
+	auto& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
 	motion.velocity = { 0, 0 };
-	motion.position = position;
+	inspace.position = position;
 
 	// Setting initial values, scale is negative to make it face the opposite way
-	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+	inspace.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
 
 	registry.players.emplace(entity);
 
