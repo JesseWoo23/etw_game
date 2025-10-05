@@ -121,7 +121,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 		Entity e = registry.motions.entities[i];
 		InSpace& is = registry.inspaces.get(e);
 
-		is.position.x += motion.velocity.x;
+		is.position += motion.velocity;
 	}
 
 	return true;
@@ -141,7 +141,7 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	createFish(renderer, vec2(window_width_px-250, window_height_px / 2));
+	createFish(renderer, vec2(window_width_px - 250, window_height_px / 2-200));
 }
 
 // Compute collisions between entities
@@ -183,8 +183,8 @@ bool WorldSystem::is_over() const {
 
 // On key callback
 void WorldSystem::on_key(int key, int, int action, int mod) {
-	if (action == GLFW_RELEASE && key == GLFW_KEY_SPACE) {
-		createTerrain(renderer, { window_width_px / 2, window_height_px / 2 }, { window_width_px / 2 + 50, window_height_px / 2 + 100 });
+	if (action == GLFW_RELEASE && key == GLFW_KEY_B) {
+		createTerrain(renderer, { window_width_px / 2, window_height_px / 2 + 100 }, { window_width_px - 250, window_height_px / 2 + 200 });
 	}
 
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {

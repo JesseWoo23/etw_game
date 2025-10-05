@@ -1,6 +1,7 @@
 // internal
 #include "physics_system.hpp"
 #include "world_init.hpp"
+#include <iostream>
 
 // Returns the local bounding coordinates scaled by the current size of the entity
 vec2 get_bounding_box(const InSpace& inspace)
@@ -27,22 +28,26 @@ bool collides(const InSpace& inspace1, const InSpace& inspace2)
 }
 
 bool terrainCollides(const InSpace& is, const Terrain& t) {
-	float entityLeft = is.position.x - std::abs(is.scale.x);
-	float entityRight = is.position.x + std::abs(is.scale.x);
-	float entityBottom = is.position.y - std::abs(is.scale.y);
-	float entityTop = is.position.y + std::abs(is.scale.y);
+	float entityLeft = is.position.x - (std::abs(is.scale.x)/2);
+	float entityRight = is.position.x + (std::abs(is.scale.x)/2);
+	float entityBottom = is.position.y + (std::abs(is.scale.y)/2);
+	float entityTop = is.position.y - (std::abs(is.scale.y)/2);
 
 	float terrainLeft = t.upLeft.x;
 	float terrainRight = t.bottomRight.x;
 	float terrainTop = t.upLeft.y;
 	float terrainBottom = t.bottomRight.y;
 
-	if (entityRight <= terrainLeft || entityLeft >= terrainRight ||
-		entityTop <= terrainBottom || entityBottom >= terrainTop) {
-		return false;
+	if (entityLeft <= terrainRight && entityRight >= terrainLeft && (entityTop <= terrainBottom || entityBottom >= terrainTop)) {
+		return true;
 	}
 
-	return true;
+	if (entityTop <= terrainBottom && entityBottom >= terrainTop && (entityLeft <= terrainRight || entityRight >= terrainLeft)) {
+		std::cout << entityBottom << " " << terrainTop << std::endl;
+		return true;
+	}
+
+	return false;
 }
 
 void PhysicsSystem::step(float elapsed_ms)

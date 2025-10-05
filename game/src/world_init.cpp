@@ -13,7 +13,7 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 
 	// Initialize the position, scale, and physics components
 	auto& motion = registry.motions.emplace(entity);
-	motion.velocity = { -1, 0 };
+	motion.velocity = { 0, 1 };
 
 	auto& inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
