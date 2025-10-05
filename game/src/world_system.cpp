@@ -134,6 +134,7 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	createFish(renderer, vec2(window_width_px / 2, window_height_px / 2));
+	player = createPlayer(renderer, vec2(window_width_px / 2 + 6, window_height_px / 2 + 6));
 }
 
 // Compute collisions between entities
@@ -169,6 +170,45 @@ bool WorldSystem::is_over() const {
 void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		exit(0);
+	}
+
+	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_D) {
+
+		/* if (registry.motions.get(player).velocity.x > -200) {
+            registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 10;
+        } else */ 
+		 if (registry.motions.get(player).velocity.x < 200) {
+            registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 25;
+        }
+        /* if (registry.motions.get(player).velocity.y > -200) {
+            registry.motions.get(player).velocity.y += sin(registry.motions.get(player).angle) * 10;
+        } else if (registry.motions.get(player).velocity.y < 200) {
+            registry.motions.get(player).velocity.y -= sin(registry.motions.get(player).angle) * 10;
+        } */
+
+        /* registry.motions.get(player).position.x += cos(registry.motions.get(player).angle) * 10;
+        registry.motions.get(player).position.y += sin(registry.motions.get(player).angle) * 10; */
+    } 
+	
+	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_A) {
+
+        if (registry.motions.get(player).velocity.x > -200) { // capped at -200 x velo
+            registry.motions.get(player).velocity.x -= cos(registry.motions.get(player).angle) * 25;
+        } 
+		/* else if (registry.motions.get(player).velocity.x < 200) {
+            registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 10;
+        } */
+        /* if (registry.motions.get(player).velocity.y > -200) {
+            registry.motions.get(player).velocity.y -= sin(registry.motions.get(player).angle) * 10;
+        } else if (registry.motions.get(player).velocity.y < 200) {
+            registry.motions.get(player).velocity.y += sin(registry.motions.get(player).angle) * 10;
+        } */
+	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
+		registry.players.get(player).is_jumping = true;
+		registry.motions.get(player).velocity.y = -200;
+		registry.players.get(player).jump_start_y = registry.motions.get(player).position.y;
 	}
 
 }
