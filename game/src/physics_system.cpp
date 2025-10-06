@@ -75,7 +75,23 @@ void PhysicsSystem::step(float elapsed_ms)
 			} */
 		}
 
-		inspace.position += motion.velocity * step_seconds;
+		if (motion.blockLeft && motion.velocity.x < 0) {
+			vec2 move = motion.velocity * step_seconds;
+			inspace.position.y += move.y;
+		}
+		else if (motion.blockRight && motion.velocity.x > 0) {
+			vec2 move = motion.velocity * step_seconds;
+			inspace.position.y += move.y;
+		}
+		else {
+			inspace.position += motion.velocity * step_seconds;
+		}
+
+		motion.blockLeft = false;
+		motion.blockRight = false;
+		motion.blockUp = false;
+		motion.blockDown = false;
+
 	}
 
 	// Check for collisions between all moving entities

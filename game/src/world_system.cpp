@@ -137,6 +137,7 @@ void WorldSystem::restart_game() {
 	player = createPlayer(renderer, vec2(450, 350));
 	createTerrain(renderer, {0, 500}, { window_width_px, 550 });
 	createTerrain(renderer, { 200, 380}, { 250, 500 });
+	createTerrain(renderer, { 500, 380 }, { 550, 500 });
 }
 
 // Compute collisions between entities
@@ -154,7 +155,34 @@ void WorldSystem::handle_collisions() {
 				//std::cout << "hit" << std::endl;
 
 				Terrain& t = registry.terrains.get(entity);
+				InSpace& is = registry.inspaces.get(entity_other);
 				Motion& m = registry.motions.get(entity_other);
+
+				float rightDist = std::abs(t.upLeft.x - (is.position.x + (std::abs(is.scale.x) / 2)));
+				float leftDist = std::abs(t.bottomRight.x - (is.position.x - (std::abs(is.scale.x) / 2)));
+				float downDist = std::abs(t.upLeft.y - (is.position.y + (std::abs(is.scale.y) / 2)));
+				float upDist = std::abs(t.bottomRight.y - (is.position.y - (std::abs(is.scale.y) / 2)));
+
+				float closest = std::min({ leftDist, rightDist, upDist, downDist });
+
+				std::cout << closest << std::endl;
+
+				if (leftDist == closest) {
+					m.blockLeft = true;
+					std::cout << "left" << std::endl;
+				}
+				if (rightDist == closest) {
+					m.blockRight = true;
+					std::cout << "right" << std::endl;
+				}
+				if (upDist == closest) {
+					m.blockUp = true;
+					std::cout << "up" << std::endl;
+				}
+				if (downDist == closest) {
+					m.blockDown = true;
+					std::cout << "down" << std::endl;
+				}
 
 				//std::cout << "hit" << std::endl;
 				//if (t.bottomRight.x)
