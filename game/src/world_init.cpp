@@ -1,6 +1,6 @@
 #include "world_init.hpp"
 #include "tiny_ecs_registry.hpp"
-
+#include <iostream>
 
 Entity createFish(RenderSystem* renderer, vec2 position)
 {
@@ -13,12 +13,16 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 
 	// Initialize the position, scale, and physics components
 	auto& motion = registry.motions.emplace(entity);
-	motion.angle = 0.f;
+	motion.velocity = { 0, 1 };
+
+	auto& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = position;
+	inspace.angle = 0.f;
 	motion.velocity = { 0, 0 };
-	motion.position = position;
 
 	// Setting initial values, scale is negative to make it face the opposite way
-	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+	inspace.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
 
 	registry.renderRequests.insert(
 		entity,
@@ -31,6 +35,42 @@ Entity createFish(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
+Entity createTerrain(RenderSystem* renderer, vec2 ul, vec2 br) {
+	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	float midX = (ul.x + br.x) / 2;
+	float midY = (ul.y + br.y) / 2;
+
+	auto& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = { midX, midY };
+
+	auto& terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = br;
+	terrain.upLeft = ul;
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	inspace.scale = vec2({br.x - ul.x, br.y - ul.y});
+
+	//std::cout << inspace.scale.x << " " << inspace.scale.y << std::endl;
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::TEXTURE_COUNT,
+			EFFECT_ASSET_ID::COLOURED,
+			GEOMETRY_BUFFER_ID::TERRAIN
+		});
+	
+	return entity;
+}
+
+
 Entity createCrab(RenderSystem* renderer, vec2 position)
 {
 	// Reserve en entity
@@ -42,9 +82,10 @@ Entity createCrab(RenderSystem* renderer, vec2 position)
 
 	// Initialize the position, scale, and physics components
 	auto& motion = registry.motions.emplace(entity);
-	motion.angle = 0.f;
+	auto& is = registry.inspaces.emplace(entity);
+	is.angle = 0.f;
 	motion.velocity = { 50, 0 };
-	motion.position = position;
+	is.position = position;
 
     registry.deadlys.emplace(entity);
 
@@ -52,7 +93,7 @@ Entity createCrab(RenderSystem* renderer, vec2 position)
 	auto& crab = registry.crabs.emplace(entity);
 
 	// Setting initial values, scale is negative to make it face the opposite way
-	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+	is.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
 
 	registry.renderRequests.insert(
 		entity,
@@ -65,24 +106,22 @@ Entity createCrab(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
-
 Entity createPlayer(RenderSystem* renderer, vec2 position)
 {
 	// Reserve en entity
 	auto entity = Entity();
-
-	// Store a reference to the potentially re-used mesh object
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	// Initialize the position, scale, and physics components
 	auto& motion = registry.motions.emplace(entity);
-	motion.angle = 0.f;
+	auto& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
 	motion.velocity = { 0, 0 };
-	motion.position = position;
+	inspace.position = position;
 
 	// Setting initial values, scale is negative to make it face the opposite way
-	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+	inspace.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
 
 	registry.players.emplace(entity);
 

@@ -12,7 +12,6 @@ struct LightUp {
 struct Player
 {
 	bool is_jumping = false;
-	float jump_start_y = 0.0f; // TEMPORARY UNTIL COLLISION
 };
 
 // anything that is deadly to the player
@@ -24,6 +23,7 @@ struct Deadly
 struct Crazy{
 
 };
+
 // anything the player can eat
 struct Eatable
 {
@@ -32,10 +32,23 @@ struct Eatable
 
 // All data relevant to the shape and motion of entities
 struct Motion {
-	vec2 position = { 0, 0 };
-	float angle = 0;
 	vec2 velocity = { 0, 0 };
+	bool blockLeft = false;
+	bool blockRight = false;
+	bool blockUp = false;
+	bool blockDown = false;
+};
+
+// anything that occupies space in game
+struct InSpace {
+	float angle = 0;
+	vec2 position = { 0, 0 };
 	vec2 scale = { 10, 10 };
+};
+
+struct Terrain {
+	vec2 upLeft = { 0 , 0 };
+	vec2 bottomRight = { 0 , 0 };
 };
 
 // Stucture to store collision information
@@ -140,7 +153,8 @@ const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 enum class GEOMETRY_BUFFER_ID {
 	SPRITE = 0,
 	SCREEN_TRIANGLE = SPRITE + 1,
-	GEOMETRY_COUNT = SCREEN_TRIANGLE + 1
+	TERRAIN = SCREEN_TRIANGLE + 1,
+	GEOMETRY_COUNT = TERRAIN + 1
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 
