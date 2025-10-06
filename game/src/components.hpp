@@ -66,6 +66,10 @@ struct Debug {
 };
 extern Debug debugging;
 
+struct Crab
+{
+};
+
 // Sets the brightness of the screen
 struct ScreenState
 {
@@ -133,7 +137,8 @@ struct Mesh
 
 enum class TEXTURE_ASSET_ID {
 	FISH = 0,
-	TEXTURE_COUNT = FISH + 1
+    CRAB = 1,
+	TEXTURE_COUNT = CRAB + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

@@ -3,6 +3,7 @@
 #include "world_init.hpp"
 #include <iostream>
 
+
 // Returns the local bounding coordinates scaled by the current size of the entity
 vec2 get_bounding_box(const InSpace& inspace)
 {
@@ -27,6 +28,7 @@ bool collides(const InSpace& inspace1, const InSpace& inspace2)
 	return false;
 }
 
+
 bool terrainCollides(const InSpace& is, const Terrain& t) {
 	float entityLeft = is.position.x - (std::abs(is.scale.x)/2);
 	float entityRight = is.position.x + (std::abs(is.scale.x)/2);
@@ -47,7 +49,36 @@ bool terrainCollides(const InSpace& is, const Terrain& t) {
 	return false;
 }
 
+
 void PhysicsSystem::step(float elapsed_ms)
+{
+    moveMotions(elapsed_ms);
+    behaviourEnemies(elapsed_ms);
+    checkCollisions(elapsed_ms);
+
+}
+
+void PhysicsSystem::behaviourEnemies(float elapsed_ms)
+{
+	auto& crabs_registry = registry.crabs;
+    
+	for(uint i = 0; i< crabs_registry.size(); i++)
+	{
+        Entity entity = registry.crabs.entities[i];
+        Motion &motion = registry.motions.get(entity);
+		if (motion.position.x < 500 || motion.position.x > 700) { // arbitrar numbers rn
+            if (motion.position.x < 500) {
+                motion.position.x = 500;
+            } else {
+                motion.position.x = 700;
+            }
+            motion.velocity *= -1;
+        }
+		
+	}
+}
+
+void PhysicsSystem::moveMotions(float elapsed_ms)
 {
 	auto& motion_registry = registry.motions;
 	for(uint i = 0; i< motion_registry.size(); i++)
@@ -91,8 +122,10 @@ void PhysicsSystem::step(float elapsed_ms)
 		motion.blockDown = false;
 
 	}
+}
 
-	// Check for collisions between all moving entities
+void PhysicsSystem::checkCollisions(float elapsed_ms) {
+    // Check for collisions between all moving entities
 	ComponentContainer<InSpace>& inspaces_container = registry.inspaces;
 	for(uint i = 0; i<inspaces_container.components.size(); i++)
 	{
@@ -122,5 +155,4 @@ void PhysicsSystem::step(float elapsed_ms)
 			}
 		}
 	}
-
 }

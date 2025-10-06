@@ -16,4 +16,8 @@ public:
 	PhysicsSystem()
 	{
 	}
+private:
+    void moveMotions(float elapsed_ms);
+    void behaviourEnemies(float elapsed_ms);
+    void checkCollisions(float elapsed_ms);
 };
