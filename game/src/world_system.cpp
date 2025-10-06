@@ -219,37 +219,18 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		exit(0);
 	}
 
-	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_D) {
-
-		/* if (registry.motions.get(player).velocity.x > -200) {
-            registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 10;
-        } else */ 
-		 if (registry.motions.get(player).velocity.x < 200) {
-            registry.motions.get(player).velocity.x += cos(registry.inspaces.get(player).angle) * 25;
-        }
-        /* if (registry.motions.get(player).velocity.y > -200) {
-            registry.motions.get(player).velocity.y += sin(registry.motions.get(player).angle) * 10;
-        } else if (registry.motions.get(player).velocity.y < 200) {
-            registry.motions.get(player).velocity.y -= sin(registry.motions.get(player).angle) * 10;
-        } */
-
-        /* registry.motions.get(player).position.x += cos(registry.motions.get(player).angle) * 10;
-        registry.motions.get(player).position.y += sin(registry.motions.get(player).angle) * 10; */
-    } 
+	if ( action == GLFW_PRESS && key == GLFW_KEY_D) {
+		registry.players.get(player).is_moving_right = true;
+		registry.players.get(player).is_moving_left = false;
+    } else if (action == GLFW_RELEASE && key == GLFW_KEY_D) {
+		registry.players.get(player).is_moving_right = false;
+	}
 	
-	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_A) {
-
-        if (registry.motions.get(player).velocity.x > -200) { // capped at -200 x velo
-            registry.motions.get(player).velocity.x -= cos(registry.inspaces.get(player).angle) * 25;
-        } 
-		/* else if (registry.motions.get(player).velocity.x < 200) {
-            registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 10;
-        } */
-        /* if (registry.motions.get(player).velocity.y > -200) {
-            registry.motions.get(player).velocity.y -= sin(registry.motions.get(player).angle) * 10;
-        } else if (registry.motions.get(player).velocity.y < 200) {
-            registry.motions.get(player).velocity.y += sin(registry.motions.get(player).angle) * 10;
-        } */
+	if (action == GLFW_PRESS && key == GLFW_KEY_A) {
+		registry.players.get(player).is_moving_left = true;
+		registry.players.get(player).is_moving_right = false;
+	} else if (action == GLFW_RELEASE && key == GLFW_KEY_A) {
+		registry.players.get(player).is_moving_left = false;
 	}
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE && !registry.players.get(player).is_jumping) {

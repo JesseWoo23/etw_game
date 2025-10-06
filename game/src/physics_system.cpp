@@ -99,20 +99,47 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 
 		if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
 			move.x = 0;
+			motion.velocity.x = 0;
 		}
 		if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
 			move.y = 0;
+			if (motion.blockDown) {
+				motion.velocity.y = 0;
+			}
 		}
 		
 		inspace.position += move;
 	
 		if (registry.players.has(entity)) {
 			Player& p = registry.players.get(entity);
+			std::cout << "move.x: " << move.x << std::endl;
 			if (!motion.blockDown) {
 				p.is_jumping = true;
 			}
 			else {
 				p.is_jumping = false;
+
+				if (p.is_moving_left) {
+					if (motion.velocity.x > -200) {
+						motion.velocity.x -= cos(inspace.angle) * 25;
+					}
+				}
+				if (p.is_moving_right) {
+					if (motion.velocity.x < 200) {
+						motion.velocity.x += cos(inspace.angle) * 25;
+					}
+				}
+
+				if (!p.is_moving_left && !p.is_moving_right) { //player let go of controls of left and right
+					float deceleration = cos(inspace.angle) * 8;
+					if (motion.velocity.x > 0) {
+						motion.velocity.x = std::max(0.0f, motion.velocity.x - deceleration);
+						std::cout << "deceleration over 0: " << deceleration << std::endl;
+					} else if (motion.velocity.x < 0) {
+						motion.velocity.x = std::min(0.0f, motion.velocity.x + deceleration);
+						std::cout << "deceleration under 0: " << deceleration << std::endl;
+					}
+				}
 				//std::cout << "Player on land" << std::endl;
 			}
 		}

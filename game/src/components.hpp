@@ -12,6 +12,8 @@ struct LightUp {
 struct Player
 {
 	bool is_jumping = false;
+	bool is_moving_right = false;
+	bool is_moving_left = false;
 };
 
 // anything that is deadly to the player
