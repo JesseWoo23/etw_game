@@ -59,32 +59,30 @@ void PhysicsSystem::step(float elapsed_ms)
 
 		float step_seconds = elapsed_ms / 1000.f;
 
-		if (registry.players.has(entity)) { // GRAVITY EFFECT HERE
-			Player &player = registry.players.get(entity);
-			float GRAVITY = 1000.0f;
-			if (inspace.position.y > player.jump_start_y) {
-				player.is_jumping = false;
-				motion.velocity.y = 0.0f;
-			}
-			if (player.is_jumping) {
-				motion.velocity.y += GRAVITY * step_seconds;
-			}
-			
-			/* if (motion.velocity.y < 0.0f) {
-				motion.velocity.y += GRAVITY * step_seconds;
-			} */
+		if (!motion.blockDown) {
+			motion.velocity.y += GRAVITY * step_seconds;
 		}
 
-		if (motion.blockLeft && motion.velocity.x < 0) {
-			vec2 move = motion.velocity * step_seconds;
-			inspace.position.y += move.y;
+		vec2 move = motion.velocity * step_seconds;
+
+		if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
+			move.x = 0;
 		}
-		else if (motion.blockRight && motion.velocity.x > 0) {
-			vec2 move = motion.velocity * step_seconds;
-			inspace.position.y += move.y;
+		if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
+			move.y = 0;
 		}
-		else {
-			inspace.position += motion.velocity * step_seconds;
+		
+		inspace.position += move;
+	
+		if (registry.players.has(entity)) {
+			Player& p = registry.players.get(entity);
+			if (!motion.blockDown) {
+				p.is_jumping = true;
+			}
+			else {
+				p.is_jumping = false;
+				//std::cout << "Player on land" << std::endl;
+			}
 		}
 
 		motion.blockLeft = false;

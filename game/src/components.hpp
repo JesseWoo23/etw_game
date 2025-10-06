@@ -12,7 +12,6 @@ struct LightUp {
 struct Player
 {
 	bool is_jumping = false;
-	float jump_start_y = 0.0f; // TEMPORARY UNTIL COLLISION
 };
 
 // anything that is deadly to the player

@@ -252,9 +252,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	}
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
-		registry.players.get(player).is_jumping = true;
-		registry.motions.get(player).velocity.y = -400;
-		registry.players.get(player).jump_start_y = registry.inspaces.get(player).position.y;
+		if (!registry.players.get(player).is_jumping) {
+			registry.players.get(player).is_jumping = true;
+			registry.motions.get(player).velocity.y = -400;
+		}
 	}
 }
 
