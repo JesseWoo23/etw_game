@@ -66,11 +66,12 @@ void PhysicsSystem::behaviourEnemies(float elapsed_ms)
 	{
         Entity entity = registry.crabs.entities[i];
         Motion &motion = registry.motions.get(entity);
-		if (motion.position.x < 500 || motion.position.x > 700) { // arbitrar numbers rn
-            if (motion.position.x < 500) {
-                motion.position.x = 500;
+		InSpace& is = registry.inspaces.get(entity);
+		if (is.position.x < 500 || is.position.x > 700) { // arbitrar numbers rn
+            if (is.position.x < 500) {
+				is.position.x = 500;
             } else {
-                motion.position.x = 700;
+				is.position.x = 700;
             }
             motion.velocity *= -1;
         }

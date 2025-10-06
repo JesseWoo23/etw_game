@@ -82,9 +82,10 @@ Entity createCrab(RenderSystem* renderer, vec2 position)
 
 	// Initialize the position, scale, and physics components
 	auto& motion = registry.motions.emplace(entity);
-	motion.angle = 0.f;
+	auto& is = registry.inspaces.emplace(entity);
+	is.angle = 0.f;
 	motion.velocity = { 50, 0 };
-	motion.position = position;
+	is.position = position;
 
     registry.deadlys.emplace(entity);
 
@@ -92,7 +93,7 @@ Entity createCrab(RenderSystem* renderer, vec2 position)
 	auto& crab = registry.crabs.emplace(entity);
 
 	// Setting initial values, scale is negative to make it face the opposite way
-	motion.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+	is.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
 
 	registry.renderRequests.insert(
 		entity,
