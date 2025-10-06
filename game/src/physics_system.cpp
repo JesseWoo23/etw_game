@@ -1,7 +1,7 @@
 // internal
 #include "physics_system.hpp"
 #include "world_init.hpp"
-
+#include <iostream>
 // Returns the local bounding coordinates scaled by the current size of the entity
 vec2 get_bounding_box(const Motion& motion)
 {
@@ -26,7 +26,36 @@ bool collides(const Motion& motion1, const Motion& motion2)
 	return false;
 }
 
+
 void PhysicsSystem::step(float elapsed_ms)
+{
+    moveMotions(elapsed_ms);
+    behaviourEnemies(elapsed_ms);
+    checkCollisions(elapsed_ms);
+
+}
+
+void PhysicsSystem::behaviourEnemies(float elapsed_ms)
+{
+	auto& crabs_registry = registry.crabs;
+    
+	for(uint i = 0; i< crabs_registry.size(); i++)
+	{
+        Entity entity = registry.crabs.entities[i];
+        Motion &motion = registry.motions.get(entity);
+		if (motion.position.x < 500 || motion.position.x > 700) { // arbitrar numbers rn
+            if (motion.position.x < 500) {
+                motion.position.x = 500;
+            } else {
+                motion.position.x = 700;
+            }
+            motion.velocity *= -1;
+        }
+		
+	}
+}
+
+void PhysicsSystem::moveMotions(float elapsed_ms)
 {
 	auto& motion_registry = registry.motions;
 	for(uint i = 0; i< motion_registry.size(); i++)
@@ -55,8 +84,10 @@ void PhysicsSystem::step(float elapsed_ms)
 
 		motion.position += motion.velocity * step_seconds;
 	}
+}
 
-	// Check for collisions between all moving entities
+void PhysicsSystem::checkCollisions(float elapsed_ms) {
+    // Check for collisions between all moving entities
     ComponentContainer<Motion> &motion_container = registry.motions;
 	for(uint i = 0; i<motion_container.components.size(); i++)
 	{
@@ -77,5 +108,4 @@ void PhysicsSystem::step(float elapsed_ms)
 			}
 		}
 	}
-
 }

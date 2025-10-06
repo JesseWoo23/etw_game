@@ -11,4 +11,5 @@ const float FISH_BB_HEIGHT = 0.6f * 165.f;
 
 // the prey
 Entity createFish(RenderSystem* renderer, vec2 position);
+Entity createCrab(RenderSystem* renderer, vec2 position);
 Entity createPlayer(RenderSystem* renderer, vec2 position);

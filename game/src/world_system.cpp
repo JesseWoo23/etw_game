@@ -133,8 +133,8 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	createFish(renderer, vec2(window_width_px / 2, window_height_px / 2));
 	player = createPlayer(renderer, vec2(window_width_px / 2 + 6, window_height_px / 2 + 6));
+    createCrab(renderer, vec2(window_width_px / 2 - 100, window_height_px / 2 + 6));
 }
 
 // Compute collisions between entities
@@ -152,7 +152,7 @@ void WorldSystem::handle_collisions() {
 
 			// Checking Player - Deadly collisions
 			if (registry.deadlys.has(entity_other)) {
-				// do something
+				std::cout << "Player collided with deadly entity\n";
 			}
 		}
 	}
@@ -205,7 +205,7 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
         } */
 	}
 
-	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE && !registry.players.get(player).is_jumping) {
 		registry.players.get(player).is_jumping = true;
 		registry.motions.get(player).velocity.y = -200;
 		registry.players.get(player).jump_start_y = registry.motions.get(player).position.y;
