@@ -139,7 +139,7 @@ void WorldSystem::restart_game() {
 	createTerrain(renderer, { 200, 380}, { 250, 500 });
 	createTerrain(renderer, { 500, 380 }, { 550, 500 });
     createCrab(renderer, vec2(window_width_px / 2 - 100, window_height_px / 2 + 6));
-	createKey(renderer, vec2(300, 450));
+	createKey(renderer, vec2(300, 450), vec3(1.f, 0.84f, 0.f));
 	createGate(renderer, vec2(700, 450));
 }
 

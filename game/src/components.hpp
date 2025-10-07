@@ -73,6 +73,7 @@ struct Crab
 
 struct Key
 {
+	vec3 color = { 1.f, 1.f, 1.f }; // default white
 };
 
 struct Gate

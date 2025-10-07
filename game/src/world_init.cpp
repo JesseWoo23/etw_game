@@ -136,7 +136,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
-Entity createKey(RenderSystem* renderer, vec2 position)
+Entity createKey(RenderSystem* renderer, vec2 position, vec3 color)
 {
 	auto entity = Entity();
 
@@ -148,7 +148,10 @@ Entity createKey(RenderSystem* renderer, vec2 position)
 	inspace.position = position;
 	inspace.scale = vec2({ 100.f, 100.f });
 
-	registry.keys.emplace(entity);
+	auto& key = registry.keys.emplace(entity);
+	key.color = color;
+
+	registry.colors.emplace(entity, color);
 
 	registry.renderRequests.insert(
 		entity,
