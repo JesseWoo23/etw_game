@@ -1,1 +1,6 @@
 game/build
+game/CMakeFiles
+game/cmake_install.cmake
+game/CmakeCache.txt
+game/Makefile
+game/*.o
