@@ -207,6 +207,18 @@ void WorldSystem::handle_collisions() {
 				registry.remove_all_components_of(entity_other);
 				std::cout << "Player picked up the key!\n";
 			}
+
+			// Checking Player - Gate collisions
+			if (registry.gates.has(entity_other)) {
+				Gate& gate = registry.gates.get(entity_other);
+				if (gate.is_locked && player.has_key) {
+					gate.is_locked = false;
+					registry.remove_all_components_of(entity_other);
+					std::cout << "Gate unlocked and opened!\n";
+				} else if (gate.is_locked) {
+					std::cout << "Gate is locked. You need a key!\n";
+				}
+			}
 		}
 	}
 
