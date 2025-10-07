@@ -148,7 +148,9 @@ struct Mesh
 enum class TEXTURE_ASSET_ID {
 	FISH = 0,
     CRAB = 1,
-	TEXTURE_COUNT = CRAB + 1
+	KEY = 2,
+	GATE = 3,
+	TEXTURE_COUNT = GATE + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
