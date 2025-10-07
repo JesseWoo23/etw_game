@@ -146,7 +146,7 @@ Entity createKey(RenderSystem* renderer, vec2 position)
 	auto& inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
 	inspace.position = position;
-	inspace.scale = vec2({ 50.f, 50.f });
+	inspace.scale = vec2({ 100.f, 100.f });
 
 	registry.keys.emplace(entity);
 
