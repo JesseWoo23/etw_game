@@ -194,11 +194,18 @@ void WorldSystem::handle_collisions() {
 
 		// for now, we are only interested in collisions that involve the salmon
 		if (registry.players.has(entity)) {
-			//Player& player = registry.players.get(entity);
+			Player& player = registry.players.get(entity);
 
 			// Checking Player - Deadly collisions
 			if (registry.deadlys.has(entity_other)) {
 				std::cout << "Player collided with deadly entity\n";
+			}
+
+			// Checking Player - Key collisions
+			if (registry.keys.has(entity_other)) {
+				player.has_key = true;
+				registry.remove_all_components_of(entity_other);
+				std::cout << "Player picked up the key!\n";
 			}
 		}
 	}
