@@ -70,6 +70,15 @@ struct Crab
 {
 };
 
+struct Key
+{
+};
+
+struct Gate
+{
+	bool is_locked = true;
+};
+
 // Sets the brightness of the screen
 struct ScreenState
 {
