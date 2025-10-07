@@ -12,7 +12,7 @@ class PhysicsSystem
 {
 public:
 	void step(float elapsed_ms);
-
+    static bool collideOnTop(const Entity& entity, const Entity& entity_other);
 	PhysicsSystem()
 	{
 	}
