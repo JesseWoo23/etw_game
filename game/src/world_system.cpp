@@ -150,39 +150,19 @@ void WorldSystem::handle_collisions() {
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
 
-		// for now, we are only interested in collisions that involve the salmon
-		if (registry.players.has(entity)) {
-            bool crab_stomp = false;
-            if (registry.crabs.has(entity_other) && registry.deadlys.has(entity_other)) {
-                InSpace& crab_pos = registry.inspaces.get(entity_other);
-                if (PhysicsSystem::collideOnTop(entity, entity_other)) {
-                    Terrain& t = registry.terrains.emplace(entity_other);
-					// Eel sprite does not take up the full area of the rectangle, which makes it mook like player is floating. Magic number for now, but fix with proper sprites and scaling
-                    t.upLeft = { crab_pos.position.x - (std::abs(crab_pos.scale.x) / 2) + 15, crab_pos.position.y - (abs(crab_pos.scale.y) / 2 - 40) };
-					t.bottomRight = { crab_pos.position.x + (abs(crab_pos.scale.x) / 2) - 15, crab_pos.position.y + (abs(crab_pos.scale.y) / 2) };
-                    registry.players.get(entity).moving_platform = &registry.motions.get(entity_other);
-                    crab_stomp = true;
-					//registry.deadlys.remove(entity_other);
-                    std::cout << "Crab stomped!" << std::endl;
-                }
-            }
-        
-			if (registry.deadlys.has(entity_other) && registry.players.get(entity).moving_platform != &registry.motions.get(entity_other)) {
-				std::cout << "Player collided with deadly entity\n";
-			}
-		}
-
 		if (registry.terrains.has(entity)) {
+
+			//Moving platforms
             if (!registry.motions.has(entity)) {
                 if (registry.players.has(entity_other)) {
                     registry.players.get(entity_other).moving_platform = nullptr;
-					std::cout << "off crab" << std::endl;
                 }
             } else {
                 if (registry.players.has(entity_other)) {
                     registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
                 }
             }
+
 			if (registry.motions.has(entity_other)) {
 				//std::cout << "hit" << std::endl;
 
@@ -216,10 +196,16 @@ void WorldSystem::handle_collisions() {
                     m.velocity.y = 0;
 			//		std::cout << "down" << std::endl;
 				}
+			}
 
-				//std::cout << "hit" << std::endl;
-				//if (t.bottomRight.x)
-
+			//Crab logic
+			if (registry.crabs.has(entity) && registry.players.has(entity_other)) {
+				if (!PhysicsSystem::collideOnTop(entity_other, entity)) {
+					std::cout << "Ouch!" << std::endl;
+				}
+				else {
+					std::cout << "Safe landing" << std::endl;
+				}
 			}
 
 		}

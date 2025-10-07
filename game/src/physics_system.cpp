@@ -50,16 +50,13 @@ bool terrainCollides(const InSpace& is, const Terrain& t) {
 }
 
 bool PhysicsSystem::collideOnTop(const Entity& entity, const Entity& entity_other) {
-    InSpace& player = registry.inspaces.get(entity);
-    Motion& motion = registry.motions.get(entity);
-    InSpace& target = registry.inspaces.get(entity_other);
+	InSpace& is1 = registry.inspaces.get(entity);
+	InSpace& is2 = registry.inspaces.get(entity_other);
 
-    float playerBottom = player.position.y + (std::abs(player.scale.y));
-    float targetTop    = target.position.y;
+	float entity1Bottom = is1.position.y + (std::abs(is1.scale.y) / 2) - 3;
+	float entity2Top = is2.position.y - (std::abs(is2.scale.y) / 2) + 3;
 
-    return motion.velocity.y > 0 &&
-              playerBottom <= targetTop + motion.velocity.y;
-
+	return entity1Bottom <= entity2Top;
 }
 
 void PhysicsSystem::step(float elapsed_ms)
