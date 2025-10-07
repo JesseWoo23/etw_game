@@ -176,6 +176,11 @@ Entity createGate(RenderSystem* renderer, vec2 position)
 	auto& gate = registry.gates.emplace(entity);
 	gate.is_locked = true;
 
+	// Add terrain component to make it a physical barrier
+	auto& terrain = registry.terrains.emplace(entity);
+	terrain.upLeft = vec2(position.x - 15.f, position.y - 50.f);
+	terrain.bottomRight = vec2(position.x + 15.f, position.y + 50.f);
+
 	registry.colors.emplace(entity, vec3(0.8f, 0.6f, 0.2f));
 
 	registry.renderRequests.insert(
