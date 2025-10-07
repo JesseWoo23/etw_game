@@ -160,3 +160,31 @@ Entity createKey(RenderSystem* renderer, vec2 position)
 
 	return entity;
 }
+
+Entity createGate(RenderSystem* renderer, vec2 position)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = position;
+	inspace.scale = vec2({ 30.f, 100.f });
+
+	auto& gate = registry.gates.emplace(entity);
+	gate.is_locked = true;
+
+	registry.colors.emplace(entity, vec3(0.8f, 0.6f, 0.2f));
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::TEXTURE_COUNT,
+			EFFECT_ASSET_ID::COLOURED,
+			GEOMETRY_BUFFER_ID::TERRAIN
+		});
+
+	return entity;
+}
