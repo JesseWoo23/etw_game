@@ -49,11 +49,28 @@ bool terrainCollides(const InSpace& is, const Terrain& t) {
 	return false;
 }
 
+bool PhysicsSystem::collideOnTop(const Entity& entity, const Entity& entity_other) {
+    InSpace& player = registry.inspaces.get(entity);
+    Motion& motion = registry.motions.get(entity);
+    InSpace& target = registry.inspaces.get(entity_other);
+
+    float playerBottom = player.position.y + std::abs(player.scale.y);
+    float playerLeft   = player.position.x;
+    float playerRight  = player.position.x + std::abs(player.scale.x);
+
+    float targetTop    = target.position.y;
+    float targetLeft   = target.position.x;
+    float targetRight  = target.position.x + std::abs(target.scale.x);
+
+    return motion.velocity.y > 0 &&
+              playerBottom <= targetTop + motion.velocity.y;
+
+}
 
 void PhysicsSystem::step(float elapsed_ms)
 {
+    behaviourEnemies(elapsed_ms); // before motions since it resets block fields on motions
     moveMotions(elapsed_ms);
-    behaviourEnemies(elapsed_ms);
     checkCollisions(elapsed_ms);
 
 }
@@ -66,14 +83,12 @@ void PhysicsSystem::behaviourEnemies(float elapsed_ms)
 	{
         Entity entity = registry.crabs.entities[i];
         Motion &motion = registry.motions.get(entity);
-		InSpace& is = registry.inspaces.get(entity);
-		if (is.position.x < 500 || is.position.x > 700) { // arbitrar numbers rn
-            if (is.position.x < 500) {
-				is.position.x = 500;
-            } else {
-				is.position.x = 700;
-            }
-            motion.velocity *= -1;
+        InSpace &inspace = registry.inspaces.get(entity);
+
+        motion.velocity.y = 0;
+		if (motion.blockLeft || motion.blockRight || !motion.blockDown) { //  
+            
+            motion.velocity.x *= -1;
         }
 		
 	}
@@ -96,13 +111,15 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 		}
 
 		vec2 move = motion.velocity * step_seconds;
-
-		if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
-			move.x = 0;
-		}
-		if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
-			move.y = 0;
-		}
+        
+        if (registry.players.has(entity)) {
+            if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
+                move.x = 0;
+            }
+            if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
+                move.y = 0;
+            }
+        }
 		
 		inspace.position += move;
 	

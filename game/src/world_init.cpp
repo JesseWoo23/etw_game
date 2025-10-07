@@ -84,7 +84,7 @@ Entity createCrab(RenderSystem* renderer, vec2 position)
 	auto& motion = registry.motions.emplace(entity);
 	auto& is = registry.inspaces.emplace(entity);
 	is.angle = 0.f;
-	motion.velocity = { 50, 0 };
+	motion.velocity = { -80, 0 };
 	is.position = position;
 
     registry.deadlys.emplace(entity);

@@ -134,11 +134,11 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	//createFish(renderer, vec2(window_width_px / 2, window_height_px / 2));
-	player = createPlayer(renderer, vec2(450, 350));
-	createTerrain(renderer, {0, 500}, { window_width_px, 550 });
+	player = createPlayer(renderer, vec2(400, 350));
+	createTerrain(renderer, {0, 500}, { window_width_px - 100, 550 });
 	createTerrain(renderer, { 200, 380}, { 250, 500 });
 	createTerrain(renderer, { 500, 380 }, { 550, 500 });
-    createCrab(renderer, vec2(window_width_px / 2 - 100, window_height_px / 2 + 6));
+    createCrab(renderer, vec2(700, 470));
 }
 
 // Compute collisions between entities
@@ -150,7 +150,32 @@ void WorldSystem::handle_collisions() {
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
 
+		// for now, we are only interested in collisions that involve the salmon
+		if (registry.players.has(entity)) {
+            bool crab_stomp = false;
+            if (registry.crabs.has(entity_other)) {
+                InSpace& crab_pos = registry.inspaces.get(entity_other);
+                if (PhysicsSystem::collideOnTop(entity, entity_other)) {
+                    registry.terrains.emplace(entity_other);
+                    registry.terrains.get(entity_other).upLeft = { crab_pos.position.x, crab_pos.position.y};
 
+
+                    registry.terrains.get(entity_other).bottomRight = {crab_pos.position.x + abs(crab_pos.scale.x), crab_pos.position.y + abs(crab_pos.scale.y)};
+                    registry.crabs.remove(entity_other);
+                    registry.deadlys.remove(entity_other);
+                    registry.motions.remove(entity_other);
+                    crab_stomp = true;
+                    std::cout << "Crab stomped!" << std::endl;
+                }
+            }
+        
+            if (!crab_stomp) {
+                if (registry.deadlys.has(entity_other)) {
+                    std::cout << "Player collided with deadly entity\n";
+                }
+            }
+
+		}
 		if (registry.terrains.has(entity)) {
 			if (registry.motions.has(entity_other)) {
 				//std::cout << "hit" << std::endl;
@@ -166,23 +191,24 @@ void WorldSystem::handle_collisions() {
 
 				float closest = std::min({ leftDist, rightDist, upDist, downDist });
 
-				std::cout << closest << std::endl;
+			//	std::cout << closest << std::endl;
 
 				if (leftDist == closest) {
 					m.blockLeft = true;
-					std::cout << "left" << std::endl;
+				//	std::cout << "left" << std::endl;
 				}
 				if (rightDist == closest) {
 					m.blockRight = true;
-					std::cout << "right" << std::endl;
+			//		std::cout << "right" << std::endl;
 				}
 				if (upDist == closest) {
 					m.blockUp = true;
-					std::cout << "up" << std::endl;
+				//	std::cout << "up" << std::endl;
 				}
 				if (downDist == closest) {
 					m.blockDown = true;
-					std::cout << "down" << std::endl;
+                    m.velocity.y = 0;
+			//		std::cout << "down" << std::endl;
 				}
 
 				//std::cout << "hit" << std::endl;
@@ -192,15 +218,7 @@ void WorldSystem::handle_collisions() {
 
 		}
 
-		// for now, we are only interested in collisions that involve the salmon
-		if (registry.players.has(entity)) {
-			//Player& player = registry.players.get(entity);
 
-			// Checking Player - Deadly collisions
-			if (registry.deadlys.has(entity_other)) {
-				std::cout << "Player collided with deadly entity\n";
-			}
-		}
 	}
 
 	// Remove all collisions from this simulation step
@@ -219,13 +237,15 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 		exit(0);
 	}
 
-	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_D) {
+    Motion& motion = registry.motions.get(player);
+    InSpace& inSpace = registry.inspaces.get(player);
+	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_D && !motion.blockRight) {
 
 		/* if (registry.motions.get(player).velocity.x > -200) {
             registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 10;
         } else */ 
-		 if (registry.motions.get(player).velocity.x < 200) {
-            registry.motions.get(player).velocity.x += cos(registry.inspaces.get(player).angle) * 25;
+		 if (motion.velocity.x < 200) {
+            motion.velocity.x += cos(inSpace.angle) * 25;
         }
         /* if (registry.motions.get(player).velocity.y > -200) {
             registry.motions.get(player).velocity.y += sin(registry.motions.get(player).angle) * 10;
@@ -237,10 +257,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
         registry.motions.get(player).position.y += sin(registry.motions.get(player).angle) * 10; */
     } 
 	
-	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_A) {
+	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_A && !motion.blockLeft) {
 
-        if (registry.motions.get(player).velocity.x > -200) { // capped at -200 x velo
-            registry.motions.get(player).velocity.x -= cos(registry.inspaces.get(player).angle) * 25;
+        if (motion.velocity.x > -200) { // capped at -200 x velo
+            motion.velocity.x -= cos(inSpace.angle) * 25;
         } 
 		/* else if (registry.motions.get(player).velocity.x < 200) {
             registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 10;
@@ -259,6 +279,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
-
+  //  std::cout << registry.motions.get(player).velocity.y << std::endl;
 
 }
