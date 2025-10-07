@@ -153,17 +153,14 @@ void WorldSystem::handle_collisions() {
 		// for now, we are only interested in collisions that involve the salmon
 		if (registry.players.has(entity)) {
             bool crab_stomp = false;
-            if (registry.crabs.has(entity_other)) {
+            if (registry.crabs.has(entity_other) && registry.deadlys.has(entity_other)) {
                 InSpace& crab_pos = registry.inspaces.get(entity_other);
                 if (PhysicsSystem::collideOnTop(entity, entity_other)) {
                     registry.terrains.emplace(entity_other);
                     registry.terrains.get(entity_other).upLeft = { crab_pos.position.x, crab_pos.position.y};
-
-
-                    registry.terrains.get(entity_other).bottomRight = {crab_pos.position.x + abs(crab_pos.scale.x), crab_pos.position.y + abs(crab_pos.scale.y)};
-                    registry.crabs.remove(entity_other);
                     registry.deadlys.remove(entity_other);
-                    registry.motions.remove(entity_other);
+                    registry.terrains.get(entity_other).bottomRight = {crab_pos.position.x + abs(crab_pos.scale.x), crab_pos.position.y + abs(crab_pos.scale.y)};
+                    registry.players.get(entity).moving_platform = &registry.motions.get(entity_other);
                     crab_stomp = true;
                     std::cout << "Crab stomped!" << std::endl;
                 }
@@ -177,6 +174,15 @@ void WorldSystem::handle_collisions() {
 
 		}
 		if (registry.terrains.has(entity)) {
+            if (!registry.motions.has(entity)) {
+                if (registry.players.has(entity_other)) {
+                    registry.players.get(entity_other).moving_platform = nullptr;
+                }
+            } else {
+                if (registry.players.has(entity_other)) {
+                    registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
+                }
+            }
 			if (registry.motions.has(entity_other)) {
 				//std::cout << "hit" << std::endl;
 

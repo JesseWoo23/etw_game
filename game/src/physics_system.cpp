@@ -55,12 +55,7 @@ bool PhysicsSystem::collideOnTop(const Entity& entity, const Entity& entity_othe
     InSpace& target = registry.inspaces.get(entity_other);
 
     float playerBottom = player.position.y + std::abs(player.scale.y);
-    float playerLeft   = player.position.x;
-    float playerRight  = player.position.x + std::abs(player.scale.x);
-
     float targetTop    = target.position.y;
-    float targetLeft   = target.position.x;
-    float targetRight  = target.position.x + std::abs(target.scale.x);
 
     return motion.velocity.y > 0 &&
               playerBottom <= targetTop + motion.velocity.y;
@@ -119,12 +114,19 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
             if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
                 move.y = 0;
             }
+        } else if (registry.terrains.has(entity)) {
+            Terrain& t = registry.terrains.get(entity);
+            t.bottomRight += move;
+            t.upLeft += move;
         }
 		
 		inspace.position += move;
 	
 		if (registry.players.has(entity)) {
 			Player& p = registry.players.get(entity);
+            if (p.moving_platform != nullptr) {
+                inspace.position += p.moving_platform->velocity * step_seconds;
+            }
 			if (!motion.blockDown) {
 				p.is_jumping = true;
 			}
