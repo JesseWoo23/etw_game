@@ -54,7 +54,7 @@ bool PhysicsSystem::collideOnTop(const Entity& entity, const Entity& entity_othe
     Motion& motion = registry.motions.get(entity);
     InSpace& target = registry.inspaces.get(entity_other);
 
-    float playerBottom = player.position.y + std::abs(player.scale.y);
+    float playerBottom = player.position.y + (std::abs(player.scale.y));
     float targetTop    = target.position.y;
 
     return motion.velocity.y > 0 &&
@@ -161,7 +161,6 @@ void PhysicsSystem::checkCollisions(float elapsed_ms) {
 			if (registry.terrains.has(entity_j) && !registry.terrains.has(entity_i)) {
 				Terrain t = registry.terrains.get(entity_j);
 				if (terrainCollides(inspace_i, t)) {
-					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
 					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
 				}
 			} 

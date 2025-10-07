@@ -156,12 +156,13 @@ void WorldSystem::handle_collisions() {
             if (registry.crabs.has(entity_other) && registry.deadlys.has(entity_other)) {
                 InSpace& crab_pos = registry.inspaces.get(entity_other);
                 if (PhysicsSystem::collideOnTop(entity, entity_other)) {
-                    registry.terrains.emplace(entity_other);
-                    registry.terrains.get(entity_other).upLeft = { crab_pos.position.x, crab_pos.position.y};
-                    registry.deadlys.remove(entity_other);
-                    registry.terrains.get(entity_other).bottomRight = {crab_pos.position.x + abs(crab_pos.scale.x), crab_pos.position.y + abs(crab_pos.scale.y)};
+                    Terrain& t = registry.terrains.emplace(entity_other);
+					// Eel sprite does not take up the full area of the rectangle, which makes it mook like player is floating. Magic number for now, but fix with proper sprites and scaling
+                    t.upLeft = { crab_pos.position.x - (std::abs(crab_pos.scale.x) / 2), crab_pos.position.y - (abs(crab_pos.scale.y) / 2 + 40) };
+					t.bottomRight = { crab_pos.position.x + (abs(crab_pos.scale.x) / 2), crab_pos.position.y + (abs(crab_pos.scale.y) / 2) };
                     registry.players.get(entity).moving_platform = &registry.motions.get(entity_other);
                     crab_stomp = true;
+					registry.deadlys.remove(entity_other);
                     std::cout << "Crab stomped!" << std::endl;
                 }
             }
@@ -170,6 +171,13 @@ void WorldSystem::handle_collisions() {
                 if (registry.deadlys.has(entity_other)) {
                     std::cout << "Player collided with deadly entity\n";
                 }
+
+				for (int i = 0; i < registry.crabs.components.size(); i++) {
+					Entity e = registry.crabs.entities[i];
+					if (!registry.deadlys.has(e)) {
+						registry.deadlys.emplace(e);
+					}
+				}
             }
 
 		}
