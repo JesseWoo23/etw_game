@@ -15,5 +15,5 @@ Entity createTerrain(RenderSystem* renderer, vec2 ul, vec2 br);
 Entity createCrab(RenderSystem* renderer, vec2 position);
 Entity createPlayer(RenderSystem* renderer, vec2 position);
 Entity createKey(RenderSystem* renderer, vec2 position, vec3 color = vec3(1.f, 1.f, 1.f));
-Entity createGate(RenderSystem* renderer, vec2 position);
+Entity createGate(RenderSystem* renderer, vec2 ul, vec2 br, vec3 color);
 
