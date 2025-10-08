@@ -8,10 +8,20 @@ struct LightUp {
     float timer_ms = 0.f;
 };
 
+// All data relevant to the shape and motion of entities
+struct Motion {
+	vec2 velocity = { 0, 0 };
+	bool blockLeft = false;
+	bool blockRight = false;
+	bool blockUp = false;
+	bool blockDown = false;
+};
+
 // Player component
 struct Player
 {
 	bool is_jumping = false;
+  Motion* moving_platform = nullptr;
 	bool has_key = false;
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
 };
@@ -32,14 +42,7 @@ struct Eatable
 
 };
 
-// All data relevant to the shape and motion of entities
-struct Motion {
-	vec2 velocity = { 0, 0 };
-	bool blockLeft = false;
-	bool blockRight = false;
-	bool blockUp = false;
-	bool blockDown = false;
-};
+
 
 // anything that occupies space in game
 struct InSpace {
