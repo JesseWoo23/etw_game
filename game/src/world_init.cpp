@@ -141,3 +141,69 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 
 	return entity;
 }
+
+Entity createKey(RenderSystem* renderer, vec2 position, int id, vec3 color)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = position;
+	inspace.scale = vec2({ 100.f, 100.f });
+
+	auto& key = registry.keys.emplace(entity);
+	key.color = color;
+	key.id = id;
+
+	registry.colors.emplace(entity, color);
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::KEY,
+			EFFECT_ASSET_ID::TEXTURED,
+			GEOMETRY_BUFFER_ID::SPRITE
+		});
+
+	return entity;
+}
+
+Entity createGate(RenderSystem* renderer, vec2 ul, vec2 br, int key_id, vec3 color)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	float midX = (ul.x + br.x) / 2;
+	float midY = (ul.y + br.y) / 2;
+
+	auto& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = { midX, midY };
+	inspace.scale = {br.x - ul.x, br.y - ul.y};
+
+	auto& gate = registry.gates.emplace(entity);
+	gate.is_locked = true;
+	gate.key_id = key_id;
+
+	// Add terrain component to make it a physical barrier
+	auto& terrain = registry.terrains.emplace(entity);
+	terrain.upLeft = ul;
+	terrain.bottomRight = br;
+
+	registry.colors.emplace(entity, color);
+
+	registry.renderRequests.insert(
+		entity,
+		{
+			TEXTURE_ASSET_ID::TEXTURE_COUNT,
+			EFFECT_ASSET_ID::COLOURED,
+			GEOMETRY_BUFFER_ID::TERRAIN
+		});
+
+	return entity;
+}

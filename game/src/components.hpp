@@ -21,7 +21,9 @@ struct Motion {
 struct Player
 {
 	bool is_jumping = false;
-    Motion* moving_platform = nullptr;
+  Motion* moving_platform = nullptr;
+	bool has_key = false;
+	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
 };
 
 // anything that is deadly to the player
@@ -71,6 +73,18 @@ extern Debug debugging;
 
 struct Crab
 {
+};
+
+struct Key
+{
+	vec3 color = { 1.f, 1.f, 1.f }; // default white
+	int id = 0; // unique identifier for this key
+};
+
+struct Gate
+{
+	bool is_locked = true;
+	int key_id = 0; // ID of the key that can unlock this gate
 };
 
 // Sets the brightness of the screen
@@ -141,7 +155,9 @@ struct Mesh
 enum class TEXTURE_ASSET_ID {
 	FISH = 0,
     CRAB = 1,
-	TEXTURE_COUNT = CRAB + 1
+	KEY = 2,
+	GATE = 3,
+	TEXTURE_COUNT = GATE + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

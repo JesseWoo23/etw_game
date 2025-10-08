@@ -138,7 +138,13 @@ void WorldSystem::restart_game() {
 	createTerrain(renderer, {0, 500}, { window_width_px - 100, 550 });
 	createTerrain(renderer, { 200, 380}, { 250, 500 });
 	createTerrain(renderer, { 500, 380 }, { 550, 500 });
-    createCrab(renderer, vec2(700, 470));
+  	createCrab(renderer, vec2(700, 470));
+	// Create key-gate pair with ID 1
+	createKey(renderer, vec2(300, 450), 1, vec3(1.f, 0.84f, 0.f));
+	createGate(renderer, vec2(1000, 300), vec2(1030, 500), 1, vec3(1.f, 0.84f, 0.f));
+
+	createKey(renderer, vec2(150, 450), 2, vec3(1.f, 0.f, 0.f));
+	createGate(renderer, vec2(1100, 300), vec2(1130, 500), 2, vec3(1.f, 0.f, 0.f));
 }
 
 // Compute collisions between entities
@@ -210,7 +216,39 @@ void WorldSystem::handle_collisions() {
 
 		}
 
+		if (registry.players.has(entity)) {
+			Player& player = registry.players.get(entity);
 
+			// Checking Player - Deadly collisions
+			if (registry.deadlys.has(entity_other)) {
+				std::cout << "Player collided with deadly entity\n";
+			}
+
+			// Checking Player - Key collisions
+			if (registry.keys.has(entity_other) && !player.has_key) {
+				Key& key = registry.keys.get(entity_other);
+				player.has_key = true;
+				player.key_id = key.id;
+				registry.remove_all_components_of(entity_other);
+				std::cout << "Player picked up key #" << player.key_id << "!\n";
+			}
+
+			// Checking Player - Gate collisions
+			if (registry.gates.has(entity_other)) {
+				Gate& gate = registry.gates.get(entity_other);
+				if (gate.is_locked && player.has_key && player.key_id == gate.key_id) {
+					gate.is_locked = false;
+					player.has_key = false;
+					player.key_id = -1;
+					registry.remove_all_components_of(entity_other);
+					std::cout << "Gate unlocked and opened with matching key!\n";
+				} else if (gate.is_locked && player.has_key) {
+					std::cout << "Gate is locked. You have the wrong key (need key #" << gate.key_id << ")!\n";
+				} else if (gate.is_locked) {
+					std::cout << "Gate is locked. You need key #" << gate.key_id << "!\n";
+				}
+			}
+		}
 	}
 
 	// Remove all collisions from this simulation step
