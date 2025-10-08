@@ -136,7 +136,7 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
-Entity createKey(RenderSystem* renderer, vec2 position, vec3 color)
+Entity createKey(RenderSystem* renderer, vec2 position, int id, vec3 color)
 {
 	auto entity = Entity();
 
@@ -150,6 +150,7 @@ Entity createKey(RenderSystem* renderer, vec2 position, vec3 color)
 
 	auto& key = registry.keys.emplace(entity);
 	key.color = color;
+	key.id = id;
 
 	registry.colors.emplace(entity, color);
 
@@ -164,7 +165,7 @@ Entity createKey(RenderSystem* renderer, vec2 position, vec3 color)
 	return entity;
 }
 
-Entity createGate(RenderSystem* renderer, vec2 ul, vec2 br, vec3 color)
+Entity createGate(RenderSystem* renderer, vec2 ul, vec2 br, int key_id, vec3 color)
 {
 	auto entity = Entity();
 
@@ -181,6 +182,7 @@ Entity createGate(RenderSystem* renderer, vec2 ul, vec2 br, vec3 color)
 
 	auto& gate = registry.gates.emplace(entity);
 	gate.is_locked = true;
+	gate.key_id = key_id;
 
 	// Add terrain component to make it a physical barrier
 	auto& terrain = registry.terrains.emplace(entity);

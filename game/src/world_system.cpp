@@ -139,8 +139,12 @@ void WorldSystem::restart_game() {
 	createTerrain(renderer, { 200, 380}, { 250, 500 });
 	createTerrain(renderer, { 500, 380 }, { 550, 500 });
     createCrab(renderer, vec2(window_width_px / 2 - 100, window_height_px / 2 + 6));
-	createKey(renderer, vec2(300, 450), vec3(1.f, 0.84f, 0.f));
-	createGate(renderer, vec2(685, 300), vec2(715, 500), vec3(1.f, 0.84f, 0.f));
+	// Create key-gate pair with ID 1
+	createKey(renderer, vec2(300, 450), 1, vec3(1.f, 0.84f, 0.f));
+	createGate(renderer, vec2(685, 300), vec2(715, 500), 1, vec3(1.f, 0.84f, 0.f));
+
+	createKey(renderer, vec2(200, 450), 2, vec3(1.f, 0.f, 0.f));
+	createGate(renderer, vec2(800, 300), vec2(830, 500), 2, vec3(1.f, 0.f, 0.f));
 }
 
 // Compute collisions between entities
@@ -204,21 +208,27 @@ void WorldSystem::handle_collisions() {
 			}
 
 			// Checking Player - Key collisions
-			if (registry.keys.has(entity_other)) {
+			if (registry.keys.has(entity_other) && !player.has_key) {
+				Key& key = registry.keys.get(entity_other);
 				player.has_key = true;
+				player.key_id = key.id;
 				registry.remove_all_components_of(entity_other);
-				std::cout << "Player picked up the key!\n";
+				std::cout << "Player picked up key #" << key.id << "!\n";
 			}
 
 			// Checking Player - Gate collisions
 			if (registry.gates.has(entity_other)) {
 				Gate& gate = registry.gates.get(entity_other);
-				if (gate.is_locked && player.has_key) {
+				if (gate.is_locked && player.has_key && player.key_id == gate.key_id) {
 					gate.is_locked = false;
+					player.has_key = false;
+					player.key_id = -1;
 					registry.remove_all_components_of(entity_other);
-					std::cout << "Gate unlocked and opened!\n";
+					std::cout << "Gate unlocked and opened with matching key!\n";
+				} else if (gate.is_locked && player.has_key) {
+					std::cout << "Gate is locked. You have the wrong key (need key #" << gate.key_id << ")!\n";
 				} else if (gate.is_locked) {
-					std::cout << "Gate is locked. You need a key!\n";
+					std::cout << "Gate is locked. You need key #" << gate.key_id << "!\n";
 				}
 			}
 		}
