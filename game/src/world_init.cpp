@@ -2,159 +2,163 @@
 #include "tiny_ecs_registry.hpp"
 #include <iostream>
 
-Entity createFish(RenderSystem* renderer, vec2 position)
+Entity createFish(RenderSystem *renderer, vec2 position)
 {
 	// Reserve en entity
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	// Initialize the position, scale, and physics components
-	auto& motion = registry.motions.emplace(entity);
-	motion.velocity = { 0, 1 };
+	auto &motion = registry.motions.emplace(entity);
+	motion.velocity = {0, 1};
 
-	auto& inspace = registry.inspaces.emplace(entity);
+	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
 	inspace.position = position;
 	inspace.angle = 0.f;
-	motion.velocity = { 0, 0 };
+	motion.velocity = {0, 0};
 
 	// Setting initial values, scale is negative to make it face the opposite way
-	inspace.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+	inspace.scale = vec2({-FISH_BB_WIDTH, FISH_BB_HEIGHT});
 
 	registry.renderRequests.insert(
 		entity,
-		{
-			TEXTURE_ASSET_ID::FISH,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		});
+		{TEXTURE_ASSET_ID::FISH,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
 }
 
-Entity createTerrain(RenderSystem* renderer, vec2 ul, vec2 br) {
+Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br)
+{
 	// Reserve en entity
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	float midX = (ul.x + br.x) / 2;
 	float midY = (ul.y + br.y) / 2;
 
-	auto& inspace = registry.inspaces.emplace(entity);
+	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
-	inspace.position = { midX, midY };
+	inspace.position = {midX, midY};
 
-	auto& terrain = registry.terrains.emplace(entity);
+	auto &terrain = registry.terrains.emplace(entity);
 	terrain.bottomRight = br;
 	terrain.upLeft = ul;
 
 	// Setting initial values, scale is negative to make it face the opposite way
 	inspace.scale = vec2({br.x - ul.x, br.y - ul.y});
 
-	//std::cout << inspace.scale.x << " " << inspace.scale.y << std::endl;
+	// std::cout << inspace.scale.x << " " << inspace.scale.y << std::endl;
 
 	registry.renderRequests.insert(
 		entity,
-		{
-			TEXTURE_ASSET_ID::TEXTURE_COUNT,
-			EFFECT_ASSET_ID::COLOURED,
-			GEOMETRY_BUFFER_ID::TERRAIN
-		});
-	
+		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
+		 EFFECT_ASSET_ID::COLOURED,
+		 GEOMETRY_BUFFER_ID::TERRAIN});
+
 	return entity;
 }
 
-
-Entity createCrab(RenderSystem* renderer, vec2 position)
+Entity createCrab(RenderSystem *renderer, vec2 position)
 {
 	// Reserve en entity
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
 	registry.meshPtrs.emplace(entity, &mesh);
-	auto& c = registry.colors.emplace(entity);
+	auto &c = registry.colors.emplace(entity);
 	c.r = 1.0f;
 	c.g = 0;
 	c.b = 0;
 
 	// Initialize the position, scale, and physics components
-	auto& motion = registry.motions.emplace(entity);
-	auto& is = registry.inspaces.emplace(entity);
+	auto &motion = registry.motions.emplace(entity);
+	auto &is = registry.inspaces.emplace(entity);
 	is.angle = 0.f;
-	motion.velocity = { -80, 0 };
+	motion.velocity = {-80, 0};
 	is.position = position;
 
-	auto& terrain = registry.terrains.emplace(entity);
-	terrain.bottomRight = { position.x + (std::abs(CRAB_WIDTH) / 2), position.y + (std::abs(CRAB_HEIGHT) / 2) };
-	terrain.upLeft = { position.x - (std::abs(CRAB_WIDTH) / 2), position.y - (std::abs(CRAB_HEIGHT) / 2) };
+	auto &terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = {position.x + (std::abs(CRAB_WIDTH) / 2), position.y + (std::abs(CRAB_HEIGHT) / 2)};
+	terrain.upLeft = {position.x - (std::abs(CRAB_WIDTH) / 2), position.y - (std::abs(CRAB_HEIGHT) / 2)};
 
-    registry.deadlys.emplace(entity);
+	registry.deadlys.emplace(entity);
 	registry.crabs.emplace(entity);
 
 	// Setting initial values, scale is negative to make it face the opposite way
-	is.scale = vec2({ CRAB_WIDTH, CRAB_HEIGHT });
+	is.scale = vec2({CRAB_WIDTH, CRAB_HEIGHT});
 
 	registry.renderRequests.insert(
 		entity,
-		{
-			TEXTURE_ASSET_ID::TEXTURE_COUNT,
-			EFFECT_ASSET_ID::COLOURED,
-			GEOMETRY_BUFFER_ID::TERRAIN
-		});
+		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
+		 EFFECT_ASSET_ID::COLOURED,
+		 GEOMETRY_BUFFER_ID::TERRAIN});
 
 	return entity;
 }
 
-Entity createPlayer(RenderSystem* renderer, vec2 position)
+Entity createPlayer(RenderSystem *renderer, vec2 position)
 {
 	// Reserve en entity
 	auto entity = Entity();
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	// Initialize the position, scale, and physics components
-	auto& motion = registry.motions.emplace(entity);
-	auto& inspace = registry.inspaces.emplace(entity);
+	auto &motion = registry.motions.emplace(entity);
+	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
-	motion.velocity = { 0, 0 };
+	motion.velocity = {0, 0};
 	inspace.position = position;
 
 	// Setting initial values, scale is negative to make it face the opposite way
-	inspace.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
+	inspace.scale = vec2({-FISH_BB_WIDTH, FISH_BB_HEIGHT});
 
 	registry.players.emplace(entity);
 
 	registry.renderRequests.insert(
 		entity,
-		{
-			TEXTURE_ASSET_ID::FISH,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		});
+		{TEXTURE_ASSET_ID::FISH,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
 }
 
-Entity createKey(RenderSystem* renderer, vec2 position, int id, vec3 color)
+Entity createCamera(vec2 position, float zoom)
+{
+	auto entity = Entity();
+	registry.camera.emplace(entity);
+
+	auto &camera = registry.camera.get(entity);
+	camera.position = position;
+	camera.zoom = zoom;
+
+	return entity;
+}
+
+Entity createKey(RenderSystem *renderer, vec2 position, int id, vec3 color)
 {
 	auto entity = Entity();
 
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
-	auto& inspace = registry.inspaces.emplace(entity);
+	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
 	inspace.position = position;
-	inspace.scale = vec2({ 100.f, 100.f });
+	inspace.scale = vec2({100.f, 100.f});
 
-	auto& key = registry.keys.emplace(entity);
+	auto &key = registry.keys.emplace(entity);
 	key.color = color;
 	key.id = id;
 
@@ -162,36 +166,34 @@ Entity createKey(RenderSystem* renderer, vec2 position, int id, vec3 color)
 
 	registry.renderRequests.insert(
 		entity,
-		{
-			TEXTURE_ASSET_ID::KEY,
-			EFFECT_ASSET_ID::TEXTURED,
-			GEOMETRY_BUFFER_ID::SPRITE
-		});
+		{TEXTURE_ASSET_ID::KEY,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
 }
 
-Entity createGate(RenderSystem* renderer, vec2 ul, vec2 br, int key_id, vec3 color)
+Entity createGate(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 color)
 {
 	auto entity = Entity();
 
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	float midX = (ul.x + br.x) / 2;
 	float midY = (ul.y + br.y) / 2;
 
-	auto& inspace = registry.inspaces.emplace(entity);
+	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
-	inspace.position = { midX, midY };
+	inspace.position = {midX, midY};
 	inspace.scale = {br.x - ul.x, br.y - ul.y};
 
-	auto& gate = registry.gates.emplace(entity);
+	auto &gate = registry.gates.emplace(entity);
 	gate.is_locked = true;
 	gate.key_id = key_id;
 
 	// Add terrain component to make it a physical barrier
-	auto& terrain = registry.terrains.emplace(entity);
+	auto &terrain = registry.terrains.emplace(entity);
 	terrain.upLeft = ul;
 	terrain.bottomRight = br;
 
@@ -199,11 +201,9 @@ Entity createGate(RenderSystem* renderer, vec2 ul, vec2 br, int key_id, vec3 col
 
 	registry.renderRequests.insert(
 		entity,
-		{
-			TEXTURE_ASSET_ID::TEXTURE_COUNT,
-			EFFECT_ASSET_ID::COLOURED,
-			GEOMETRY_BUFFER_ID::TERRAIN
-		});
+		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
+		 EFFECT_ASSET_ID::COLOURED,
+		 GEOMETRY_BUFFER_ID::TERRAIN});
 
 	return entity;
 }

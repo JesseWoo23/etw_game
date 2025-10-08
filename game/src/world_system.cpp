@@ -9,15 +9,16 @@
 
 #include "physics_system.hpp"
 
-
 // create the underwater world
-WorldSystem::WorldSystem() {
+WorldSystem::WorldSystem()
+{
 	// Seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
 }
 
-WorldSystem::~WorldSystem() {
-	
+WorldSystem::~WorldSystem()
+{
+
 	// destroy music components
 	if (background_music != nullptr)
 		Mix_FreeMusic(background_music);
@@ -32,19 +33,23 @@ WorldSystem::~WorldSystem() {
 }
 
 // Debugging
-namespace {
-	void glfw_err_cb(int error, const char *desc) {
+namespace
+{
+	void glfw_err_cb(int error, const char *desc)
+	{
 		fprintf(stderr, "%d: %s", error, desc);
 	}
 }
 
 // World initialization
 // Note, this has a lot of OpenGL specific things, could be moved to the renderer
-GLFWwindow* WorldSystem::create_window() {
+GLFWwindow *WorldSystem::create_window()
+{
 	///////////////////////////////////////
 	// Initialize GLFW
 	glfwSetErrorCallback(glfw_err_cb);
-	if (!glfwInit()) {
+	if (!glfwInit())
+	{
 		fprintf(stderr, "Failed to initialize GLFW");
 		return nullptr;
 	}
@@ -64,7 +69,8 @@ GLFWwindow* WorldSystem::create_window() {
 
 	// Create the main window (for rendering, keyboard, and mouse input)
 	window = glfwCreateWindow(window_width_px, window_height_px, "Escape the Wizard", nullptr, nullptr);
-	if (window == nullptr) {
+	if (window == nullptr)
+	{
 		fprintf(stderr, "Failed to glfwCreateWindow");
 		return nullptr;
 	}
@@ -73,25 +79,30 @@ GLFWwindow* WorldSystem::create_window() {
 	// Input is handled using GLFW, for more info see
 	// http://www.glfw.org/docs/latest/input_guide.html
 	glfwSetWindowUserPointer(window, this);
-	auto key_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2, int _3) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
-	auto cursor_pos_redirect = [](GLFWwindow* wnd, double _0, double _1) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_move({ _0, _1 }); };
+	auto key_redirect = [](GLFWwindow *wnd, int _0, int _1, int _2, int _3)
+	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
+	auto cursor_pos_redirect = [](GLFWwindow *wnd, double _0, double _1)
+	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_move({_0, _1}); };
 	glfwSetKeyCallback(window, key_redirect);
 	glfwSetCursorPosCallback(window, cursor_pos_redirect);
 
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
-	if (SDL_Init(SDL_INIT_AUDIO) < 0) {
+	if (SDL_Init(SDL_INIT_AUDIO) < 0)
+	{
 		fprintf(stderr, "Failed to initialize SDL Audio");
 		return nullptr;
 	}
-	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1) {
+	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1)
+	{
 		fprintf(stderr, "Failed to open audio device");
 		return nullptr;
 	}
 
 	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
 
-	if (background_music == nullptr) {
+	if (background_music == nullptr)
+	{
 		fprintf(stderr, "Failed to load sounds");
 		return nullptr;
 	}
@@ -99,30 +110,34 @@ GLFWwindow* WorldSystem::create_window() {
 	return window;
 }
 
-void WorldSystem::init(RenderSystem* renderer_arg) {
+void WorldSystem::init(RenderSystem *renderer_arg)
+{
 	this->renderer = renderer_arg;
 	// Playing background music indefinitely
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
 
 	// Set all states to default
-    restart_game();
+	restart_game();
 }
 
 // Update our game world
-bool WorldSystem::step(float elapsed_ms_since_last_update) {
+bool WorldSystem::step(float elapsed_ms_since_last_update)
+{
 
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
-	    registry.remove_all_components_of(registry.debugComponents.entities.back());
+		registry.remove_all_components_of(registry.debugComponents.entities.back());
 
-	//std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
+	// std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
+	update_camera();
 
 	return true;
 }
 
 // Reset the world state to its initial state
-void WorldSystem::restart_game() {
+void WorldSystem::restart_game()
+{
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 	printf("Restarting\n");
@@ -130,17 +145,20 @@ void WorldSystem::restart_game() {
 	// Remove all entities that we created
 	// All that have a motion, we could also iterate over all fish, eels, ... but that would be more cumbersome
 	while (registry.motions.entities.size() > 0)
-	    registry.remove_all_components_of(registry.motions.entities.back());
+		registry.remove_all_components_of(registry.motions.entities.back());
 
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	//createFish(renderer, vec2(window_width_px / 2, window_height_px / 2));
+	// createFish(renderer, vec2(window_width_px / 2, window_height_px / 2));
 	player = createPlayer(renderer, vec2(400, 350));
-	createTerrain(renderer, {0, 500}, { window_width_px - 100, 550 });
-	createTerrain(renderer, { 200, 380}, { 250, 500 });
-	createTerrain(renderer, { 500, 380 }, { 550, 500 });
-  	createCrab(renderer, vec2(700, 470));
+	// hardcode the camera for now
+	camera = createCamera(vec2(400, 350), 1.f);
+
+	createTerrain(renderer, {0, 500}, {window_width_px - 100, 550});
+	createTerrain(renderer, {200, 380}, {250, 500});
+	createTerrain(renderer, {500, 380}, {550, 500});
+	createCrab(renderer, vec2(700, 470));
 	// Create key-gate pair with ID 1
 	createKey(renderer, vec2(300, 450), 1, vec3(1.f, 0.84f, 0.f));
 	createGate(renderer, vec2(1000, 300), vec2(1030, 500), 1, vec3(1.f, 0.84f, 0.f));
@@ -150,85 +168,103 @@ void WorldSystem::restart_game() {
 }
 
 // Compute collisions between entities
-void WorldSystem::handle_collisions() {
+void WorldSystem::handle_collisions()
+{
 	// Loop over all collisions detected by the physics system
-	auto& collisionsRegistry = registry.collisions;
-	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
+	auto &collisionsRegistry = registry.collisions;
+	for (uint i = 0; i < collisionsRegistry.components.size(); i++)
+	{
 		// The entity and its collider
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
 
-		if (registry.terrains.has(entity)) {
+		if (registry.terrains.has(entity))
+		{
 
-			//Moving platforms
-            if (!registry.motions.has(entity)) {
-                if (registry.players.has(entity_other)) {
-                    registry.players.get(entity_other).moving_platform = nullptr;
-                }
-            } else {
-                if (registry.players.has(entity_other)) {
-                    registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
-                }
-            }
+			// Moving platforms
+			if (!registry.motions.has(entity))
+			{
+				if (registry.players.has(entity_other))
+				{
+					registry.players.get(entity_other).moving_platform = nullptr;
+				}
+			}
+			else
+			{
+				if (registry.players.has(entity_other))
+				{
+					registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
+				}
+			}
 
-			if (registry.motions.has(entity_other)) {
-				//std::cout << "hit" << std::endl;
+			if (registry.motions.has(entity_other))
+			{
+				// std::cout << "hit" << std::endl;
 
-				Terrain& t = registry.terrains.get(entity);
-				InSpace& is = registry.inspaces.get(entity_other);
-				Motion& m = registry.motions.get(entity_other);
+				Terrain &t = registry.terrains.get(entity);
+				InSpace &is = registry.inspaces.get(entity_other);
+				Motion &m = registry.motions.get(entity_other);
 
 				float rightDist = std::abs(t.upLeft.x - (is.position.x + (std::abs(is.scale.x) / 2)));
 				float leftDist = std::abs(t.bottomRight.x - (is.position.x - (std::abs(is.scale.x) / 2)));
 				float downDist = std::abs(t.upLeft.y - (is.position.y + (std::abs(is.scale.y) / 2)));
 				float upDist = std::abs(t.bottomRight.y - (is.position.y - (std::abs(is.scale.y) / 2)));
 
-				float closest = std::min({ leftDist, rightDist, upDist, downDist });
+				float closest = std::min({leftDist, rightDist, upDist, downDist});
 
-			//	std::cout << closest << std::endl;
+				//	std::cout << closest << std::endl;
 
-				if (leftDist == closest) {
+				if (leftDist == closest)
+				{
 					m.blockLeft = true;
-				//	std::cout << "left" << std::endl;
+					//	std::cout << "left" << std::endl;
 				}
-				if (rightDist == closest) {
+				if (rightDist == closest)
+				{
 					m.blockRight = true;
-			//		std::cout << "right" << std::endl;
+					//		std::cout << "right" << std::endl;
 				}
-				if (upDist == closest) {
+				if (upDist == closest)
+				{
 					m.blockUp = true;
-				//	std::cout << "up" << std::endl;
+					//	std::cout << "up" << std::endl;
 				}
-				if (downDist == closest) {
+				if (downDist == closest)
+				{
 					m.blockDown = true;
-                    m.velocity.y = 0;
-			//		std::cout << "down" << std::endl;
+					m.velocity.y = 0;
+					//		std::cout << "down" << std::endl;
 				}
 			}
 
-			//Crab logic
-			if (registry.crabs.has(entity) && registry.players.has(entity_other)) {
-				if (!PhysicsSystem::collideOnTop(entity_other, entity)) {
-					//std::cout << "Ouch!" << std::endl;
+			// Crab logic
+			if (registry.crabs.has(entity) && registry.players.has(entity_other))
+			{
+				if (!PhysicsSystem::collideOnTop(entity_other, entity))
+				{
+					// std::cout << "Ouch!" << std::endl;
 				}
-				else {
-					//std::cout << "Safe landing" << std::endl;
+				else
+				{
+					// std::cout << "Safe landing" << std::endl;
 				}
 			}
-
 		}
 
-		if (registry.players.has(entity)) {
-			Player& player = registry.players.get(entity);
+		if (registry.players.has(entity))
+		{
+			Player &player = registry.players.get(entity);
 
 			// Checking Player - Deadly collisions
-			if (registry.deadlys.has(entity_other)) {
-				//std::cout << "Player collided with deadly entity\n";
+			if (registry.deadlys.has(entity_other))
+			{
+				// std::cout << "Player collided with deadly entity\n";
 			}
 
 			// Checking Player - Key collisions
-			if (registry.keys.has(entity_other) && !player.has_key) {
-				Key& key = registry.keys.get(entity_other);
+			if (registry.keys.has(entity_other) && !player.has_key)
+			{
+				Key &key = registry.keys.get(entity_other);
 				player.has_key = true;
 				player.key_id = key.id;
 				registry.remove_all_components_of(entity_other);
@@ -236,17 +272,23 @@ void WorldSystem::handle_collisions() {
 			}
 
 			// Checking Player - Gate collisions
-			if (registry.gates.has(entity_other)) {
-				Gate& gate = registry.gates.get(entity_other);
-				if (gate.is_locked && player.has_key && player.key_id == gate.key_id) {
+			if (registry.gates.has(entity_other))
+			{
+				Gate &gate = registry.gates.get(entity_other);
+				if (gate.is_locked && player.has_key && player.key_id == gate.key_id)
+				{
 					gate.is_locked = false;
 					player.has_key = false;
 					player.key_id = -1;
 					registry.remove_all_components_of(entity_other);
 					std::cout << "Gate unlocked and opened with matching key!\n";
-				} else if (gate.is_locked && player.has_key) {
+				}
+				else if (gate.is_locked && player.has_key)
+				{
 					std::cout << "Gate is locked. You have the wrong key (need key #" << gate.key_id << ")!\n";
-				} else if (gate.is_locked) {
+				}
+				else if (gate.is_locked)
+				{
 					std::cout << "Gate is locked. You need key #" << gate.key_id << "!\n";
 				}
 			}
@@ -258,59 +300,78 @@ void WorldSystem::handle_collisions() {
 }
 
 // Should the game be over ?
-bool WorldSystem::is_over() const {
+bool WorldSystem::is_over() const
+{
 	return bool(glfwWindowShouldClose(window));
 }
 
 // On key callback
-void WorldSystem::on_key(int key, int, int action, int mod) {
+void WorldSystem::on_key(int key, int, int action, int mod)
+{
 
-	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
+	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE)
+	{
 		exit(0);
 	}
 
-    Motion& motion = registry.motions.get(player);
-    InSpace& inSpace = registry.inspaces.get(player);
-	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_D && !motion.blockRight) {
+	Motion &motion = registry.motions.get(player);
+	InSpace &inSpace = registry.inspaces.get(player);
+	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_D && !motion.blockRight)
+	{
 
 		/* if (registry.motions.get(player).velocity.x > -200) {
-            registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 10;
-        } else */ 
-		 if (motion.velocity.x < 200) {
-            motion.velocity.x += cos(inSpace.angle) * 25;
-        }
-        /* if (registry.motions.get(player).velocity.y > -200) {
-            registry.motions.get(player).velocity.y += sin(registry.motions.get(player).angle) * 10;
-        } else if (registry.motions.get(player).velocity.y < 200) {
-            registry.motions.get(player).velocity.y -= sin(registry.motions.get(player).angle) * 10;
-        } */
+			registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 10;
+		} else */
+		if (motion.velocity.x < 200)
+		{
+			motion.velocity.x += cos(inSpace.angle) * 25;
+		}
+		/* if (registry.motions.get(player).velocity.y > -200) {
+			registry.motions.get(player).velocity.y += sin(registry.motions.get(player).angle) * 10;
+		} else if (registry.motions.get(player).velocity.y < 200) {
+			registry.motions.get(player).velocity.y -= sin(registry.motions.get(player).angle) * 10;
+		} */
 
-        /* registry.motions.get(player).position.x += cos(registry.motions.get(player).angle) * 10;
-        registry.motions.get(player).position.y += sin(registry.motions.get(player).angle) * 10; */
-    } 
-	
-	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_A && !motion.blockLeft) {
-
-        if (motion.velocity.x > -200) { // capped at -200 x velo
-            motion.velocity.x -= cos(inSpace.angle) * 25;
-        } 
-		/* else if (registry.motions.get(player).velocity.x < 200) {
-            registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 10;
-        } */
-        /* if (registry.motions.get(player).velocity.y > -200) {
-            registry.motions.get(player).velocity.y -= sin(registry.motions.get(player).angle) * 10;
-        } else if (registry.motions.get(player).velocity.y < 200) {
-            registry.motions.get(player).velocity.y += sin(registry.motions.get(player).angle) * 10;
-        } */
+		/* registry.motions.get(player).position.x += cos(registry.motions.get(player).angle) * 10;
+		registry.motions.get(player).position.y += sin(registry.motions.get(player).angle) * 10; */
 	}
 
-	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE && !registry.players.get(player).is_jumping) {
+	if ((action == GLFW_REPEAT || action == GLFW_PRESS) && key == GLFW_KEY_A && !motion.blockLeft)
+	{
+
+		if (motion.velocity.x > -200)
+		{ // capped at -200 x velo
+			motion.velocity.x -= cos(inSpace.angle) * 25;
+		}
+		/* else if (registry.motions.get(player).velocity.x < 200) {
+			registry.motions.get(player).velocity.x += cos(registry.motions.get(player).angle) * 10;
+		} */
+		/* if (registry.motions.get(player).velocity.y > -200) {
+			registry.motions.get(player).velocity.y -= sin(registry.motions.get(player).angle) * 10;
+		} else if (registry.motions.get(player).velocity.y < 200) {
+			registry.motions.get(player).velocity.y += sin(registry.motions.get(player).angle) * 10;
+		} */
+	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE && !registry.players.get(player).is_jumping)
+	{
 		registry.players.get(player).is_jumping = true;
 		registry.motions.get(player).velocity.y = -400;
 	}
 }
 
-void WorldSystem::on_mouse_move(vec2 mouse_position) {
-  //  std::cout << registry.motions.get(player).velocity.y << std::endl;
+void WorldSystem::on_mouse_move(vec2 mouse_position)
+{
+	//  std::cout << registry.motions.get(player).velocity.y << std::endl;
+}
 
+void WorldSystem::update_camera()
+{
+	if (registry.camera.has(camera) && registry.inspaces.has(player))
+	{
+		Camera &cam = registry.camera.get(camera);
+		InSpace &player_space = registry.inspaces.get(player);
+
+		cam.position = player_space.position;
+	}
 }
