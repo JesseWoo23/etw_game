@@ -116,6 +116,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	while (registry.debugComponents.entities.size() > 0)
 	    registry.remove_all_components_of(registry.debugComponents.entities.back());
 
+	//std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
+
 	return true;
 }
 
@@ -207,10 +209,10 @@ void WorldSystem::handle_collisions() {
 			//Crab logic
 			if (registry.crabs.has(entity) && registry.players.has(entity_other)) {
 				if (!PhysicsSystem::collideOnTop(entity_other, entity)) {
-					std::cout << "Ouch!" << std::endl;
+					//std::cout << "Ouch!" << std::endl;
 				}
 				else {
-					std::cout << "Safe landing" << std::endl;
+					//std::cout << "Safe landing" << std::endl;
 				}
 			}
 
@@ -221,7 +223,7 @@ void WorldSystem::handle_collisions() {
 
 			// Checking Player - Deadly collisions
 			if (registry.deadlys.has(entity_other)) {
-				std::cout << "Player collided with deadly entity\n";
+				//std::cout << "Player collided with deadly entity\n";
 			}
 
 			// Checking Player - Key collisions

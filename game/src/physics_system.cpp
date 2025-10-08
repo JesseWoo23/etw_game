@@ -49,6 +49,26 @@ bool terrainCollides(const InSpace& is, const Terrain& t) {
 	return false;
 }
 
+bool rectCollides(const InSpace& is1, const InSpace& is2) {
+	float entityLeft = is1.position.x - (std::abs(is1.scale.x) / 2);
+	float entityRight = is1.position.x + (std::abs(is1.scale.x) / 2);
+	float entityBottom = is1.position.y + (std::abs(is1.scale.y) / 2);
+	float entityTop = is1.position.y - (std::abs(is1.scale.y) / 2);
+
+	float entityLeft2 = is2.position.x - (std::abs(is2.scale.x) / 2);
+	float entityRight2 = is2.position.x + (std::abs(is2.scale.x) / 2);
+	float entityBottom2 = is2.position.y + (std::abs(is2.scale.y) / 2);
+	float entityTop2 = is2.position.y - (std::abs(is2.scale.y) / 2);
+
+
+	if (entityLeft <= entityRight2 && entityRight >= entityLeft2 && (entityTop <= entityBottom2 && entityBottom >= entityTop2)) {
+		//std::cout << "Terrain hit" << std::endl;
+		return true;
+	}
+
+	return false;
+}
+
 bool PhysicsSystem::collideOnTop(const Entity& entity, const Entity& entity_other) {
 	InSpace& is1 = registry.inspaces.get(entity);
 	InSpace& is2 = registry.inspaces.get(entity_other);
@@ -155,14 +175,7 @@ void PhysicsSystem::checkCollisions(float elapsed_ms) {
 			Entity entity_j = inspaces_container.entities[j];
 			InSpace& inspace_j = inspaces_container.components[j];
 
-			if (registry.terrains.has(entity_j) && !registry.terrains.has(entity_i)) {
-				Terrain t = registry.terrains.get(entity_j);
-				if (terrainCollides(inspace_i, t)) {
-					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
-					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-				}
-			} 
-			else if (collides(inspace_i, inspace_j))
+			if (rectCollides(inspace_i, inspace_j))
 			{
 				
 				// Create a collisions event
