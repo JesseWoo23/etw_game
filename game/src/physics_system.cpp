@@ -159,6 +159,7 @@ void PhysicsSystem::checkCollisions(float elapsed_ms) {
 				Terrain t = registry.terrains.get(entity_j);
 				if (terrainCollides(inspace_i, t)) {
 					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
 				}
 			} 
 			else if (collides(inspace_i, inspace_j))

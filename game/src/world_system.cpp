@@ -138,13 +138,13 @@ void WorldSystem::restart_game() {
 	createTerrain(renderer, {0, 500}, { window_width_px - 100, 550 });
 	createTerrain(renderer, { 200, 380}, { 250, 500 });
 	createTerrain(renderer, { 500, 380 }, { 550, 500 });
-  createCrab(renderer, vec2(700, 470));
+  	createCrab(renderer, vec2(700, 470));
 	// Create key-gate pair with ID 1
 	createKey(renderer, vec2(300, 450), 1, vec3(1.f, 0.84f, 0.f));
-	createGate(renderer, vec2(685, 300), vec2(715, 500), 1, vec3(1.f, 0.84f, 0.f));
+	createGate(renderer, vec2(1000, 300), vec2(1030, 500), 1, vec3(1.f, 0.84f, 0.f));
 
-	createKey(renderer, vec2(200, 450), 2, vec3(1.f, 0.f, 0.f));
-	createGate(renderer, vec2(800, 300), vec2(830, 500), 2, vec3(1.f, 0.f, 0.f));
+	createKey(renderer, vec2(150, 450), 2, vec3(1.f, 0.f, 0.f));
+	createGate(renderer, vec2(1100, 300), vec2(1130, 500), 2, vec3(1.f, 0.f, 0.f));
 }
 
 // Compute collisions between entities
@@ -230,7 +230,7 @@ void WorldSystem::handle_collisions() {
 				player.has_key = true;
 				player.key_id = key.id;
 				registry.remove_all_components_of(entity_other);
-				std::cout << "Player picked up key #" << key.id << "!\n";
+				std::cout << "Player picked up key #" << player.key_id << "!\n";
 			}
 
 			// Checking Player - Gate collisions
