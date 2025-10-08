@@ -112,9 +112,28 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 	
 		if (registry.players.has(entity)) {
 			Player& p = registry.players.get(entity);
-			std::cout << "move.x: " << move.x << std::endl;
+			
 			if (!motion.blockDown) {
 				p.is_jumping = true;
+				/* std::cout << "move.x: " << move.x << std::endl; */
+				if (p.is_moving_left) { // !!! we only want wall sliding when moving left and downwards
+					if (motion.blockLeft && motion.velocity.y > 0) {
+						motion.velocity.x = 0;
+						motion.velocity.y = 40;
+					}
+					if (motion.velocity.x > -200) {
+						motion.velocity.x -= cos(inspace.angle) * 25;
+					}
+				}
+				if (p.is_moving_right) {
+					if (motion.blockRight && motion.velocity.y > 0) {
+						motion.velocity.x = 0;
+						motion.velocity.y = 40;
+					}
+					if (motion.velocity.x < 200) {
+						motion.velocity.x += cos(inspace.angle) * 25;
+					}
+				}
 			}
 			else {
 				p.is_jumping = false;

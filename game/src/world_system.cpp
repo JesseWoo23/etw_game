@@ -166,23 +166,23 @@ void WorldSystem::handle_collisions() {
 
 				float closest = std::min({ leftDist, rightDist, upDist, downDist });
 
-				std::cout << closest << std::endl;
+				/* std::cout << closest << std::endl; */
 
 				if (leftDist == closest) {
 					m.blockLeft = true;
-					std::cout << "left" << std::endl;
+					/* std::cout << "left" << std::endl; */
 				}
 				if (rightDist == closest) {
 					m.blockRight = true;
-					std::cout << "right" << std::endl;
+					/* std::cout << "right" << std::endl; */
 				}
 				if (upDist == closest) {
 					m.blockUp = true;
-					std::cout << "up" << std::endl;
+					/* std::cout << "up" << std::endl; */
 				}
 				if (downDist == closest) {
 					m.blockDown = true;
-					std::cout << "down" << std::endl;
+					/* std::cout << "down" << std::endl; */
 				}
 
 				//std::cout << "hit" << std::endl;
