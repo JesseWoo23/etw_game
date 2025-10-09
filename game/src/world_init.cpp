@@ -126,6 +126,11 @@ Entity createPlayer(RenderSystem* renderer, vec2 position)
 	motion.velocity = { 0, 0 };
 	inspace.position = position;
 
+	auto& c = registry.colors.emplace(entity);
+	c.r = 1.0f;
+	c.g = 1.0f;
+	c.b = 1.0f;
+
 	// Setting initial values, scale is negative to make it face the opposite way
 	inspace.scale = vec2({ -FISH_BB_WIDTH, FISH_BB_HEIGHT });
 

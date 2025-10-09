@@ -118,6 +118,40 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 	//std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
 
+
+	float min_counter_ms = 1000.f;
+	for (Entity entity : registry.deathtimers.entities) {
+		DeathTimer& counter = registry.deathtimers.get(entity);
+		counter.counter_ms -= elapsed_ms_since_last_update;
+		if (counter.counter_ms < min_counter_ms) {
+			min_counter_ms = counter.counter_ms;
+		}
+
+		if (counter.counter_ms > 0) {
+			if (registry.colors.has(entity)) {
+				vec3& color = registry.colors.get(entity);
+
+				float t = counter.counter_ms / 500.0f;
+
+				// LERP
+				float col = 1.0f + (t * -1);
+				color = { 1.0f, col, col };
+			}
+		}
+
+		if (counter.counter_ms < 0) {
+			if (registry.players.entities.size() > 0) {
+				Entity e = registry.players.entities[0];
+				InSpace& is = registry.inspaces.get(e);
+				// Hard-coded respawn point for now
+				is.position = { 400, 350 };
+				registry.deathtimers.remove(e);
+				vec3& color = registry.colors.get(entity);
+				color = { 1.0f, 1.0f, 1.0f };
+			}
+		}
+	}
+
 	return true;
 }
 
@@ -209,7 +243,22 @@ void WorldSystem::handle_collisions() {
 			//Crab logic
 			if (registry.crabs.has(entity) && registry.players.has(entity_other)) {
 				if (!PhysicsSystem::collideOnTop(entity_other, entity)) {
-					//std::cout << "Ouch!" << std::endl;
+					if (!registry.deathtimers.has(entity_other)) {
+						registry.deathtimers.emplace(entity_other);
+
+						Motion& m = registry.motions.get(entity_other);
+						InSpace& is = registry.inspaces.get(entity_other);
+
+						if (m.blockLeft) {
+							is.position = {is.position.x + 2, is.position.y-2};
+							m.velocity = { 100, -100 };
+						}
+						else {
+							is.position = { is.position.x - 2, is.position.y - 2};
+							m.velocity = { -100, -100 };
+						}
+
+					}
 				}
 				else {
 					//std::cout << "Safe landing" << std::endl;
