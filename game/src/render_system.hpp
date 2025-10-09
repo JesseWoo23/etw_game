@@ -32,6 +32,8 @@ class RenderSystem {
 	const std::array<std::string, texture_count> texture_paths = {
 		textures_path("green_fish.png"),
         textures_path("eel.png"),
+		textures_path("key.png"),
+		textures_path("green_fish.png"), // placeholder for gate, will use colored geometry
 	};
 
 	std::array<GLuint, effect_count> effects;

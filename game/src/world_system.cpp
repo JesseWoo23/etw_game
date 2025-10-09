@@ -116,6 +116,42 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	while (registry.debugComponents.entities.size() > 0)
 	    registry.remove_all_components_of(registry.debugComponents.entities.back());
 
+	//std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
+
+
+	float min_counter_ms = 1000.f;
+	for (Entity entity : registry.deathtimers.entities) {
+		DeathTimer& counter = registry.deathtimers.get(entity);
+		counter.counter_ms -= elapsed_ms_since_last_update;
+		if (counter.counter_ms < min_counter_ms) {
+			min_counter_ms = counter.counter_ms;
+		}
+
+		if (counter.counter_ms > 0) {
+			if (registry.colors.has(entity)) {
+				vec3& color = registry.colors.get(entity);
+
+				float t = counter.counter_ms / 500.0f;
+
+				// LERP
+				float col = 1.0f + (t * -1);
+				color = { 1.0f, col, col };
+			}
+		}
+
+		if (counter.counter_ms < 0) {
+			if (registry.players.entities.size() > 0) {
+				Entity e = registry.players.entities[0];
+				InSpace& is = registry.inspaces.get(e);
+				// Hard-coded respawn point for now
+				is.position = { 400, 350 };
+				registry.deathtimers.remove(e);
+				vec3& color = registry.colors.get(entity);
+				color = { 1.0f, 1.0f, 1.0f };
+			}
+		}
+	}
+
 	return true;
 }
 
@@ -134,11 +170,17 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	//createFish(renderer, vec2(window_width_px / 2, window_height_px / 2));
-	player = createPlayer(renderer, vec2(450, 350));
-	createTerrain(renderer, {0, 500}, { window_width_px, 550 });
+	player = createPlayer(renderer, vec2(400, 350));
+	createTerrain(renderer, {0, 500}, { window_width_px - 100, 550 });
 	createTerrain(renderer, { 200, 380}, { 250, 500 });
 	createTerrain(renderer, { 500, 380 }, { 550, 500 });
-    createCrab(renderer, vec2(window_width_px / 2 - 100, window_height_px / 2 + 6));
+  	createCrab(renderer, vec2(700, 470));
+	// Create key-gate pair with ID 1
+	createKey(renderer, vec2(300, 450), 1, vec3(1.f, 0.84f, 0.f));
+	createGate(renderer, vec2(1000, 300), vec2(1030, 500), 1, vec3(1.f, 0.84f, 0.f));
+
+	createKey(renderer, vec2(150, 450), 2, vec3(1.f, 0.f, 0.f));
+	createGate(renderer, vec2(1100, 300), vec2(1130, 500), 2, vec3(1.f, 0.f, 0.f));
 }
 
 // Compute collisions between entities
@@ -150,8 +192,19 @@ void WorldSystem::handle_collisions() {
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
 
-
 		if (registry.terrains.has(entity)) {
+
+			//Moving platforms
+            if (!registry.motions.has(entity)) {
+                if (registry.players.has(entity_other)) {
+                    registry.players.get(entity_other).moving_platform = nullptr;
+                }
+            } else {
+                if (registry.players.has(entity_other)) {
+                    registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
+                }
+            }
+
 			if (registry.motions.has(entity_other)) {
 				//std::cout << "hit" << std::endl;
 
@@ -182,23 +235,70 @@ void WorldSystem::handle_collisions() {
 				}
 				if (downDist == closest) {
 					m.blockDown = true;
+          m.velocity.y = 0;
+          // !!! this may or may not be needed here, test it!!
 					/* std::cout << "down" << std::endl; */
 				}
+			}
 
-				//std::cout << "hit" << std::endl;
-				//if (t.bottomRight.x)
+			//Crab logic
+			if (registry.crabs.has(entity) && registry.players.has(entity_other)) {
+				if (!PhysicsSystem::collideOnTop(entity_other, entity)) {
+					if (!registry.deathtimers.has(entity_other)) {
+						registry.deathtimers.emplace(entity_other);
 
+						Motion& m = registry.motions.get(entity_other);
+						InSpace& is = registry.inspaces.get(entity_other);
+
+						if (m.blockLeft) {
+							is.position = {is.position.x + 2, is.position.y-2};
+							m.velocity = { 100, -100 };
+						}
+						else {
+							is.position = { is.position.x - 2, is.position.y - 2};
+							m.velocity = { -100, -100 };
+						}
+
+					}
+				}
+				else {
+					//std::cout << "Safe landing" << std::endl;
+				}
 			}
 
 		}
 
-		// for now, we are only interested in collisions that involve the salmon
 		if (registry.players.has(entity)) {
-			//Player& player = registry.players.get(entity);
+			Player& player = registry.players.get(entity);
 
 			// Checking Player - Deadly collisions
 			if (registry.deadlys.has(entity_other)) {
-				std::cout << "Player collided with deadly entity\n";
+				//std::cout << "Player collided with deadly entity\n";
+			}
+
+			// Checking Player - Key collisions
+			if (registry.keys.has(entity_other) && !player.has_key) {
+				Key& key = registry.keys.get(entity_other);
+				player.has_key = true;
+				player.key_id = key.id;
+				registry.remove_all_components_of(entity_other);
+				std::cout << "Player picked up key #" << player.key_id << "!\n";
+			}
+
+			// Checking Player - Gate collisions
+			if (registry.gates.has(entity_other)) {
+				Gate& gate = registry.gates.get(entity_other);
+				if (gate.is_locked && player.has_key && player.key_id == gate.key_id) {
+					gate.is_locked = false;
+					player.has_key = false;
+					player.key_id = -1;
+					registry.remove_all_components_of(entity_other);
+					std::cout << "Gate unlocked and opened with matching key!\n";
+				} else if (gate.is_locked && player.has_key) {
+					std::cout << "Gate is locked. You have the wrong key (need key #" << gate.key_id << ")!\n";
+				} else if (gate.is_locked) {
+					std::cout << "Gate is locked. You need key #" << gate.key_id << "!\n";
+				}
 			}
 		}
 	}
@@ -281,6 +381,6 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {
-
+  //  std::cout << registry.motions.get(player).velocity.y << std::endl;
 
 }

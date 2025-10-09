@@ -49,11 +49,40 @@ bool terrainCollides(const InSpace& is, const Terrain& t) {
 	return false;
 }
 
+bool rectCollides(const InSpace& is1, const InSpace& is2) {
+	float entityLeft = is1.position.x - (std::abs(is1.scale.x) / 2);
+	float entityRight = is1.position.x + (std::abs(is1.scale.x) / 2);
+	float entityBottom = is1.position.y + (std::abs(is1.scale.y) / 2);
+	float entityTop = is1.position.y - (std::abs(is1.scale.y) / 2);
+
+	float entityLeft2 = is2.position.x - (std::abs(is2.scale.x) / 2);
+	float entityRight2 = is2.position.x + (std::abs(is2.scale.x) / 2);
+	float entityBottom2 = is2.position.y + (std::abs(is2.scale.y) / 2);
+	float entityTop2 = is2.position.y - (std::abs(is2.scale.y) / 2);
+
+
+	if (entityLeft <= entityRight2 && entityRight >= entityLeft2 && (entityTop <= entityBottom2 && entityBottom >= entityTop2)) {
+		//std::cout << "Terrain hit" << std::endl;
+		return true;
+	}
+
+	return false;
+}
+
+bool PhysicsSystem::collideOnTop(const Entity& entity, const Entity& entity_other) {
+	InSpace& is1 = registry.inspaces.get(entity);
+	InSpace& is2 = registry.inspaces.get(entity_other);
+
+	float entity1Bottom = is1.position.y + (std::abs(is1.scale.y) / 2) - 3;
+	float entity2Top = is2.position.y - (std::abs(is2.scale.y) / 2) + 3;
+
+	return entity1Bottom <= entity2Top;
+}
 
 void PhysicsSystem::step(float elapsed_ms)
 {
+    behaviourEnemies(elapsed_ms); // before motions since it resets block fields on motions
     moveMotions(elapsed_ms);
-    behaviourEnemies(elapsed_ms);
     checkCollisions(elapsed_ms);
 
 }
@@ -66,14 +95,12 @@ void PhysicsSystem::behaviourEnemies(float elapsed_ms)
 	{
         Entity entity = registry.crabs.entities[i];
         Motion &motion = registry.motions.get(entity);
-		InSpace& is = registry.inspaces.get(entity);
-		if (is.position.x < 500 || is.position.x > 700) { // arbitrar numbers rn
-            if (is.position.x < 500) {
-				is.position.x = 500;
-            } else {
-				is.position.x = 700;
-            }
-            motion.velocity *= -1;
+        InSpace &inspace = registry.inspaces.get(entity);
+
+        motion.velocity.y = 0;
+		if (motion.blockLeft || motion.blockRight || !motion.blockDown) { //  
+            
+            motion.velocity.x *= -1;
         }
 		
 	}
@@ -97,7 +124,7 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 
 		vec2 move = motion.velocity * step_seconds;
 
-		if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
+		/*if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
 			move.x = 0;
 			motion.velocity.x = 0;
 		}
@@ -106,12 +133,36 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 			if (motion.blockDown) {
 				motion.velocity.y = 0;
 			}
-		}
+		}*/
 	
 		if (registry.players.has(entity)) {
 			Player& p = registry.players.get(entity);
-			
+      
+      if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
+          move.x = 0;
+      }
+      if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
+          move.y = 0;
+      }
+      
+			if (p.moving_platform != nullptr) {
+          inspace.position += p.moving_platform->velocity * step_seconds;
+      }
 			if (!motion.blockDown) { // !!! IN THE AIR
+        
+        /* if (registry.players.has(entity)) {
+            if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
+                move.x = 0;
+            }
+            if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
+                move.y = 0;
+            }
+        } else if (registry.terrains.has(entity)) {
+            Terrain& t = registry.terrains.get(entity);
+            t.bottomRight += move;
+            t.upLeft += move; 
+        }*/
+		
 				p.is_jumping = true;
 				/* std::cout << "move.x: " << move.x << std::endl; */
 				if (p.is_moving_left) { // !!! we only want wall sliding when moving left and downwards
@@ -172,7 +223,11 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 				
 				//std::cout << "Player on land" << std::endl;
 			}
-		}
+		} else if (registry.terrains.has(entity)) {
+        Terrain& t = registry.terrains.get(entity);
+        t.bottomRight += move;
+        t.upLeft += move;
+    }
 		
 		inspace.position += move;
 
@@ -198,14 +253,7 @@ void PhysicsSystem::checkCollisions(float elapsed_ms) {
 			Entity entity_j = inspaces_container.entities[j];
 			InSpace& inspace_j = inspaces_container.components[j];
 
-			if (registry.terrains.has(entity_j) && !registry.terrains.has(entity_i)) {
-				Terrain t = registry.terrains.get(entity_j);
-				if (terrainCollides(inspace_i, t)) {
-					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
-				}
-			} 
-			else if (collides(inspace_i, inspace_j))
+			if (rectCollides(inspace_i, inspace_j))
 			{
 				
 				// Create a collisions event

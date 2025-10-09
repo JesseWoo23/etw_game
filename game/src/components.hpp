@@ -8,6 +8,15 @@ struct LightUp {
     float timer_ms = 0.f;
 };
 
+// All data relevant to the shape and motion of entities
+struct Motion {
+	vec2 velocity = { 0, 0 };
+	bool blockLeft = false;
+	bool blockRight = false;
+	bool blockUp = false;
+	bool blockDown = false;
+};
+
 // Player component
 struct Player
 {
@@ -16,6 +25,9 @@ struct Player
 	bool is_moving_left = false;
 	bool is_wall_sliding = false;
 	bool is_wall_jumping = false;
+  Motion* moving_platform = nullptr;
+	bool has_key = false;
+	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
 };
 
 // anything that is deadly to the player
@@ -34,14 +46,7 @@ struct Eatable
 
 };
 
-// All data relevant to the shape and motion of entities
-struct Motion {
-	vec2 velocity = { 0, 0 };
-	bool blockLeft = false;
-	bool blockRight = false;
-	bool blockUp = false;
-	bool blockDown = false;
-};
+
 
 // anything that occupies space in game
 struct InSpace {
@@ -74,6 +79,18 @@ struct Crab
 {
 };
 
+struct Key
+{
+	vec3 color = { 1.f, 1.f, 1.f }; // default white
+	int id = 0; // unique identifier for this key
+};
+
+struct Gate
+{
+	bool is_locked = true;
+	int key_id = 0; // ID of the key that can unlock this gate
+};
+
 // Sets the brightness of the screen
 struct ScreenState
 {
@@ -89,7 +106,7 @@ struct DebugComponent
 // A timer that will be associated to dying salmon
 struct DeathTimer
 {
-	float counter_ms = 3000;
+	float counter_ms = 500.0f;
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & salmon.vs.glsl)
@@ -142,7 +159,9 @@ struct Mesh
 enum class TEXTURE_ASSET_ID {
 	FISH = 0,
     CRAB = 1,
-	TEXTURE_COUNT = CRAB + 1
+	KEY = 2,
+	GATE = 3,
+	TEXTURE_COUNT = GATE + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
