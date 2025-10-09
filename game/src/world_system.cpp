@@ -9,6 +9,8 @@
 
 #include "physics_system.hpp"
 
+bool isPaused = false;
+
 
 // create the underwater world
 WorldSystem::WorldSystem() {
@@ -356,6 +358,10 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE && !registry.players.get(player).is_jumping) {
 		registry.players.get(player).is_jumping = true;
 		registry.motions.get(player).velocity.y = -400;
+	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE) {
+		isPaused = !isPaused;
 	}
 }
 
