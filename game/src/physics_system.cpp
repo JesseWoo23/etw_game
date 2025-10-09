@@ -107,20 +107,23 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 				motion.velocity.y = 0;
 			}
 		}
-		
-		inspace.position += move;
 	
 		if (registry.players.has(entity)) {
 			Player& p = registry.players.get(entity);
 			
-			if (!motion.blockDown) {
+			if (!motion.blockDown) { // !!! IN THE AIR
 				p.is_jumping = true;
 				/* std::cout << "move.x: " << move.x << std::endl; */
 				if (p.is_moving_left) { // !!! we only want wall sliding when moving left and downwards
-					if (motion.blockLeft && motion.velocity.y > 0) {
+
+					// if player is moving left and is on a wall
+					// wall slide here
+					if (motion.blockLeft && motion.velocity.y > 0) { 
 						motion.velocity.x = 0;
 						motion.velocity.y = 40;
+						p.is_wall_sliding = true;
 					}
+
 					if (motion.velocity.x > -200) {
 						motion.velocity.x -= cos(inspace.angle) * 25;
 					}
@@ -129,14 +132,18 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 					if (motion.blockRight && motion.velocity.y > 0) {
 						motion.velocity.x = 0;
 						motion.velocity.y = 40;
+						p.is_wall_sliding = true;
 					}
 					if (motion.velocity.x < 200) {
 						motion.velocity.x += cos(inspace.angle) * 25;
 					}
 				}
 			}
-			else {
+			else { // !!! ON GROUND
+				// when the player lands from a WALL JUMP, reset moving_left and moving_right
 				p.is_jumping = false;
+
+				
 
 				if (p.is_moving_left) {
 					if (motion.velocity.x > -200) {
@@ -148,20 +155,26 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 						motion.velocity.x += cos(inspace.angle) * 25;
 					}
 				}
+				
+				if (p.is_wall_jumping) {
+					p.is_wall_jumping = false;
+				}
 
-				if (!p.is_moving_left && !p.is_moving_right) { //player let go of controls of left and right
+				if (!p.is_moving_left && !p.is_moving_right) { // player let go of controls of left and right
 					float deceleration = cos(inspace.angle) * 8;
 					if (motion.velocity.x > 0) {
 						motion.velocity.x = std::max(0.0f, motion.velocity.x - deceleration);
-						std::cout << "deceleration over 0: " << deceleration << std::endl;
 					} else if (motion.velocity.x < 0) {
 						motion.velocity.x = std::min(0.0f, motion.velocity.x + deceleration);
-						std::cout << "deceleration under 0: " << deceleration << std::endl;
 					}
 				}
+
+				
 				//std::cout << "Player on land" << std::endl;
 			}
 		}
+		
+		inspace.position += move;
 
 		motion.blockLeft = false;
 		motion.blockRight = false;

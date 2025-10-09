@@ -213,30 +213,71 @@ bool WorldSystem::is_over() const {
 }
 
 // On key callback
+// when WALL SLIDING, jumping is false but wall_sliding is true (should be another param for space), moving_left or moving_right is true
+// upon WALL JUMP, jumping is true, opposite direction as wall slide should be true
+
 void WorldSystem::on_key(int key, int, int action, int mod) {
+	Player& p = registry.players.get(player);
+	Motion& m = registry.motions.get(player);
 
 	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
 		exit(0);
 	}
-
+	
 	if ( action == GLFW_PRESS && key == GLFW_KEY_D) {
-		registry.players.get(player).is_moving_right = true;
-		registry.players.get(player).is_moving_left = false;
+		p.is_moving_right = true;
+		p.is_moving_left = false;
     } else if (action == GLFW_RELEASE && key == GLFW_KEY_D) {
-		registry.players.get(player).is_moving_right = false;
+		p.is_moving_right = false;
+		// if player was wall sliding on the wall to the right 
+		// when they release D, let go of the wall and stop wall sliding/disable wall jump
+		if (p.is_wall_sliding) { 
+			p.is_wall_sliding = false;
+		}
 	}
 	
 	if (action == GLFW_PRESS && key == GLFW_KEY_A) {
-		registry.players.get(player).is_moving_left = true;
-		registry.players.get(player).is_moving_right = false;
+		p.is_moving_left = true;
+		p.is_moving_right = false;
 	} else if (action == GLFW_RELEASE && key == GLFW_KEY_A) {
-		registry.players.get(player).is_moving_left = false;
+		p.is_moving_left = false;
+		if (p.is_wall_sliding) {
+			p.is_wall_sliding = false;
+		}
 	}
 
-	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE && !registry.players.get(player).is_jumping) {
-		registry.players.get(player).is_jumping = true;
-		registry.motions.get(player).velocity.y = -400;
-	}
+	// if player is wall sliding, they can jump OFF the wall in the opposite direction of sliding
+	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE && 
+		(!p.is_jumping || p.is_wall_sliding)) { 
+			
+		p.is_jumping = true;
+		
+		if (p.is_wall_sliding) {
+			p.is_wall_jumping = true;
+			p.is_wall_sliding = false;
+
+			if (p.is_moving_left) {
+				m.velocity.x = 200;
+			} else if (p.is_moving_right) {
+				m.velocity.x = -200;
+			}
+			
+			m.velocity.y = -250;
+
+			/* std::cout << "wall jumping" << std::endl;
+			std::cout << "is_moving_left: " << p.is_moving_left << std::endl;
+			std::cout << "is_moving_right: " << p.is_moving_right << std::endl;
+			std::cout << "is_wall_sliding: " << p.is_wall_sliding << std::endl;
+			std::cout << "is_wall_jumping: " << p.is_wall_jumping << std::endl;
+			std::cout << "is_jumping: " << p.is_jumping << std::endl; */
+		} else {
+			m.velocity.y = -400;
+		}
+		
+	} /* else if (action == GLFW_RELEASE && key == GLFW_KEY_SPACE) {
+		p.is_wall_jumping = false;
+
+	} */
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position) {

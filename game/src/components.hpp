@@ -14,6 +14,8 @@ struct Player
 	bool is_jumping = false;
 	bool is_moving_right = false;
 	bool is_moving_left = false;
+	bool is_wall_sliding = false;
+	bool is_wall_jumping = false;
 };
 
 // anything that is deadly to the player
