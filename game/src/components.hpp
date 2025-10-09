@@ -21,6 +21,10 @@ struct Motion {
 struct Player
 {
 	bool is_jumping = false;
+	bool is_moving_right = false;
+	bool is_moving_left = false;
+	bool is_wall_sliding = false;
+	bool is_wall_jumping = false;
   Motion* moving_platform = nullptr;
 	bool has_key = false;
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
