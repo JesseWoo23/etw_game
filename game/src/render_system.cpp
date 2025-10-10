@@ -15,7 +15,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	// thus ORDER IS IMPORTANT
 	Transform transform;
 	transform.translate(inspace.position);
-    transform.rotate(inspace.angle);
+	transform.rotate(inspace.angle);
 	transform.scale(inspace.scale);
 	// !!! TODO A1: add rotation to the chain of transformations, mind the order
 	// of transformations
@@ -80,16 +80,16 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 
 		glEnableVertexAttribArray(in_position_loc);
 		glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE,
-			sizeof(ColoredVertex), (void*)0);
+							  sizeof(ColoredVertex), (void *)0);
 		gl_has_errors();
 
 		glEnableVertexAttribArray(in_color_loc);
 		glVertexAttribPointer(in_color_loc, 3, GL_FLOAT, GL_FALSE,
-			sizeof(ColoredVertex), (void*)sizeof(vec3));
+							  sizeof(ColoredVertex), (void *)sizeof(vec3));
 		gl_has_errors();
 
-		//std::cout << in_position_loc << " " << in_color_loc << std::endl;
-		//std::cout << "test" << std::endl;
+		// std::cout << in_position_loc << " " << in_color_loc << std::endl;
+		// std::cout << "test" << std::endl;
 	}
 	else
 	{
@@ -102,7 +102,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	glUniform3fv(color_uloc, 1, (float *)&color);
 	gl_has_errors();
 
-	//std::cout << color_uloc << std::endl;
+	// std::cout << color_uloc << std::endl;
 
 	// Get number of indices from index buffer, which has elements uint16_t
 	GLint size = 0;
@@ -156,7 +156,7 @@ void RenderSystem::drawToScreen()
 																	 // indices to the bound GL_ARRAY_BUFFER
 	gl_has_errors();
 	const GLuint water_program = effects[(GLuint)EFFECT_ASSET_ID::WATER];
-    
+
 	// Set clock
 	GLuint time_uloc = glGetUniformLocation(water_program, "time");
 	GLuint dead_timer_uloc = glGetUniformLocation(water_program, "darken_screen_factor");
@@ -211,10 +211,10 @@ void RenderSystem::draw()
 	// Draw all textured meshes that have a position and size component
 	for (Entity entity : registry.renderRequests.entities)
 	{
-		//if (!registry.motions.has(entity))
+		// if (!registry.motions.has(entity))
 		//	continue;
-		// Note, its not very efficient to access elements indirectly via the entity
-		// albeit iterating through all Sprites in sequence. A good point to optimize
+		//  Note, its not very efficient to access elements indirectly via the entity
+		//  albeit iterating through all Sprites in sequence. A good point to optimize
 		drawTexturedMesh(entity, projection_2D);
 	}
 
@@ -228,17 +228,21 @@ void RenderSystem::draw()
 
 mat3 RenderSystem::createProjectionMatrix()
 {
-	// Fake projection matrix, scales with respect to window coordinates
 	float left = 0.f;
 	float top = 0.f;
+	float right = (float)window_width_px;
+	float bottom = (float)window_height_px;
 
-	gl_has_errors();
-	float right = (float) window_width_px;
-	float bottom = (float) window_height_px;
+	vec2 camera_pos = {right / 2, bottom / 2};
+	if (registry.camera.size() > 0)
+	{
+		camera_pos = {right / 2, registry.camera.components[0].position.y};
+	}
 
 	float sx = 2.f / (right - left);
 	float sy = 2.f / (top - bottom);
-	float tx = -(right + left) / (right - left);
-	float ty = -(top + bottom) / (top - bottom);
+	float tx = -(camera_pos.x * sx);
+	float ty = -(camera_pos.y * sy);
+
 	return {{sx, 0.f, 0.f}, {0.f, sy, 0.f}, {tx, ty, 1.f}};
 }

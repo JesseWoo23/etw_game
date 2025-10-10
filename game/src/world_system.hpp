@@ -21,10 +21,10 @@ public:
 	WorldSystem();
 
 	// Creates a window
-	GLFWwindow* create_window();
+	GLFWwindow *create_window();
 
 	// starts the game
-	void init(RenderSystem* renderer);
+	void init(RenderSystem *renderer);
 
 	// Releases all associated resources
 	~WorldSystem();
@@ -36,25 +36,30 @@ public:
 	void handle_collisions();
 
 	// Should the game be over ?
-	bool is_over()const;
+	bool is_over() const;
+
 private:
-    Entity pause_screen;
+	Entity pause_screen;
 	// Input callback functions
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_move(vec2 pos);
+
+	// camera update
+	void update_camera();
 
 	// restart level
 	void restart_game();
 
 	// OpenGL window handle
-	GLFWwindow* window;
+	GLFWwindow *window;
 
 	// Game state
-	RenderSystem* renderer;
+	RenderSystem *renderer;
 	Entity player;
+	Entity camera;
 
 	// music references
-	Mix_Music* background_music;
+	Mix_Music *background_music;
 
 	// C++ random number generator
 	std::default_random_engine rng;
