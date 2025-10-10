@@ -56,6 +56,13 @@ void PhysicsSystem::behaviourEnemies(float elapsed_ms)
             motion.velocity.x *= -1;
         }
 		
+		if (motion.blockLeft) {
+			inspace.position.x += 1;
+		}
+		if (motion.blockRight) {
+			inspace.position.x -= 1;
+		}
+
 	}
 }
 
@@ -93,10 +100,12 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 			Player& p = registry.players.get(entity);
       
 			if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
+				motion.velocity.x = 0;
 				move.x = 0;
 			}
 			if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
 				//std::cout << "Vert. block" << std::endl;
+				motion.velocity.y = 0;
 				move.y = 0;
 			}
       
@@ -151,6 +160,10 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 					if (motion.velocity.x < 200) {
 						motion.velocity.x += cos(inspace.angle) * 25;
 					}
+				}
+
+				if (p.is_wall_sliding && !motion.blockLeft && !motion.blockRight) {
+					p.is_wall_sliding = false;
 				}
 			}
 			else { // !!! ON GROUND
