@@ -213,8 +213,8 @@ void WorldSystem::handle_collisions() {
 
 				float rightDist = std::abs(t.upLeft.x - (is.position.x + (std::abs(is.scale.x) / 2)));
 				float leftDist = std::abs(t.bottomRight.x - (is.position.x - (std::abs(is.scale.x) / 2)));
-				float downDist = std::abs(t.upLeft.y - (is.position.y + (std::abs(is.scale.y) / 2)));
-				float upDist = std::abs(t.bottomRight.y - (is.position.y - (std::abs(is.scale.y) / 2)));
+				float downDist = std::abs(t.upLeft.y - (is.position.y + (std::abs(is.scale.y) / 2))) + 3;
+				float upDist = std::abs(t.bottomRight.y - (is.position.y - (std::abs(is.scale.y) / 2))) + 3;
 
 				float closest = std::min({ leftDist, rightDist, upDist, downDist });
 
