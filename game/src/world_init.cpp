@@ -212,3 +212,25 @@ Entity createGate(RenderSystem* renderer, vec2 ul, vec2 br, int key_id, vec3 col
 
 	return entity;
 }
+
+Entity createPauseScreen(RenderSystem* renderer, vec2 position) {
+    auto entity = Entity();
+
+    InSpace& inspace = registry.inspaces.emplace(entity);
+    inspace.position = position;
+    inspace.angle = 0.f;
+    inspace.scale = vec2({(float)window_width_px * 0.6f, (float)window_height_px * 0.6f});
+
+    registry.renderRequests.insert(
+        entity,
+        {TEXTURE_ASSET_ID::TEXTURE_COUNT,
+         EFFECT_ASSET_ID::COLOURED,
+         GEOMETRY_BUFFER_ID::SPRITE});
+
+    // Black screen
+    registry.colors.insert(entity, vec3(0.0f, 0.0f, 0.0f));
+    
+    registry.pauseScreens.emplace(entity);
+
+    return entity;
+}

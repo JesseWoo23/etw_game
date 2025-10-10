@@ -4,6 +4,7 @@
 
 #include <iostream>
 #include "tiny_ecs_registry.hpp"
+extern bool isPaused;
 
 void RenderSystem::drawTexturedMesh(Entity entity,
 									const mat3 &projection)

@@ -10,7 +10,7 @@ class ECSRegistry
 	std::vector<ContainerInterface*> registry_list;
 
 public:
-
+	ComponentContainer<PauseScreen> pauseScreens;
 	ComponentContainer<Motion> motions;
 	ComponentContainer<Collision> collisions;
 	ComponentContainer<Player> players;
@@ -46,6 +46,7 @@ public:
 		registry_list.push_back(&keys);
 		registry_list.push_back(&gates);
 		registry_list.push_back(&deathtimers);
+		registry_list.push_back(&pauseScreens);
 	}
 
 	void clear_all_components() {
@@ -58,6 +59,7 @@ public:
 		for (ContainerInterface* reg : registry_list)
 			if (reg->size() > 0)
 				printf("%4d components of type %s\n", (int)reg->size(), typeid(*reg).name());
+
 	}
 
 	void list_all_components_of(Entity e) {

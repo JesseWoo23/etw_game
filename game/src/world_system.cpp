@@ -8,7 +8,7 @@
 #include <iostream>
 
 #include "physics_system.hpp"
-
+bool isPaused = false;
 
 // create the underwater world
 WorldSystem::WorldSystem() {
@@ -107,6 +107,14 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 
 	// Set all states to default
     restart_game();
+
+	pause_screen = createPauseScreen(renderer, 
+        vec2(window_width_px / 2, window_height_px / 2));
+    
+    // Initially hidden
+    if (registry.renderRequests.has(pause_screen)) {
+        registry.renderRequests.remove(pause_screen);
+    }
 }
 
 // Update our game world
@@ -315,9 +323,9 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 	Player& p = registry.players.get(player);
 	Motion& m = registry.motions.get(player);
 
-	if (action == GLFW_RELEASE && key == GLFW_KEY_ESCAPE) {
-		exit(0);
-	}
+
+    Motion& motion = registry.motions.get(player);
+    InSpace& inSpace = registry.inspaces.get(player);
 	
 	if ( action == GLFW_PRESS && key == GLFW_KEY_D) {
 		p.is_moving_right = true;
@@ -340,6 +348,29 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			p.is_wall_sliding = false;
 		}
 	}
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE) {
+		isPaused = !isPaused;
+
+		if (isPaused) {
+            // Show black screen
+            if (!registry.renderRequests.has(pause_screen)) {
+                registry.renderRequests.insert(
+                    pause_screen,
+                    {
+						TEXTURE_ASSET_ID::TEXTURE_COUNT,
+                     	EFFECT_ASSET_ID::COLOURED,
+                     	GEOMETRY_BUFFER_ID::TERRAIN
+					});
+            }
+        } else {
+            // Hide black screen
+            if (registry.renderRequests.has(pause_screen)) {
+                registry.renderRequests.remove(pause_screen);
+            }
+        }
+	}
+
 
 	// if player is wall sliding, they can jump OFF the wall in the opposite direction of sliding
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE && 
