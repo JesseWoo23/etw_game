@@ -128,13 +128,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 	//std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
 
 
-	float min_counter_ms = 1000.f;
 	for (Entity entity : registry.deathtimers.entities) {
 		DeathTimer& counter = registry.deathtimers.get(entity);
 		counter.counter_ms -= elapsed_ms_since_last_update;
-		if (counter.counter_ms < min_counter_ms) {
-			min_counter_ms = counter.counter_ms;
-		}
 
 		if (counter.counter_ms > 0) {
 			if (registry.colors.has(entity)) {
@@ -144,7 +140,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
 				// LERP
 				float col = 1.0f + (t * -1);
-				color = { 1.0f, col, col };
+				color = { 1.0f, 1-col, 1-col };
 			}
 		}
 
@@ -238,8 +234,8 @@ void WorldSystem::handle_collisions() {
 				}
 				if (downDist == closest) {
 					m.blockDown = true;
-          m.velocity.y = 0;
-          // !!! this may or may not be needed here, test it!!
+					//m.velocity.y = 0;
+					// !!! this may or may not be needed here, test it!!
 					/* std::cout << "down" << std::endl; */
 				}
 			}
