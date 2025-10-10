@@ -219,16 +219,14 @@ Entity createPauseScreen(RenderSystem* renderer, vec2 position) {
     InSpace& inspace = registry.inspaces.emplace(entity);
     inspace.position = position;
     inspace.angle = 0.f;
-    inspace.scale = vec2({(float)window_width_px * 0.6f, (float)window_height_px * 0.6f});
+    inspace.scale = vec2({500, 500});
 
     registry.renderRequests.insert(
         entity,
-        {TEXTURE_ASSET_ID::TEXTURE_COUNT,
-         EFFECT_ASSET_ID::COLOURED,
+        {TEXTURE_ASSET_ID::PAUSE,
+         EFFECT_ASSET_ID::TEXTURED,
          GEOMETRY_BUFFER_ID::SPRITE});
 
-    // Black screen
-    registry.colors.insert(entity, vec3(0.0f, 0.0f, 0.0f));
     
     registry.pauseScreens.emplace(entity);
 
