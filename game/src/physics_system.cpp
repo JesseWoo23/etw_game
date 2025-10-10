@@ -3,52 +3,6 @@
 #include "world_init.hpp"
 #include <iostream>
 
-
-// Returns the local bounding coordinates scaled by the current size of the entity
-vec2 get_bounding_box(const InSpace& inspace)
-{
-	// abs is to avoid negative scale due to the facing direction.
-	return { abs(inspace.scale.x), abs(inspace.scale.y) };
-}
-
-// This is a SUPER APPROXIMATE check that puts a circle around the bounding boxes and sees
-// if the center point of either object is inside the other's bounding-box-circle. You can
-// surely implement a more accurate detection
-bool collides(const InSpace& inspace1, const InSpace& inspace2)
-{
-	vec2 dp = inspace1.position - inspace2.position;
-	float dist_squared = dot(dp,dp);
-	const vec2 other_bonding_box = get_bounding_box(inspace1) / 2.f;
-	const float other_r_squared = dot(other_bonding_box, other_bonding_box);
-	const vec2 my_bonding_box = get_bounding_box(inspace2) / 2.f;
-	const float my_r_squared = dot(my_bonding_box, my_bonding_box);
-	const float r_squared = max(other_r_squared, my_r_squared);
-	if (dist_squared < r_squared)
-		return true;
-	return false;
-}
-
-
-bool terrainCollides(const InSpace& is, const Terrain& t) {
-	float entityLeft = is.position.x - (std::abs(is.scale.x)/2);
-	float entityRight = is.position.x + (std::abs(is.scale.x)/2);
-	float entityBottom = is.position.y + (std::abs(is.scale.y)/2);
-	float entityTop = is.position.y - (std::abs(is.scale.y)/2);
-
-	float terrainLeft = t.upLeft.x;
-	float terrainRight = t.bottomRight.x;
-	float terrainTop = t.upLeft.y;
-	float terrainBottom = t.bottomRight.y;
-
-
-	if (entityLeft <= terrainRight && entityRight >= terrainLeft && (entityTop <= terrainBottom && entityBottom >= terrainTop)) {
-		//std::cout << "Terrain hit" << std::endl;
-		return true;
-	}
-
-	return false;
-}
-
 bool rectCollides(const InSpace& is1, const InSpace& is2) {
 	float entityLeft = is1.position.x - (std::abs(is1.scale.x) / 2);
 	float entityRight = is1.position.x + (std::abs(is1.scale.x) / 2);
@@ -61,7 +15,7 @@ bool rectCollides(const InSpace& is1, const InSpace& is2) {
 	float entityTop2 = is2.position.y - (std::abs(is2.scale.y) / 2);
 
 
-	if (entityLeft <= entityRight2 && entityRight >= entityLeft2 && (entityTop <= entityBottom2 && entityBottom >= entityTop2)) {
+	if (entityLeft < entityRight2 && entityRight > entityLeft2 && (entityTop < entityBottom2 && entityBottom > entityTop2)) {
 		//std::cout << "Terrain hit" << std::endl;
 		return true;
 	}
@@ -84,7 +38,6 @@ void PhysicsSystem::step(float elapsed_ms)
     behaviourEnemies(elapsed_ms); // before motions since it resets block fields on motions
     moveMotions(elapsed_ms);
     checkCollisions(elapsed_ms);
-
 }
 
 void PhysicsSystem::behaviourEnemies(float elapsed_ms)
@@ -143,6 +96,7 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 				move.x = 0;
 			}
 			if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
+				//std::cout << "Vert. block" << std::endl;
 				move.y = 0;
 			}
       
@@ -232,12 +186,30 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 				
 				//std::cout << "Player on land" << std::endl;
 			}
+
 		} else if (registry.terrains.has(entity)) {
 			Terrain& t = registry.terrains.get(entity);
 			t.bottomRight += move;
 			t.upLeft += move;
 		}
 		
+		bool willHit = false;
+
+		/*
+		for (auto& entity : registry.terrains.entities) {
+			InSpace& is = registry.inspaces.get(entity);
+			InSpace temp;
+			temp.position = inspace.position + move;
+			if (rectCollides(temp, is)) {
+				willHit = true;
+				break;
+			}
+		}
+
+		if (!willHit) {
+			inspace.position += move;
+		}
+		*/
 		inspace.position += move;
 
 		motion.blockLeft = false;
