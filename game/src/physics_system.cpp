@@ -135,20 +135,29 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 			}
 		}*/
 	
+		// Wall hitting and moving platform for player
 		if (registry.players.has(entity)) {
 			Player& p = registry.players.get(entity);
       
-      if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
-          move.x = 0;
-      }
-      if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
-          move.y = 0;
-      }
+			if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
+				move.x = 0;
+			}
+			if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
+				move.y = 0;
+			}
       
 			if (p.moving_platform != nullptr) {
-          inspace.position += p.moving_platform->velocity * step_seconds;
-      }
-			if (!motion.blockDown) { // !!! IN THE AIR
+				//std::cout << p.moving_platform->velocity.x << std::endl;
+				if ((motion.blockLeft && p.moving_platform->velocity.x < 0) || (motion.blockRight && p.moving_platform->velocity.x > 0)) {
+					inspace.position.y += p.moving_platform->velocity.y * step_seconds;
+			}
+			else {
+				inspace.position += p.moving_platform->velocity * step_seconds;
+			}
+		}
+
+
+		if (!motion.blockDown) { // !!! IN THE AIR
         
         /* if (registry.players.has(entity)) {
             if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
@@ -224,10 +233,10 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 				//std::cout << "Player on land" << std::endl;
 			}
 		} else if (registry.terrains.has(entity)) {
-        Terrain& t = registry.terrains.get(entity);
-        t.bottomRight += move;
-        t.upLeft += move;
-    }
+			Terrain& t = registry.terrains.get(entity);
+			t.bottomRight += move;
+			t.upLeft += move;
+		}
 		
 		inspace.position += move;
 
@@ -235,7 +244,10 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 		motion.blockRight = false;
 		motion.blockUp = false;
 		motion.blockDown = false;
+	}
 
+	for (int i = 0; i < registry.players.components.size(); i++) {
+		registry.players.components[i].moving_platform = nullptr;
 	}
 }
 

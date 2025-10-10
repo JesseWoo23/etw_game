@@ -120,6 +120,7 @@ void WorldSystem::init(RenderSystem* renderer_arg) {
 // Update our game world
 bool WorldSystem::step(float elapsed_ms_since_last_update) {
 
+
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
 	    registry.remove_all_components_of(registry.debugComponents.entities.back());
@@ -182,7 +183,7 @@ void WorldSystem::restart_game() {
 	createTerrain(renderer, {0, 500}, { window_width_px - 100, 550 });
 	createTerrain(renderer, { 200, 380}, { 250, 500 });
 	createTerrain(renderer, { 500, 380 }, { 550, 500 });
-  	createCrab(renderer, vec2(700, 470));
+  	createCrab(renderer, vec2(700, 475));
 	// Create key-gate pair with ID 1
 	createKey(renderer, vec2(300, 450), 1, vec3(1.f, 0.84f, 0.f));
 	createGate(renderer, vec2(1000, 300), vec2(1030, 500), 1, vec3(1.f, 0.84f, 0.f));
@@ -203,14 +204,8 @@ void WorldSystem::handle_collisions() {
 		if (registry.terrains.has(entity)) {
 
 			//Moving platforms
-            if (!registry.motions.has(entity)) {
-                if (registry.players.has(entity_other)) {
-                    registry.players.get(entity_other).moving_platform = nullptr;
-                }
-            } else {
-                if (registry.players.has(entity_other)) {
-                    registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
-                }
+            if (registry.motions.has(entity) && registry.players.has(entity_other)) {
+				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
             }
 
 			if (registry.motions.has(entity_other)) {
@@ -259,12 +254,12 @@ void WorldSystem::handle_collisions() {
 						InSpace& is = registry.inspaces.get(entity_other);
 
 						if (m.blockLeft) {
-							is.position = {is.position.x + 2, is.position.y-2};
-							m.velocity = { 100, -100 };
+							is.position = {is.position.x, is.position.y-2};
+							m.velocity = { 150, -150 };
 						}
 						else {
-							is.position = { is.position.x - 2, is.position.y - 2};
-							m.velocity = { -100, -100 };
+							is.position = { is.position.x, is.position.y - 2};
+							m.velocity = { -150, -150 };
 						}
 
 					}
@@ -301,11 +296,11 @@ void WorldSystem::handle_collisions() {
 					player.has_key = false;
 					player.key_id = -1;
 					registry.remove_all_components_of(entity_other);
-					std::cout << "Gate unlocked and opened with matching key!\n";
+					//std::cout << "Gate unlocked and opened with matching key!\n";
 				} else if (gate.is_locked && player.has_key) {
-					std::cout << "Gate is locked. You have the wrong key (need key #" << gate.key_id << ")!\n";
+					//std::cout << "Gate is locked. You have the wrong key (need key #" << gate.key_id << ")!\n";
 				} else if (gate.is_locked) {
-					std::cout << "Gate is locked. You need key #" << gate.key_id << "!\n";
+					//std::cout << "Gate is locked. You need key #" << gate.key_id << "!\n";
 				}
 			}
 		}
