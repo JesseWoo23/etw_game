@@ -123,8 +123,34 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 		}
 
 		vec2 move = motion.velocity * step_seconds;
+
+		/*if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
+			move.x = 0;
+			motion.velocity.x = 0;
+		}
+		if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
+			move.y = 0;
+			if (motion.blockDown) {
+				motion.velocity.y = 0;
+			}
+		}*/
+	
+		if (registry.players.has(entity)) {
+			Player& p = registry.players.get(entity);
+      
+      if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
+          move.x = 0;
+      }
+      if ((motion.blockDown && move.y > 0) || (motion.blockUp && move.y < 0)) {
+          move.y = 0;
+      }
+      
+			if (p.moving_platform != nullptr) {
+          inspace.position += p.moving_platform->velocity * step_seconds;
+      }
+			if (!motion.blockDown) { // !!! IN THE AIR
         
-        if (registry.players.has(entity)) {
+        /* if (registry.players.has(entity)) {
             if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
                 move.x = 0;
             }
@@ -134,24 +160,76 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
         } else if (registry.terrains.has(entity)) {
             Terrain& t = registry.terrains.get(entity);
             t.bottomRight += move;
-            t.upLeft += move;
-        }
+            t.upLeft += move; 
+        }*/
 		
-		inspace.position += move;
-	
-		if (registry.players.has(entity)) {
-			Player& p = registry.players.get(entity);
-            if (p.moving_platform != nullptr) {
-                inspace.position += p.moving_platform->velocity * step_seconds;
-            }
-			if (!motion.blockDown) {
 				p.is_jumping = true;
+				/* std::cout << "move.x: " << move.x << std::endl; */
+				if (p.is_moving_left) { // !!! we only want wall sliding when moving left and downwards
+
+					// if player is moving left and is on a wall
+					// wall slide here
+					if (motion.blockLeft && motion.velocity.y > 0) { 
+						motion.velocity.x = 0;
+						motion.velocity.y = 40;
+						p.is_wall_sliding = true;
+					}
+
+					if (motion.velocity.x > -200) {
+						motion.velocity.x -= cos(inspace.angle) * 25;
+					}
+				}
+				if (p.is_moving_right) {
+					if (motion.blockRight && motion.velocity.y > 0) {
+						motion.velocity.x = 0;
+						motion.velocity.y = 40;
+						p.is_wall_sliding = true;
+					}
+					if (motion.velocity.x < 200) {
+						motion.velocity.x += cos(inspace.angle) * 25;
+					}
+				}
 			}
-			else {
+			else { // !!! ON GROUND
+				// when the player lands from a WALL JUMP, reset moving_left and moving_right
 				p.is_jumping = false;
+
+				
+
+				if (p.is_moving_left) {
+					if (motion.velocity.x > -200) {
+						motion.velocity.x -= cos(inspace.angle) * 25;
+					}
+				}
+				if (p.is_moving_right) {
+					if (motion.velocity.x < 200) {
+						motion.velocity.x += cos(inspace.angle) * 25;
+					}
+				}
+				
+				if (p.is_wall_jumping) {
+					p.is_wall_jumping = false;
+				}
+
+				if (!p.is_moving_left && !p.is_moving_right) { // player let go of controls of left and right
+					float deceleration = cos(inspace.angle) * 8;
+					if (motion.velocity.x > 0) {
+						motion.velocity.x = std::max(0.0f, motion.velocity.x - deceleration);
+					} else if (motion.velocity.x < 0) {
+						motion.velocity.x = std::min(0.0f, motion.velocity.x + deceleration);
+					}
+				}
+
+				
 				//std::cout << "Player on land" << std::endl;
 			}
-		}
+		} else if (registry.terrains.has(entity)) {
+        Terrain& t = registry.terrains.get(entity);
+        t.bottomRight += move;
+        t.upLeft += move;
+    }
+		
+		inspace.position += move;
 
 		motion.blockLeft = false;
 		motion.blockRight = false;
