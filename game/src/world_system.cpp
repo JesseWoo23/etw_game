@@ -132,6 +132,21 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 }
 
 // Update our game world
+/*
+TODO:
+REMOVE MAGIC NUMBERS
+- 1000ms death timer
+- zoom timer
+- zoom amount
+- camera offset
+- player respawn position
+- death color
+
+ENCAPSULATE STUFF
+- color shift
+- camera zoom
+- respawn
+*/
 bool WorldSystem::step(float elapsed_ms_since_last_update)
 {
 	// Remove debug info from the last step
@@ -150,12 +165,35 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 			if (registry.colors.has(entity))
 			{
 				vec3 &color = registry.colors.get(entity);
-
-				float t = counter.counter_ms / 500.0f;
+				float t = counter.counter_ms / 1000.0f;
 
 				// LERP
 				float col = 1.0f + (t * -1);
 				color = {1.0f, 1 - col, 1 - col};
+			}
+
+			// zooming in
+			if (registry.camera.has(camera))
+			{
+				Camera &cam = registry.camera.get(camera);
+
+				float zoom_duration = 300.f;
+				float death_duration = 1000.f;
+
+				float time_remaining = counter.counter_ms;
+				float zoom_remaining = time_remaining - (death_duration - zoom_duration);
+
+				if (zoom_remaining > 0)
+				{
+					float progress = 1.0f - (zoom_remaining / zoom_duration);
+					float eased_progress = 1.0f - (1.0f - progress) * (1.0f - progress);
+
+					cam.zoom = 1.0f + eased_progress * 0.05f;
+				}
+				else
+				{
+					cam.zoom = 1.05f;
+				}
 			}
 		}
 
@@ -165,11 +203,45 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 			{
 				Entity e = registry.players.entities[0];
 				InSpace &is = registry.inspaces.get(e);
+				Camera &cam = registry.camera.get(camera);
+
 				// Hard-coded respawn point for now
 				is.position = {400, 350};
 				registry.deathtimers.remove(e);
 				vec3 &color = registry.colors.get(entity);
 				color = {1.0f, 1.0f, 1.0f};
+
+				// hard-coded zoom timer again
+				cam.zoom_timer_ms = 300.f;
+				cam.zoom = 1.05f;
+			}
+		}
+	}
+
+	// zooming out
+	if (registry.players.entities.size() > 0)
+	{
+		Camera &cam = registry.camera.get(camera);
+		if (cam.zoom_timer_ms > 0.0f)
+		{
+			cam.zoom_timer_ms -= elapsed_ms_since_last_update;
+
+			if (registry.camera.size() > 0)
+			{
+				Camera &cam = registry.camera.get(camera);
+				float t = cam.zoom_timer_ms / 300.0f;
+
+				float eased_t = t * t;
+				cam.zoom = 1.0f + eased_t * 0.05f;
+			}
+
+			if (cam.zoom_timer_ms <= 0.0f)
+			{
+				cam.zoom_timer_ms = 0.0f;
+				if (registry.camera.size() > 0)
+				{
+					registry.camera.get(camera).zoom = 1.0f;
+				}
 			}
 		}
 	}
@@ -180,6 +252,9 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 }
 
 // Reset the world state to its initial state
+/*
+TODO: encapsulate level generation
+*/
 void WorldSystem::restart_game()
 {
 	// Debugging for memory/component leaks
@@ -197,7 +272,8 @@ void WorldSystem::restart_game()
 	// createFish(renderer, vec2(window_width_px / 2, window_height_px / 2));
 	player = createPlayer(renderer, vec2(400, 350));
 
-	camera = createCamera(350.f, 1.f);
+	// hard-coding camera's X-position for now
+	camera = createCamera(vec2(550, 350), 1.f);
 
 	createTerrain(renderer, {0, 500}, {window_width_px - 100, 550});
 	createTerrain(renderer, {200, 380}, {250, 500});
@@ -478,6 +554,7 @@ void WorldSystem::update_camera()
 		Camera &cam = registry.camera.get(camera);
 		InSpace &player_space = registry.inspaces.get(player);
 
-		cam.position = player_space.position;
+		// adding a little vertical offset so the view is a little higher than the player
+		cam.position.y = player_space.position.y - (window_height_px / 8);
 	}
 }

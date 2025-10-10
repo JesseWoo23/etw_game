@@ -234,13 +234,16 @@ mat3 RenderSystem::createProjectionMatrix()
 	float bottom = (float)window_height_px;
 
 	vec2 camera_pos = {right / 2, bottom / 2};
+	float zoom = 1.f;
+
 	if (registry.camera.size() > 0)
 	{
-		camera_pos = {right / 2, registry.camera.components[0].position.y};
+		camera_pos = registry.camera.components[0].position;
+		zoom = registry.camera.components[0].zoom;
 	}
 
-	float sx = 2.f / (right - left);
-	float sy = 2.f / (top - bottom);
+	float sx = 2.f / (right - left) * zoom;
+	float sy = 2.f / (top - bottom) * zoom;
 	float tx = -(camera_pos.x * sx);
 	float ty = -(camera_pos.y * sy);
 

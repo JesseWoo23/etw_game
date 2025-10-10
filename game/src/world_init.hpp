@@ -16,7 +16,7 @@ Entity createFish(RenderSystem *renderer, vec2 position);
 Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br);
 Entity createCrab(RenderSystem *renderer, vec2 position);
 Entity createPlayer(RenderSystem *renderer, vec2 position);
-Entity createCamera(float height, float zoom);
+Entity createCamera(vec2 position, float zoom);
 Entity createKey(RenderSystem *renderer, vec2 position, int id, vec3 color = vec3(1.f, 1.f, 1.f));
 Entity createGate(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 color);
 Entity createPauseScreen(RenderSystem *renderer, vec2 position);

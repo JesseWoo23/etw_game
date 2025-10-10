@@ -139,14 +139,15 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
 	return entity;
 }
 
-Entity createCamera(float height, float zoom)
+Entity createCamera(vec2 position, float zoom)
 {
 	auto entity = Entity();
 	registry.camera.emplace(entity);
 
 	auto &camera = registry.camera.get(entity);
-	camera.position = vec2(0, height);
+	camera.position = position;
 	camera.zoom = zoom;
+	camera.zoom_timer_ms = 0.f;
 
 	return entity;
 }

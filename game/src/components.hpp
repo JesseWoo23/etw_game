@@ -36,6 +36,7 @@ struct Camera
 {
 	vec2 position = {0, 0};
 	float zoom = 1.f;
+	float zoom_timer_ms = 0.f;
 };
 
 // anything that is deadly to the player
@@ -113,7 +114,7 @@ struct DebugComponent
 // A timer that will be associated to dying salmon
 struct DeathTimer
 {
-	float counter_ms = 500.0f;
+	float counter_ms = 1000.0f;
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & salmon.vs.glsl)
