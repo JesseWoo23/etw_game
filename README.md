@@ -39,7 +39,7 @@ They have avoided the enemy which can send them back to the start, and are tryin
 
  - Textured Geometry: Player is rendered with a fish sprite, and pause icon rendered upon pausing.
  - Basic 2D Transformations: Moving entities use translation to move across the screen as per their velocity, all visible objects are scaled with value given at creation.
- - Key-frame / state interpolation: Color changing damage animation makes use of LERP to shift red then black.
+ - Key-frame / state interpolation: Color changing damage animation makes use of LERP to shift red then black. Camera uses quadratic interpolation for smooth zoom in/out on death animation.
  - Keyboard / mouse control: Player can be controlled with A, D, and space to move around.
  - Random / coded action: Enemy crab walks left and right, turning when hitting a wall or a ledge. 
  - Well-defined game-space boundaries: Terrain prevents player from escaping boundaries, but if they do then player is respawned as if taken damage.
@@ -53,4 +53,4 @@ They have avoided the enemy which can send them back to the start, and are tryin
 ### Creative Elements
 
 - Basic Physics (basic): Gravity is implemented as acceleration downwards, taking effect when a moving entity is in the air. Same gravity constant is used for all affected entites (note: low-ish gravity is on purpose for game feel). Player movement is based on acceleration when A or D is pressed, and slows down to an eventual stop when the pressed key is released.
-- Camera Controls (basic): The camera was implemented by adding a camera entity to the world containing the camera component. On world init, the camera is created, and every frame, the camera is set to the player's position. To render it, we use the projection matrix to return the camera's vertical position, with its horizontal position being locked to the center of the screen.
+- Camera Controls (basic): The camera was implemented by adding a camera entity to the world containing the camera component. On world init, the camera is created, and every frame, the camera's y-value is set to the player's y-value, with the x-value being fixed as we don't want any horizontal camera movement. On death and respawn, a small zoom effect is triggered. The zoom is eased out quadratically such that it begins quickly and ends slowly. To render the camera, we use the projection matrix to return the camera's position, modified by its zoom value.

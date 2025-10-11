@@ -558,10 +558,18 @@ void WorldSystem::update_camera()
 {
 	if (registry.camera.has(camera) && registry.inspaces.has(player))
 	{
-		Camera &cam = registry.camera.get(camera);
-		InSpace &player_space = registry.inspaces.get(player);
+		Camera& cam = registry.camera.get(camera);
+		InSpace& player_space = registry.inspaces.get(player);
 
 		// adding a little vertical offset so the view is a little higher than the player
 		cam.position.y = player_space.position.y - (window_height_px / 8);
+
+		if (registry.pauseScreens.components.size() > 0) {
+			Entity e = registry.pauseScreens.entities[0];
+			InSpace& is = registry.inspaces.get(e);
+
+			is.position.y = cam.position.y;
+		}
+
 	}
 }
