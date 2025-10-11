@@ -225,12 +225,9 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::SPRITE});
-
-	// Black screen
-	registry.colors.insert(entity, vec3(0.0f, 0.0f, 0.0f));
+		{ TEXTURE_ASSET_ID::PAUSE,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
 
 	registry.pauseScreens.emplace(entity);
 

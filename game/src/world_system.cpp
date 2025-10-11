@@ -165,7 +165,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 			if (registry.colors.has(entity))
 			{
 				vec3 &color = registry.colors.get(entity);
-				float t = counter.counter_ms / 1000.0f;
+				float t = counter.counter_ms / 500.0f;
 
 				// LERP
 				float col = 1.0f + (t * -1);
@@ -178,7 +178,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 				Camera &cam = registry.camera.get(camera);
 
 				float zoom_duration = 300.f;
-				float death_duration = 1000.f;
+				float death_duration = 500.f;
 
 				float time_remaining = counter.counter_ms;
 				float zoom_remaining = time_remaining - (death_duration - zoom_duration);
@@ -206,7 +206,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 				Camera &cam = registry.camera.get(camera);
 
 				// Hard-coded respawn point for now
-				is.position = {400, 350};
+				is.position = { 100, 610 };
 				registry.deathtimers.remove(e);
 				vec3 &color = registry.colors.get(entity);
 				color = {1.0f, 1.0f, 1.0f};
@@ -255,36 +255,43 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 /*
 TODO: encapsulate level generation
 */
-void WorldSystem::restart_game()
-{
+void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 	printf("Restarting\n");
 
-	// Remove all entities that we created
-	// All that have a motion, we could also iterate over all fish, eels, ... but that would be more cumbersome
-	while (registry.motions.entities.size() > 0)
-		registry.remove_all_components_of(registry.motions.entities.back());
-
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	// createFish(renderer, vec2(window_width_px / 2, window_height_px / 2));
-	player = createPlayer(renderer, vec2(400, 350));
+	//Hard-coded basic level
 
 	// hard-coding camera's X-position for now
-	camera = createCamera(vec2(550, 350), 1.f);
+	camera = createCamera(vec2(640, 350), 1.f);
 
-	createTerrain(renderer, {0, 500}, {window_width_px - 100, 550});
-	createTerrain(renderer, {200, 380}, {250, 500});
-	createTerrain(renderer, {500, 380}, {550, 500});
-	createCrab(renderer, vec2(700, 475));
-	// Create key-gate pair with ID 1
-	createKey(renderer, vec2(300, 450), 1, vec3(1.f, 0.84f, 0.f));
-	createGate(renderer, vec2(1000, 300), vec2(1030, 500), 1, vec3(1.f, 0.84f, 0.f));
+	//Player
+	player = createPlayer(renderer, vec2(100, 610));
 
-	createKey(renderer, vec2(150, 450), 2, vec3(1.f, 0.f, 0.f));
-	createGate(renderer, vec2(1100, 300), vec2(1130, 500), 2, vec3(1.f, 0.f, 0.f));
+	// Level box
+	createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+	createTerrain(renderer, { 0, -100 }, { 50, 670 });
+	createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+	createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+
+	// Crab Pen
+	createTerrain(renderer, { 200, 570 }, { 250, 670 });
+	createTerrain(renderer, { 800 , 570 }, { 850, 670 });
+	createCrab(renderer, vec2(600, 645));
+
+	// Locked gate and key
+	createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
+	createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
+	createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
+
+	// Platforming section
+	createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
+	createTerrain(renderer, { 800, 200 }, { 1025, 225 });
+	createTerrain(renderer, { 425, 200 }, { 575, 225 });
+	createTerrain(renderer, { 50, 200 }, { 200, 225 });
 }
 
 // Compute collisions between entities
@@ -486,9 +493,9 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			{
 				registry.renderRequests.insert(
 					pause_screen,
-					{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-					 EFFECT_ASSET_ID::COLOURED,
-					 GEOMETRY_BUFFER_ID::TERRAIN});
+					{TEXTURE_ASSET_ID::PAUSE,
+					 EFFECT_ASSET_ID::TEXTURED,
+					 GEOMETRY_BUFFER_ID::SPRITE});
 			}
 		}
 		else
