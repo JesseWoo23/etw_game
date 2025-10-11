@@ -327,17 +327,17 @@ void WorldSystem::handle_collisions()
 				if (leftDist == closest)
 				{
 					m.blockLeft = true;
-					/* std::cout << "left" << std::endl; */
+					//std::cout << "left" << std::endl;
 				}
 				if (rightDist == closest)
 				{
 					m.blockRight = true;
-					/* std::cout << "right" << std::endl; */
+					//std::cout << "right" << std::endl;
 				}
 				if (upDist == closest)
 				{
 					m.blockUp = true;
-					/* std::cout << "up" << std::endl; */
+					//std::cout << "up" << std::endl;
 				}
 				if (downDist == closest)
 				{

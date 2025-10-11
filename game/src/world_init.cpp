@@ -217,7 +217,7 @@ Entity createGate(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 col
 Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 {
 	auto entity = Entity();
-
+  
 	InSpace &inspace = registry.inspaces.emplace(entity);
 	inspace.position = position;
 	inspace.angle = 0.f;

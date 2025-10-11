@@ -174,7 +174,8 @@ enum class TEXTURE_ASSET_ID
 	CRAB = 1,
 	KEY = 2,
 	GATE = 3,
-	TEXTURE_COUNT = GATE + 1
+	PAUSE = 4,
+	TEXTURE_COUNT = PAUSE + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
