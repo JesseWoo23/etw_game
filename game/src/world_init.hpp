@@ -6,18 +6,17 @@
 
 // These are hardcoded to the dimensions of the entity texture
 // BB = bounding box
-const float FISH_BB_WIDTH  = 0.6f * 165.f;
+const float FISH_BB_WIDTH = 0.6f * 165.f;
 const float FISH_BB_HEIGHT = 0.6f * 165.f;
 const float CRAB_WIDTH = 100.0f;
 const float CRAB_HEIGHT = 50.0f;
 
 // the prey
-Entity createFish(RenderSystem* renderer, vec2 position);
-Entity createTerrain(RenderSystem* renderer, vec2 ul, vec2 br);
-Entity createCrab(RenderSystem* renderer, vec2 position);
-Entity createPlayer(RenderSystem* renderer, vec2 position);
-Entity createKey(RenderSystem* renderer, vec2 position, int id, vec3 color = vec3(1.f, 1.f, 1.f));
-Entity createGate(RenderSystem* renderer, vec2 ul, vec2 br, int key_id, vec3 color);
-Entity createPauseScreen(RenderSystem* renderer, vec2 position);
-
-
+Entity createFish(RenderSystem *renderer, vec2 position);
+Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br);
+Entity createCrab(RenderSystem *renderer, vec2 position);
+Entity createPlayer(RenderSystem *renderer, vec2 position);
+Entity createCamera(vec2 position, float zoom);
+Entity createKey(RenderSystem *renderer, vec2 position, int id, vec3 color = vec3(1.f, 1.f, 1.f));
+Entity createGate(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 color);
+Entity createPauseScreen(RenderSystem *renderer, vec2 position);

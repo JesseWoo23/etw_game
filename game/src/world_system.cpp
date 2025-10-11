@@ -11,13 +11,15 @@
 bool isPaused = false;
 
 // create the underwater world
-WorldSystem::WorldSystem() {
+WorldSystem::WorldSystem()
+{
 	// Seeding rng with random device
 	rng = std::default_random_engine(std::random_device()());
 }
 
-WorldSystem::~WorldSystem() {
-	
+WorldSystem::~WorldSystem()
+{
+
 	// destroy music components
 	if (background_music != nullptr)
 		Mix_FreeMusic(background_music);
@@ -32,19 +34,23 @@ WorldSystem::~WorldSystem() {
 }
 
 // Debugging
-namespace {
-	void glfw_err_cb(int error, const char *desc) {
+namespace
+{
+	void glfw_err_cb(int error, const char *desc)
+	{
 		fprintf(stderr, "%d: %s", error, desc);
 	}
 }
 
 // World initialization
 // Note, this has a lot of OpenGL specific things, could be moved to the renderer
-GLFWwindow* WorldSystem::create_window() {
+GLFWwindow *WorldSystem::create_window()
+{
 	///////////////////////////////////////
 	// Initialize GLFW
 	glfwSetErrorCallback(glfw_err_cb);
-	if (!glfwInit()) {
+	if (!glfwInit())
+	{
 		fprintf(stderr, "Failed to initialize GLFW");
 		return nullptr;
 	}
@@ -64,7 +70,8 @@ GLFWwindow* WorldSystem::create_window() {
 
 	// Create the main window (for rendering, keyboard, and mouse input)
 	window = glfwCreateWindow(window_width_px, window_height_px, "Escape the Wizard", nullptr, nullptr);
-	if (window == nullptr) {
+	if (window == nullptr)
+	{
 		fprintf(stderr, "Failed to glfwCreateWindow");
 		return nullptr;
 	}
@@ -73,25 +80,30 @@ GLFWwindow* WorldSystem::create_window() {
 	// Input is handled using GLFW, for more info see
 	// http://www.glfw.org/docs/latest/input_guide.html
 	glfwSetWindowUserPointer(window, this);
-	auto key_redirect = [](GLFWwindow* wnd, int _0, int _1, int _2, int _3) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
-	auto cursor_pos_redirect = [](GLFWwindow* wnd, double _0, double _1) { ((WorldSystem*)glfwGetWindowUserPointer(wnd))->on_mouse_move({ _0, _1 }); };
+	auto key_redirect = [](GLFWwindow *wnd, int _0, int _1, int _2, int _3)
+	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_key(_0, _1, _2, _3); };
+	auto cursor_pos_redirect = [](GLFWwindow *wnd, double _0, double _1)
+	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_move({_0, _1}); };
 	glfwSetKeyCallback(window, key_redirect);
 	glfwSetCursorPosCallback(window, cursor_pos_redirect);
 
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
-	if (SDL_Init(SDL_INIT_AUDIO) < 0) {
+	if (SDL_Init(SDL_INIT_AUDIO) < 0)
+	{
 		fprintf(stderr, "Failed to initialize SDL Audio");
 		return nullptr;
 	}
-	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1) {
+	if (Mix_OpenAudio(44100, MIX_DEFAULT_FORMAT, 2, 2048) == -1)
+	{
 		fprintf(stderr, "Failed to open audio device");
 		return nullptr;
 	}
 
 	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
 
-	if (background_music == nullptr) {
+	if (background_music == nullptr)
+	{
 		fprintf(stderr, "Failed to load sounds");
 		return nullptr;
 	}
@@ -99,203 +111,288 @@ GLFWwindow* WorldSystem::create_window() {
 	return window;
 }
 
-void WorldSystem::init(RenderSystem* renderer_arg) {
+void WorldSystem::init(RenderSystem *renderer_arg)
+{
 	this->renderer = renderer_arg;
 	// Playing background music indefinitely
 	Mix_PlayMusic(background_music, -1);
 	fprintf(stderr, "Loaded music\n");
 
 	// Set all states to default
-    restart_game();
+	restart_game();
 
-	pause_screen = createPauseScreen(renderer, 
-        vec2(window_width_px / 2, window_height_px / 2));
-    
-    // Initially hidden
-    if (registry.renderRequests.has(pause_screen)) {
-        registry.renderRequests.remove(pause_screen);
-    }
+	pause_screen = createPauseScreen(renderer,
+									 vec2(window_width_px / 2, window_height_px / 2));
+
+	// Initially hidden
+	if (registry.renderRequests.has(pause_screen))
+	{
+		registry.renderRequests.remove(pause_screen);
+	}
 }
 
 // Update our game world
-bool WorldSystem::step(float elapsed_ms_since_last_update) {
+/*
+TODO:
+REMOVE MAGIC NUMBERS
+- 1000ms death timer
+- zoom timer
+- zoom amount
+- camera offset
+- player respawn position
+- death color
 
-
+ENCAPSULATE STUFF
+- color shift
+- camera zoom
+- respawn
+*/
+bool WorldSystem::step(float elapsed_ms_since_last_update)
+{
 	// Remove debug info from the last step
 	while (registry.debugComponents.entities.size() > 0)
-	    registry.remove_all_components_of(registry.debugComponents.entities.back());
+		registry.remove_all_components_of(registry.debugComponents.entities.back());
 
-	//std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
+	// std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
 
-	for (Entity entity : registry.players.entities) {
-		InSpace& is = registry.inspaces.get(entity);
-
-		if (is.position.x < -50 || is.position.x > window_width_px + 50 || is.position.y > window_height_px + 50) {
-			// Hard-coded for now
-			is.position = { 100, 610 };
-		}
-
-	}
-
-	for (Entity entity : registry.deathtimers.entities) {
-		DeathTimer& counter = registry.deathtimers.get(entity);
+	for (Entity entity : registry.deathtimers.entities)
+	{
+		DeathTimer &counter = registry.deathtimers.get(entity);
 		counter.counter_ms -= elapsed_ms_since_last_update;
 
-		if (counter.counter_ms > 0) {
-			if (registry.colors.has(entity)) {
-				vec3& color = registry.colors.get(entity);
-
-				float t = counter.counter_ms / 500.0f;
+		if (counter.counter_ms > 0)
+		{
+			if (registry.colors.has(entity))
+			{
+				vec3 &color = registry.colors.get(entity);
+				float t = counter.counter_ms / 1000.0f;
 
 				// LERP
 				float col = 1.0f + (t * -1);
-				color = { 1.0f, 1-col, 1-col };
+				color = {1.0f, 1 - col, 1 - col};
+			}
+
+			// zooming in
+			if (registry.camera.has(camera))
+			{
+				Camera &cam = registry.camera.get(camera);
+
+				float zoom_duration = 300.f;
+				float death_duration = 1000.f;
+
+				float time_remaining = counter.counter_ms;
+				float zoom_remaining = time_remaining - (death_duration - zoom_duration);
+
+				if (zoom_remaining > 0)
+				{
+					float progress = 1.0f - (zoom_remaining / zoom_duration);
+					float eased_progress = 1.0f - (1.0f - progress) * (1.0f - progress);
+
+					cam.zoom = 1.0f + eased_progress * 0.05f;
+				}
+				else
+				{
+					cam.zoom = 1.05f;
+				}
 			}
 		}
 
-		if (counter.counter_ms < 0) {
-			if (registry.players.entities.size() > 0) {
+		if (counter.counter_ms < 0)
+		{
+			if (registry.players.entities.size() > 0)
+			{
 				Entity e = registry.players.entities[0];
-				InSpace& is = registry.inspaces.get(e);
+				InSpace &is = registry.inspaces.get(e);
+				Camera &cam = registry.camera.get(camera);
+
 				// Hard-coded respawn point for now
-				is.position = { 100, 610 };
+				is.position = {400, 350};
 				registry.deathtimers.remove(e);
-				vec3& color = registry.colors.get(entity);
-				color = { 1.0f, 1.0f, 1.0f };
+				vec3 &color = registry.colors.get(entity);
+				color = {1.0f, 1.0f, 1.0f};
+
+				// hard-coded zoom timer again
+				cam.zoom_timer_ms = 300.f;
+				cam.zoom = 1.05f;
 			}
 		}
 	}
+
+	// zooming out
+	if (registry.players.entities.size() > 0)
+	{
+		Camera &cam = registry.camera.get(camera);
+		if (cam.zoom_timer_ms > 0.0f)
+		{
+			cam.zoom_timer_ms -= elapsed_ms_since_last_update;
+
+			if (registry.camera.size() > 0)
+			{
+				Camera &cam = registry.camera.get(camera);
+				float t = cam.zoom_timer_ms / 300.0f;
+
+				float eased_t = t * t;
+				cam.zoom = 1.0f + eased_t * 0.05f;
+			}
+
+			if (cam.zoom_timer_ms <= 0.0f)
+			{
+				cam.zoom_timer_ms = 0.0f;
+				if (registry.camera.size() > 0)
+				{
+					registry.camera.get(camera).zoom = 1.0f;
+				}
+			}
+		}
+	}
+
+	update_camera();
 
 	return true;
 }
 
 // Reset the world state to its initial state
-void WorldSystem::restart_game() {
+/*
+TODO: encapsulate level generation
+*/
+void WorldSystem::restart_game()
+{
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 	printf("Restarting\n");
 
+	// Remove all entities that we created
+	// All that have a motion, we could also iterate over all fish, eels, ... but that would be more cumbersome
+	while (registry.motions.entities.size() > 0)
+		registry.remove_all_components_of(registry.motions.entities.back());
+
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	//Hard-coded basic level
+	// createFish(renderer, vec2(window_width_px / 2, window_height_px / 2));
+	player = createPlayer(renderer, vec2(400, 350));
 
-	//Player
-	player = createPlayer(renderer, vec2(100, 610));
+	// hard-coding camera's X-position for now
+	camera = createCamera(vec2(550, 350), 1.f);
 
-	// Level box
-	createTerrain(renderer, { 0, 670 }, { 1280, 800 });
-	createTerrain(renderer, { 0, -100 }, { 50, 670 });
-	createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-	createTerrain(renderer, { 0, -200 }, { 1280, -100 });
+	createTerrain(renderer, {0, 500}, {window_width_px - 100, 550});
+	createTerrain(renderer, {200, 380}, {250, 500});
+	createTerrain(renderer, {500, 380}, {550, 500});
+	createCrab(renderer, vec2(700, 475));
+	// Create key-gate pair with ID 1
+	createKey(renderer, vec2(300, 450), 1, vec3(1.f, 0.84f, 0.f));
+	createGate(renderer, vec2(1000, 300), vec2(1030, 500), 1, vec3(1.f, 0.84f, 0.f));
 
-	// Crab Pen
-	createTerrain(renderer, { 200, 570 }, { 250, 670 });
-	createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-	createCrab(renderer, vec2(600, 645));
-
-	// Locked gate and key
-	createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
-	createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
-	createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
-
-	// Platforming section
-	createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
-	createTerrain(renderer, { 800, 200 }, { 1025, 225 });
-	createTerrain(renderer, { 425, 200 }, { 575, 225 });
-	createTerrain(renderer, { 50, 200 }, { 200, 225 });
+	createKey(renderer, vec2(150, 450), 2, vec3(1.f, 0.f, 0.f));
+	createGate(renderer, vec2(1100, 300), vec2(1130, 500), 2, vec3(1.f, 0.f, 0.f));
 }
 
 // Compute collisions between entities
-void WorldSystem::handle_collisions() {
+void WorldSystem::handle_collisions()
+{
 	// Loop over all collisions detected by the physics system
-	auto& collisionsRegistry = registry.collisions;
-	for (uint i = 0; i < collisionsRegistry.components.size(); i++) {
+	auto &collisionsRegistry = registry.collisions;
+	for (uint i = 0; i < collisionsRegistry.components.size(); i++)
+	{
 		// The entity and its collider
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
 
-		if (registry.terrains.has(entity)) {
+		if (registry.terrains.has(entity))
+		{
 
-			//Moving platforms
-            if (registry.motions.has(entity) && registry.players.has(entity_other)) {
+			// Moving platforms
+			if (registry.motions.has(entity) && registry.players.has(entity_other))
+			{
 				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
-            }
+			}
 
-			if (registry.motions.has(entity_other)) {
-				//std::cout << "hit" << std::endl;
+			if (registry.motions.has(entity_other))
+			{
+				// std::cout << "hit" << std::endl;
 
-				Terrain& t = registry.terrains.get(entity);
-				InSpace& is = registry.inspaces.get(entity_other);
-				Motion& m = registry.motions.get(entity_other);
+				Terrain &t = registry.terrains.get(entity);
+				InSpace &is = registry.inspaces.get(entity_other);
+				Motion &m = registry.motions.get(entity_other);
 
 				float rightDist = std::abs(t.upLeft.x - (is.position.x + (std::abs(is.scale.x) / 2)));
 				float leftDist = std::abs(t.bottomRight.x - (is.position.x - (std::abs(is.scale.x) / 2)));
 				float downDist = std::abs(t.upLeft.y - (is.position.y + (std::abs(is.scale.y) / 2))) + 3;
 				float upDist = std::abs(t.bottomRight.y - (is.position.y - (std::abs(is.scale.y) / 2))) + 3;
 
-				float closest = std::min({ leftDist, rightDist, upDist, downDist });
+				float closest = std::min({leftDist, rightDist, upDist, downDist});
 
 				/* std::cout << closest << std::endl; */
 
-				if (leftDist == closest) {
+				if (leftDist == closest)
+				{
 					m.blockLeft = true;
 					//std::cout << "left" << std::endl;
 				}
-				if (rightDist == closest) {
+				if (rightDist == closest)
+				{
 					m.blockRight = true;
 					//std::cout << "right" << std::endl;
 				}
-				if (upDist == closest) {
+				if (upDist == closest)
+				{
 					m.blockUp = true;
 					//std::cout << "up" << std::endl;
 				}
-				if (downDist == closest) {
+				if (downDist == closest)
+				{
 					m.blockDown = true;
-					//m.velocity.y = 0;
-					// !!! this may or may not be needed here, test it!!
-					//std::cout << "down" << std::endl;
+					// m.velocity.y = 0;
+					//  !!! this may or may not be needed here, test it!!
+					/* std::cout << "down" << std::endl; */
 				}
 			}
 
-			//Crab logic
-			if (registry.crabs.has(entity) && registry.players.has(entity_other)) {
-				if (!PhysicsSystem::collideOnTop(entity_other, entity)) {
-					if (!registry.deathtimers.has(entity_other)) {
+			// Crab logic
+			if (registry.crabs.has(entity) && registry.players.has(entity_other))
+			{
+				if (!PhysicsSystem::collideOnTop(entity_other, entity))
+				{
+					if (!registry.deathtimers.has(entity_other))
+					{
 						registry.deathtimers.emplace(entity_other);
 
-						Motion& m = registry.motions.get(entity_other);
-						InSpace& is = registry.inspaces.get(entity_other);
+						Motion &m = registry.motions.get(entity_other);
+						InSpace &is = registry.inspaces.get(entity_other);
 
-						if (m.blockLeft) {
-							is.position = {is.position.x, is.position.y-2};
-							m.velocity = { 150, -150 };
+						if (m.blockLeft)
+						{
+							is.position = {is.position.x, is.position.y - 2};
+							m.velocity = {150, -150};
 						}
-						else {
-							is.position = { is.position.x, is.position.y - 2};
-							m.velocity = { -150, -150 };
+						else
+						{
+							is.position = {is.position.x, is.position.y - 2};
+							m.velocity = {-150, -150};
 						}
-
 					}
 				}
-				else {
-					//std::cout << "Safe landing" << std::endl;
+				else
+				{
+					// std::cout << "Safe landing" << std::endl;
 				}
 			}
-
 		}
 
-		if (registry.players.has(entity)) {
-			Player& player = registry.players.get(entity);
+		if (registry.players.has(entity))
+		{
+			Player &player = registry.players.get(entity);
 
 			// Checking Player - Deadly collisions
-			if (registry.deadlys.has(entity_other)) {
-				//std::cout << "Player collided with deadly entity\n";
+			if (registry.deadlys.has(entity_other))
+			{
+				// std::cout << "Player collided with deadly entity\n";
 			}
 
 			// Checking Player - Key collisions
-			if (registry.keys.has(entity_other) && !player.has_key) {
-				Key& key = registry.keys.get(entity_other);
+			if (registry.keys.has(entity_other) && !player.has_key)
+			{
+				Key &key = registry.keys.get(entity_other);
 				player.has_key = true;
 				player.key_id = key.id;
 				registry.remove_all_components_of(entity_other);
@@ -303,18 +400,24 @@ void WorldSystem::handle_collisions() {
 			}
 
 			// Checking Player - Gate collisions
-			if (registry.gates.has(entity_other)) {
-				Gate& gate = registry.gates.get(entity_other);
-				if (gate.is_locked && player.has_key && player.key_id == gate.key_id) {
+			if (registry.gates.has(entity_other))
+			{
+				Gate &gate = registry.gates.get(entity_other);
+				if (gate.is_locked && player.has_key && player.key_id == gate.key_id)
+				{
 					gate.is_locked = false;
 					player.has_key = false;
 					player.key_id = -1;
 					registry.remove_all_components_of(entity_other);
-					//std::cout << "Gate unlocked and opened with matching key!\n";
-				} else if (gate.is_locked && player.has_key) {
-					//std::cout << "Gate is locked. You have the wrong key (need key #" << gate.key_id << ")!\n";
-				} else if (gate.is_locked) {
-					//std::cout << "Gate is locked. You need key #" << gate.key_id << "!\n";
+					// std::cout << "Gate unlocked and opened with matching key!\n";
+				}
+				else if (gate.is_locked && player.has_key)
+				{
+					// std::cout << "Gate is locked. You have the wrong key (need key #" << gate.key_id << ")!\n";
+				}
+				else if (gate.is_locked)
+				{
+					// std::cout << "Gate is locked. You need key #" << gate.key_id << "!\n";
 				}
 			}
 		}
@@ -325,7 +428,8 @@ void WorldSystem::handle_collisions() {
 }
 
 // Should the game be over ?
-bool WorldSystem::is_over() const {
+bool WorldSystem::is_over() const
+{
 	return bool(glfwWindowShouldClose(window));
 }
 
@@ -333,75 +437,91 @@ bool WorldSystem::is_over() const {
 // when WALL SLIDING, jumping is false but wall_sliding is true (should be another param for space), moving_left or moving_right is true
 // upon WALL JUMP, jumping is true, opposite direction as wall slide should be true
 
-void WorldSystem::on_key(int key, int, int action, int mod) {
-	Player& p = registry.players.get(player);
-	Motion& m = registry.motions.get(player);
+void WorldSystem::on_key(int key, int, int action, int mod)
+{
+	Player &p = registry.players.get(player);
+	Motion &m = registry.motions.get(player);
 
+	Motion &motion = registry.motions.get(player);
+	InSpace &inSpace = registry.inspaces.get(player);
 
-    Motion& motion = registry.motions.get(player);
-    InSpace& inSpace = registry.inspaces.get(player);
-	
-	if ( action == GLFW_PRESS && key == GLFW_KEY_D) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_D)
+	{
 		p.is_moving_right = true;
 		p.is_moving_left = false;
-    } else if (action == GLFW_RELEASE && key == GLFW_KEY_D) {
+	}
+	else if (action == GLFW_RELEASE && key == GLFW_KEY_D)
+	{
 		p.is_moving_right = false;
-		// if player was wall sliding on the wall to the right 
+		// if player was wall sliding on the wall to the right
 		// when they release D, let go of the wall and stop wall sliding/disable wall jump
-		if (p.is_wall_sliding) { 
+		if (p.is_wall_sliding)
+		{
 			p.is_wall_sliding = false;
 		}
 	}
-	
-	if (action == GLFW_PRESS && key == GLFW_KEY_A) {
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_A)
+	{
 		p.is_moving_left = true;
 		p.is_moving_right = false;
-	} else if (action == GLFW_RELEASE && key == GLFW_KEY_A) {
+	}
+	else if (action == GLFW_RELEASE && key == GLFW_KEY_A)
+	{
 		p.is_moving_left = false;
-		if (p.is_wall_sliding) {
+		if (p.is_wall_sliding)
+		{
 			p.is_wall_sliding = false;
 		}
 	}
 
-	if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE) {
+	if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE)
+	{
 		isPaused = !isPaused;
 
-		if (isPaused) {
-            // Show black screen
-            if (!registry.renderRequests.has(pause_screen)) {
-                registry.renderRequests.insert(
-                    pause_screen,
-                    {
-						TEXTURE_ASSET_ID::PAUSE,
-                     	EFFECT_ASSET_ID::TEXTURED,
-                     	GEOMETRY_BUFFER_ID::SPRITE
-					});
-            }
-        } else {
-            // Hide black screen
-            if (registry.renderRequests.has(pause_screen)) {
-                registry.renderRequests.remove(pause_screen);
-            }
-        }
+		if (isPaused)
+		{
+			// Show black screen
+			if (!registry.renderRequests.has(pause_screen))
+			{
+				registry.renderRequests.insert(
+					pause_screen,
+					{TEXTURE_ASSET_ID::TEXTURE_COUNT,
+					 EFFECT_ASSET_ID::COLOURED,
+					 GEOMETRY_BUFFER_ID::TERRAIN});
+			}
+		}
+		else
+		{
+			// Hide black screen
+			if (registry.renderRequests.has(pause_screen))
+			{
+				registry.renderRequests.remove(pause_screen);
+			}
+		}
 	}
 
-
 	// if player is wall sliding, they can jump OFF the wall in the opposite direction of sliding
-	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE && 
-		(!p.is_jumping || p.is_wall_sliding)) { 
-			
+	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE &&
+		(!p.is_jumping || p.is_wall_sliding))
+	{
+
 		p.is_jumping = true;
-		
-		if (p.is_wall_sliding) {
+
+		if (p.is_wall_sliding)
+		{
 			p.is_wall_jumping = true;
 			p.is_wall_sliding = false;
 
-			if (p.is_moving_left) {
+			if (p.is_moving_left)
+			{
 				m.velocity.x = 200;
-			} else if (p.is_moving_right) {
+			}
+			else if (p.is_moving_right)
+			{
 				m.velocity.x = -200;
 			}
-			
+
 			m.velocity.y = -250;
 
 			/* std::cout << "wall jumping" << std::endl;
@@ -410,17 +530,31 @@ void WorldSystem::on_key(int key, int, int action, int mod) {
 			std::cout << "is_wall_sliding: " << p.is_wall_sliding << std::endl;
 			std::cout << "is_wall_jumping: " << p.is_wall_jumping << std::endl;
 			std::cout << "is_jumping: " << p.is_jumping << std::endl; */
-		} else {
+		}
+		else
+		{
 			m.velocity.y = -400;
 		}
-		
+
 	} /* else if (action == GLFW_RELEASE && key == GLFW_KEY_SPACE) {
 		p.is_wall_jumping = false;
 
 	} */
 }
 
-void WorldSystem::on_mouse_move(vec2 mouse_position) {
-  //  std::cout << registry.motions.get(player).velocity.y << std::endl;
+void WorldSystem::on_mouse_move(vec2 mouse_position)
+{
+	//  std::cout << registry.motions.get(player).velocity.y << std::endl;
+}
 
+void WorldSystem::update_camera()
+{
+	if (registry.camera.has(camera) && registry.inspaces.has(player))
+	{
+		Camera &cam = registry.camera.get(camera);
+		InSpace &player_space = registry.inspaces.get(player);
+
+		// adding a little vertical offset so the view is a little higher than the player
+		cam.position.y = player_space.position.y - (window_height_px / 8);
+	}
 }

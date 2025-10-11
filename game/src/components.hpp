@@ -4,13 +4,15 @@
 #include <unordered_map>
 #include "../ext/stb_image/stb_image.h"
 
-struct LightUp {
-    float timer_ms = 0.f;
+struct LightUp
+{
+	float timer_ms = 0.f;
 };
 
 // All data relevant to the shape and motion of entities
-struct Motion {
-	vec2 velocity = { 0, 0 };
+struct Motion
+{
+	vec2 velocity = {0, 0};
 	bool blockLeft = false;
 	bool blockRight = false;
 	bool blockUp = false;
@@ -25,39 +27,44 @@ struct Player
 	bool is_moving_left = false;
 	bool is_wall_sliding = false;
 	bool is_wall_jumping = false;
-  Motion* moving_platform = nullptr;
+	Motion *moving_platform = nullptr;
 	bool has_key = false;
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
+};
+
+struct Camera
+{
+	vec2 position = {0, 0};
+	float zoom = 1.f;
+	float zoom_timer_ms = 0.f;
 };
 
 // anything that is deadly to the player
 struct Deadly
 {
-
 };
 
-struct Crazy{
-
+struct Crazy
+{
 };
 
 // anything the player can eat
 struct Eatable
 {
-
 };
-
-
 
 // anything that occupies space in game
-struct InSpace {
+struct InSpace
+{
 	float angle = 0;
-	vec2 position = { 0, 0 };
-	vec2 scale = { 10, 10 };
+	vec2 position = {0, 0};
+	vec2 scale = {10, 10};
 };
 
-struct Terrain {
-	vec2 upLeft = { 0 , 0 };
-	vec2 bottomRight = { 0 , 0 };
+struct Terrain
+{
+	vec2 upLeft = {0, 0};
+	vec2 bottomRight = {0, 0};
 };
 
 // Stucture to store collision information
@@ -65,11 +72,12 @@ struct Collision
 {
 	// Note, the first object is stored in the ECS container.entities
 	Entity other; // the second object involved in the collision
-	Collision(Entity& other) { this->other = other; };
+	Collision(Entity &other) { this->other = other; };
 };
 
 // Data structure for toggling debug mode
-struct Debug {
+struct Debug
+{
 	bool in_debug_mode = 0;
 	bool in_freeze_mode = 0;
 };
@@ -81,8 +89,8 @@ struct Crab
 
 struct Key
 {
-	vec3 color = { 1.f, 1.f, 1.f }; // default white
-	int id = 0; // unique identifier for this key
+	vec3 color = {1.f, 1.f, 1.f}; // default white
+	int id = 0;					  // unique identifier for this key
 };
 
 struct Gate
@@ -106,7 +114,7 @@ struct DebugComponent
 // A timer that will be associated to dying salmon
 struct DeathTimer
 {
-	float counter_ms = 500.0f;
+	float counter_ms = 1000.0f;
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & salmon.vs.glsl)
@@ -126,14 +134,14 @@ struct TexturedVertex
 // Mesh datastructure for storing vertex and index buffers
 struct Mesh
 {
-	static bool loadFromOBJFile(std::string obj_path, std::vector<ColoredVertex>& out_vertices, std::vector<uint16_t>& out_vertex_indices, vec2& out_size);
-	vec2 original_size = {1,1};
+	static bool loadFromOBJFile(std::string obj_path, std::vector<ColoredVertex> &out_vertices, std::vector<uint16_t> &out_vertex_indices, vec2 &out_size);
+	vec2 original_size = {1, 1};
 	std::vector<ColoredVertex> vertices;
 	std::vector<uint16_t> vertex_indices;
 };
 
-struct PauseScreen {
-    
+struct PauseScreen
+{
 };
 
 /**
@@ -160,7 +168,8 @@ struct PauseScreen {
  * enums there are, and as a default value to represent uninitialized fields.
  */
 
-enum class TEXTURE_ASSET_ID {
+enum class TEXTURE_ASSET_ID
+{
 	FISH = 0,
 	CRAB = 1,
 	KEY = 2,
@@ -170,7 +179,8 @@ enum class TEXTURE_ASSET_ID {
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
-enum class EFFECT_ASSET_ID {
+enum class EFFECT_ASSET_ID
+{
 	COLOURED = 0,
 	TEXTURED = COLOURED + 1,
 	WATER = TEXTURED + 1,
@@ -178,7 +188,8 @@ enum class EFFECT_ASSET_ID {
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
-enum class GEOMETRY_BUFFER_ID {
+enum class GEOMETRY_BUFFER_ID
+{
 	SPRITE = 0,
 	SCREEN_TRIANGLE = SPRITE + 1,
 	TERRAIN = SCREEN_TRIANGLE + 1,
@@ -186,9 +197,9 @@ enum class GEOMETRY_BUFFER_ID {
 };
 const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 
-struct RenderRequest {
+struct RenderRequest
+{
 	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
 	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
 };
-
