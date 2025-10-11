@@ -30,7 +30,7 @@ Escape the Wizard is a vertically scrolling platformer where the player, an ex-p
 
 ### Screenshot
 
-![Image](/doc/EtW-screencap.png)
+![Image](/doc/screencap.png)
 
 Here, the player (fish as a placeholder) has progressed through this mini-level and is jumping to the next platform. 
 They have avoided the enemy which can send them back to the start, and are trying to get the key at the top left to open the gate in the bottom right.
