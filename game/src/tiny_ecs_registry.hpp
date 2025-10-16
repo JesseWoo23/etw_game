@@ -25,6 +25,8 @@ public:
 	ComponentContainer<Terrain> terrains;
 	ComponentContainer<Key> keys;
 	ComponentContainer<Gate> gates;
+	ComponentContainer<Door> doors;
+	ComponentContainer<Button> buttons;
 	ComponentContainer<DeathTimer> deathtimers;
 	ComponentContainer<Camera> camera;
 
