@@ -67,6 +67,38 @@ Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br)
 	return entity;
 }
 
+Entity createDoor(RenderSystem *renderer, vec2 position, vec3 color, int next_level, int door_id ) // can also be int for level number
+{
+	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto &c = registry.colors.emplace(entity);
+	c.r = color.r;
+	c.g = color.g;
+	c.b = color.b;
+
+	auto &door = registry.doors.emplace(entity);
+	door.next_level = next_level;
+	door.id = door_id;
+
+	auto &inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = position;
+
+	inspace.scale = vec2({DOOR_WIDTH, DOOR_HEIGHT});
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
+		 EFFECT_ASSET_ID::COLOURED,
+		 GEOMETRY_BUFFER_ID::TERRAIN});
+
+	return entity;
+}
+
 Entity createCrab(RenderSystem *renderer, vec2 position)
 {
 	// Reserve en entity
