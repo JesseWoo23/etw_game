@@ -101,11 +101,30 @@ struct Key
 	int id = 0;					  // unique identifier for this key
 };
 
+struct Button
+{
+	vec3 color = {1.f, 1.f, 1.f}; // default white
+	int id = 0;					  // unique identifier for this key
+    bool is_pressed = false;
+};
+
 struct Gate
 {
 	bool is_locked = true;
 	int key_id = 0; // ID of the key that can unlock this gate
 };
+
+struct Door
+{
+	bool is_locked = true;
+	int button_id = 0;
+    float open_speed;
+    float close_speed;
+    float midY = 0;
+    float length = 0;
+    float offset = 0; // door position
+};
+
 
 // Sets the brightness of the screen
 struct ScreenState
@@ -183,7 +202,8 @@ enum class TEXTURE_ASSET_ID
 	KEY = 2,
 	GATE = 3,
 	PAUSE = 4,
-	TEXTURE_COUNT = PAUSE + 1
+    BUTTON = 5,
+	TEXTURE_COUNT = BUTTON + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

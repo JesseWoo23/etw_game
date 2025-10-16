@@ -6,6 +6,7 @@
 #include <cassert>
 #include <sstream>
 #include <iostream>
+#include <unordered_map>
 
 #include "physics_system.hpp"
 bool isPaused = false;
@@ -154,7 +155,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		registry.remove_all_components_of(registry.debugComponents.entities.back());
 
 	// std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
-
+    stepDoors(elapsed_ms_since_last_update);
 	for (Entity entity : registry.deathtimers.entities)
 	{
 		DeathTimer &counter = registry.deathtimers.get(entity);
@@ -251,6 +252,61 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	return true;
 }
 
+
+void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
+    for (Entity entity : registry.buttons.entities) {
+        Button &button = registry.buttons.get(entity);
+        for (Entity entityD : registry.doors.entities) {
+            if (registry.doors.get(entityD).button_id == button.id) {
+                Door &door = registry.doors.get(entityD);
+
+                Terrain& terrain = registry.terrains.get(entityD);
+               
+                if (button.is_pressed) {
+                    if ((terrain.bottomRight.y - terrain.upLeft.y) > 0) {
+                        InSpace& inspace = registry.inspaces.get(entityD);
+                        float door_remove = door.open_speed * (elapsed_ms_since_last_update / 1000.f);
+                        if (((terrain.bottomRight.y - terrain.upLeft.y) - door_remove) <= 0) {
+                            terrain.upLeft.y = terrain.bottomRight.y;
+                            registry.motions.remove(entityD);
+                            inspace.scale.y = 0;
+                            inspace.position.y = terrain.bottomRight.y;
+                        } else {
+                            if (!registry.motions.has(entityD)) {
+                                Motion& motion = registry.motions.emplace(entityD);
+                                motion.velocity = {0, door.open_speed};
+                            }
+                            terrain.upLeft.y += door_remove;
+                            inspace.scale.y -= door_remove;
+                            inspace.position.y += door_remove / 2;
+                        }
+                    }
+                } else {
+                    if ((terrain.upLeft.y - door.offset) > 0) {
+                        InSpace& inspace = registry.inspaces.get(entityD);
+                         float door_remove = door.close_speed * (elapsed_ms_since_last_update / 1000.f);
+                        if (((terrain.upLeft.y - door.offset) - door_remove) <= 0) {
+                            terrain.upLeft.y = door.offset;
+                            registry.motions.remove(entityD);
+                            inspace.scale.y = door.length;
+                            inspace.position.y = door.midY;
+                        } else {
+                            if (!registry.motions.has(entityD)) {
+                                Motion& motion = registry.motions.emplace(entityD);
+                                motion.velocity = {0, -door.close_speed};
+                            }
+                            terrain.upLeft.y -= door_remove;
+                            inspace.scale.y += door_remove;
+                            inspace.position.y -= door_remove / 2;
+                        }
+                    }
+                }
+
+                break;
+            }
+        }
+    }
+}
 // Reset the world state to its initial state
 /*
 TODO: encapsulate level generation
@@ -278,13 +334,13 @@ void WorldSystem::restart_game() {
 	createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 
 	// Crab Pen
-	createTerrain(renderer, { 200, 570 }, { 250, 670 });
-	createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-	createCrab(renderer, vec2(600, 645));
+	//createTerrain(renderer, { 200, 570 }, { 250, 670 });
+	//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
+	 createCrab(renderer, vec2(600, 645));
 
 	// Locked gate and key
-	createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
-	createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
+	//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
+	//createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
 	createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
 
 	// Platforming section
@@ -296,6 +352,11 @@ void WorldSystem::restart_game() {
 	// Level Door
 	createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
 	createLevelDoor(renderer, vec2(1000, 600), vec3(0.f, 0.f, 0.f), 10, 4);
+    // Button and Door
+	createButton(renderer, vec2(250, 657), 1, vec3(0.f, 0.84f, 0.f));
+	createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
+
+	createKillerBrick(renderer, { 800, 600 }, { 850, 650 });
 }
 
 // Compute collisions between entities
@@ -307,7 +368,14 @@ void WorldSystem::handle_collisions()
 		player.on_door = false;
 		player.door_id = -1;
 	}
-
+  
+  std::unordered_map<int, Entity> pressed_buttons;
+  for (Entity entity : registry.buttons.entities) {
+      Button &button = registry.buttons.get(entity);
+      if (button.is_pressed) {
+          pressed_buttons.insert({(int) entity, entity});
+      }
+  }
 	// Loop over all collisions detected by the physics system
 	auto &collisionsRegistry = registry.collisions;
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++)
@@ -316,11 +384,19 @@ void WorldSystem::handle_collisions()
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
 
+
+        if (
+            registry.buttons.has(entity) &&
+            (registry.players.has(entity_other) || registry.crabs.has(entity_other))
+        ) {
+            if (!pressed_buttons.count(entity)) {
+                registry.buttons.get(entity).is_pressed = true;
+            }
+            pressed_buttons.erase(entity);
+        }
 		if (registry.terrains.has(entity))
 		{
-
-			// Moving platforms
-			if (registry.motions.has(entity) && registry.players.has(entity_other))
+            if (registry.motions.has(entity) && registry.players.has(entity_other))
 			{
 				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
 			}
@@ -371,24 +447,7 @@ void WorldSystem::handle_collisions()
 			{
 				if (!PhysicsSystem::collideOnTop(entity_other, entity))
 				{
-					if (!registry.deathtimers.has(entity_other))
-					{
-						registry.deathtimers.emplace(entity_other);
-
-						Motion &m = registry.motions.get(entity_other);
-						InSpace &is = registry.inspaces.get(entity_other);
-
-						if (m.blockLeft)
-						{
-							is.position = {is.position.x, is.position.y - 2};
-							m.velocity = {150, -150};
-						}
-						else
-						{
-							is.position = {is.position.x, is.position.y - 2};
-							m.velocity = {-150, -150};
-						}
-					}
+					kill_player(entity_other);
 				}
 				else
 				{
@@ -404,7 +463,7 @@ void WorldSystem::handle_collisions()
 			// Checking Player - Deadly collisions
 			if (registry.deadlys.has(entity_other))
 			{
-				// std::cout << "Player collided with deadly entity\n";
+				kill_player(entity);
 			}
 
 			// Checking Player - Key collisions
@@ -446,11 +505,34 @@ void WorldSystem::handle_collisions()
 			}
 		}
 	}
-
+    for (const auto& unpressed : pressed_buttons) {
+        Button& button = registry.buttons.get(unpressed.second);
+        button.is_pressed = false;
+        std::cout << "Unpressed " << unpressed.first <<std::endl;
+    }
 	// Remove all collisions from this simulation step
 	registry.collisions.clear();
 }
 
+void WorldSystem::kill_player(Entity entity_other) {
+    if (!registry.deathtimers.has(entity_other)) {
+        registry.deathtimers.emplace(entity_other);
+
+        Motion &m = registry.motions.get(entity_other);
+        InSpace &is = registry.inspaces.get(entity_other);
+
+        if (m.blockLeft)
+        {
+            is.position = {is.position.x, is.position.y - 2};
+            m.velocity = {150, -150};
+        }
+        else
+        {
+            is.position = {is.position.x, is.position.y - 2};
+            m.velocity = {-150, -150};
+        }
+    }
+}
 // Should the game be over ?
 bool WorldSystem::is_over() const
 {
