@@ -22,4 +22,4 @@ Entity createCamera(vec2 position, float zoom);
 Entity createKey(RenderSystem *renderer, vec2 position, int id, vec3 color = vec3(1.f, 1.f, 1.f));
 Entity createGate(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 color);
 Entity createPauseScreen(RenderSystem *renderer, vec2 position);
-Entity createDoor(RenderSystem *renderer, vec2 position, vec3 color, int next_level, int door_id);
+Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int next_level, int door_id);

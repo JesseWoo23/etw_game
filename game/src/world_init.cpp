@@ -67,7 +67,7 @@ Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br)
 	return entity;
 }
 
-Entity createDoor(RenderSystem *renderer, vec2 position, vec3 color, int next_level, int door_id ) // can also be int for level number
+Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int next_level, int door_id ) // can also be int for level number
 {
 	// Reserve en entity
 	auto entity = Entity();
@@ -81,9 +81,9 @@ Entity createDoor(RenderSystem *renderer, vec2 position, vec3 color, int next_le
 	c.g = color.g;
 	c.b = color.b;
 
-	auto &door = registry.doors.emplace(entity);
-	door.next_level = next_level;
-	door.id = door_id;
+	auto &levelDoor = registry.levelDoors.emplace(entity);
+	levelDoor.next_level = next_level;
+	levelDoor.id = door_id;
 
 	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;

@@ -41,7 +41,7 @@ struct Camera
 	float zoom_timer_ms = 0.f;
 };
 
-struct Door 
+struct LevelDoor 
 {
 	int id = 0;
 	int next_level = 0;
