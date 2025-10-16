@@ -301,6 +301,13 @@ void WorldSystem::restart_game() {
 // Compute collisions between entities
 void WorldSystem::handle_collisions()
 {
+	// Reset player door status at the beginning of each collision check
+	if (registry.players.entities.size() > 0) {
+		Player &player = registry.players.get(registry.players.entities[0]);
+		player.on_door = false;
+		player.door_id = -1;
+	}
+
 	// Loop over all collisions detected by the physics system
 	auto &collisionsRegistry = registry.collisions;
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++)
