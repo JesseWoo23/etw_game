@@ -33,6 +33,42 @@ Entity createFish(RenderSystem *renderer, vec2 position)
 	return entity;
 }
 
+Entity createKillerBrick(RenderSystem *renderer, vec2 ul, vec2 br)
+{
+   	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	float midX = (ul.x + br.x) / 2;
+	float midY = (ul.y + br.y) / 2;
+
+	auto &inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = {midX, midY};
+
+	auto &terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = br;
+	terrain.upLeft = ul;
+
+    registry.deadlys.emplace(entity);
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	inspace.scale = vec2({br.x - ul.x, br.y - ul.y});
+    registry.colors.emplace(entity, vec3(1.0, 0.0, 0.0));
+	// std::cout << inspace.scale.x << " " << inspace.scale.y << std::endl;
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
+		 EFFECT_ASSET_ID::COLOURED,
+		 GEOMETRY_BUFFER_ID::TERRAIN});
+
+	return entity;
+}
+
 Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br)
 {
 	// Reserve en entity
@@ -91,7 +127,6 @@ Entity createCrab(RenderSystem *renderer, vec2 position)
 	terrain.bottomRight = {position.x + (std::abs(CRAB_WIDTH) / 2), position.y + (std::abs(CRAB_HEIGHT) / 2)};
 	terrain.upLeft = {position.x - (std::abs(CRAB_WIDTH) / 2), position.y - (std::abs(CRAB_HEIGHT) / 2)};
 
-	registry.deadlys.emplace(entity);
 	registry.crabs.emplace(entity);
 
 	// Setting initial values, scale is negative to make it face the opposite way
@@ -175,6 +210,73 @@ Entity createKey(RenderSystem *renderer, vec2 position, int id, vec3 color)
 		{TEXTURE_ASSET_ID::KEY,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}
+
+Entity createButton(RenderSystem *renderer, vec2 position, int id, vec3 color)
+{
+	auto entity = Entity();
+
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto &inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = position;
+	inspace.scale = vec2({100.f, 25.f});
+
+	auto &button = registry.buttons.emplace(entity);
+	button.color = color;
+	button.id = id;
+
+	registry.colors.emplace(entity, color);
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::BUTTON,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}
+
+
+Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 color, float open_speed, float close_speed)
+{
+	auto entity = Entity();
+
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	float midX = (ul.x + br.x) / 2;
+	float midY = (ul.y + br.y) / 2;
+
+	auto &inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = {midX, midY};
+	inspace.scale = {br.x - ul.x, br.y - ul.y};
+
+	auto &door = registry.doors.emplace(entity);
+	door.is_locked = true;
+	door.button_id = key_id;
+    door.open_speed = open_speed;
+    door.close_speed = close_speed;
+    door.midY = midY;
+    door.offset = ul.y;
+    door.length = br.y - ul.y;
+	// Add terrain component to make it a physical barrier
+	auto &terrain = registry.terrains.emplace(entity);
+	terrain.upLeft = ul;
+	terrain.bottomRight = br;
+
+	registry.colors.emplace(entity, color);
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
+		 EFFECT_ASSET_ID::COLOURED,
+		 GEOMETRY_BUFFER_ID::TERRAIN});
 
 	return entity;
 }

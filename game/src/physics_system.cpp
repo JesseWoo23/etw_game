@@ -4,6 +4,9 @@
 #include <iostream>
 
 bool rectCollides(const InSpace& is1, const InSpace& is2) {
+    if (is1.scale.x == 0 || is2.scale.x == 0 || is1.scale.y == 0 || is2.scale.y == 0) {
+        return false;
+    }
 	float entityLeft = is1.position.x - (std::abs(is1.scale.x) / 2);
 	float entityRight = is1.position.x + (std::abs(is1.scale.x) / 2);
 	float entityBottom = is1.position.y + (std::abs(is1.scale.y) / 2);
@@ -73,6 +76,11 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 	{
 		Motion& motion = motion_registry.components[i];
 		Entity entity = motion_registry.entities[i];
+
+        if (registry.doors.has(entity)) { // special case for doors
+            continue;
+        }
+
 		InSpace& inspace = registry.inspaces.get(entity);
 		// move?
 
@@ -113,14 +121,13 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 				//std::cout << p.moving_platform->velocity.x << std::endl;
 				if ((motion.blockLeft && p.moving_platform->velocity.x < 0) || (motion.blockRight && p.moving_platform->velocity.x > 0)) {
 					inspace.position.y += p.moving_platform->velocity.y * step_seconds;
-			}
-			else {
+			    } else {
 				inspace.position += p.moving_platform->velocity * step_seconds;
-			}
-		}
+			    }
+		    }
 
 
-		if (!motion.blockDown) { // !!! IN THE AIR
+		    if (!motion.blockDown) { // !!! IN THE AIR
         
         /* if (registry.players.has(entity)) {
             if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {

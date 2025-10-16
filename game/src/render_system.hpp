@@ -34,7 +34,8 @@ class RenderSystem {
 		textures_path("eel.png"),
 		textures_path("key.png"),
 		textures_path("green_fish.png"), // placeholder for gate, will use colored geometry
-		textures_path("pause.png")
+		textures_path("pause.png"),
+        textures_path("button.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
