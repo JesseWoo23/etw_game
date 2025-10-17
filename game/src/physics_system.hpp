@@ -5,7 +5,7 @@
 #include "components.hpp"
 #include "tiny_ecs_registry.hpp"
 
-const float GRAVITY = 550.0f;
+const float GRAVITY = 600.0f;
 
 // A simple physics system that moves rigid bodies and checks for collision
 class PhysicsSystem

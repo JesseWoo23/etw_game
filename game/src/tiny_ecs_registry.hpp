@@ -29,6 +29,7 @@ public:
 	ComponentContainer<Button> buttons;
 	ComponentContainer<DeathTimer> deathtimers;
 	ComponentContainer<Camera> camera;
+	ComponentContainer<LevelDoor> levelDoors; // !!! There should be only one or two doors per level - 2 in intermediary rooms
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -51,6 +52,7 @@ public:
 		registry_list.push_back(&deathtimers);
 		registry_list.push_back(&pauseScreens);
 		registry_list.push_back(&camera);
+		registry_list.push_back(&levelDoors);
 	}
 
 	void clear_all_components()

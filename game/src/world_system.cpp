@@ -349,6 +349,9 @@ void WorldSystem::restart_game() {
 	createTerrain(renderer, { 425, 200 }, { 575, 225 });
 	createTerrain(renderer, { 50, 200 }, { 200, 225 });
 
+	// Level Door
+	createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
+	createLevelDoor(renderer, vec2(1000, 600), vec3(0.f, 0.f, 0.f), 10, 4);
     // Button and Door
 	createButton(renderer, vec2(250, 657), 1, vec3(0.f, 0.84f, 0.f));
 	createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
@@ -359,13 +362,20 @@ void WorldSystem::restart_game() {
 // Compute collisions between entities
 void WorldSystem::handle_collisions()
 {
-    std::unordered_map<int, Entity> pressed_buttons;
-    for (Entity entity : registry.buttons.entities) {
-        Button &button = registry.buttons.get(entity);
-        if (button.is_pressed) {
-            pressed_buttons.insert({(int) entity, entity});
-        }
-    }
+	// Reset player door status at the beginning of each collision check
+	if (registry.players.entities.size() > 0) {
+		Player &player = registry.players.get(registry.players.entities[0]);
+		player.on_door = false;
+		player.door_id = -1;
+	}
+  
+  std::unordered_map<int, Entity> pressed_buttons;
+  for (Entity entity : registry.buttons.entities) {
+      Button &button = registry.buttons.get(entity);
+      if (button.is_pressed) {
+          pressed_buttons.insert({(int) entity, entity});
+      }
+  }
 	// Loop over all collisions detected by the physics system
 	auto &collisionsRegistry = registry.collisions;
 	for (uint i = 0; i < collisionsRegistry.components.size(); i++)
@@ -487,6 +497,12 @@ void WorldSystem::handle_collisions()
 					// std::cout << "Gate is locked. You need key #" << gate.key_id << "!\n";
 				}
 			}
+
+			if (registry.levelDoors.has(entity_other)) { // !!! multiple door handling not working here
+				LevelDoor &levelDoor = registry.levelDoors.get(entity_other);
+				player.on_door = true;
+				player.door_id = levelDoor.id;
+			}
 		}
 	}
     for (const auto& unpressed : pressed_buttons) {
@@ -591,6 +607,11 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		}
 	}
 
+	/* if (action == GLFW_PRESS && key == GLFW_KEY_R) {
+
+		restart_game();
+	} */
+
 	// if player is wall sliding, they can jump OFF the wall in the opposite direction of sliding
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE &&
 		(!p.is_jumping || p.is_wall_sliding))
@@ -630,6 +651,18 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		p.is_wall_jumping = false;
 
 	} */
+
+	if (action == GLFW_PRESS && key == GLFW_KEY_F && p.on_door) {
+		auto &doorRegistry = registry.levelDoors;
+		//std::cout<<doorRegistry.components.size()<<std::endl;
+		for (uint i = 0; i < doorRegistry.components.size(); i++) {
+			LevelDoor &tempLevelDoor = registry.levelDoors.components[i];
+
+			if (tempLevelDoor.id == p.door_id) { // if this door IS the colliding door with player, then change level
+				std::cout << "Door to level " << tempLevelDoor.next_level << "!\n";
+			}
+		}
+	}
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position)

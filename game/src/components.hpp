@@ -30,6 +30,8 @@ struct Player
 	Motion *moving_platform = nullptr;
 	bool has_key = false;
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
+	bool on_door = false;
+	int door_id = -1;
 };
 
 struct Camera
@@ -37,6 +39,12 @@ struct Camera
 	vec2 position = {0, 0};
 	float zoom = 1.f;
 	float zoom_timer_ms = 0.f;
+};
+
+struct LevelDoor 
+{
+	int id = 0;
+	int next_level = 0;
 };
 
 // anything that is deadly to the player
