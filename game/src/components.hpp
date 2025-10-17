@@ -56,6 +56,10 @@ struct Crazy
 {
 };
 
+struct Aggro 
+{
+};
+
 // anything the player can eat
 struct Eatable
 {
