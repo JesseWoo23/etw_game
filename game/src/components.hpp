@@ -58,6 +58,8 @@ struct Crazy
 
 struct Aggro 
 {
+	bool seeLeft = false;
+	bool seeRight = false;
 };
 
 // anything the player can eat
