@@ -336,7 +336,7 @@ void WorldSystem::restart_game() {
 	// Crab Pen
 	//createTerrain(renderer, { 200, 570 }, { 250, 670 });
 	//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-	 createCrab(renderer, vec2(600, 645));
+	 createAggroCrab(renderer, vec2(600, 645));
 
 	// Locked gate and key
 	//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
@@ -355,8 +355,9 @@ void WorldSystem::restart_game() {
     // Button and Door
 	createButton(renderer, vec2(250, 657), 1, vec3(0.f, 0.84f, 0.f));
 	createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
+	createTerrain(renderer, { 750, 400 }, { 775, 670 });
 
-	createKillerBrick(renderer, { 800, 600 }, { 850, 650 });
+	//createKillerBrick(renderer, { 800, 600 }, { 850, 650 });
 }
 
 // Compute collisions between entities

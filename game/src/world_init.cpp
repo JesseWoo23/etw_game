@@ -173,6 +173,45 @@ Entity createCrab(RenderSystem *renderer, vec2 position)
 	return entity;
 }
 
+Entity createAggroCrab(RenderSystem* renderer, vec2 position)
+{
+	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+	auto& c = registry.colors.emplace(entity);
+	c.r = 1.0f;
+	c.g = 0;
+	c.b = 1.0f;
+
+	// Initialize the position, scale, and physics components
+	auto& motion = registry.motions.emplace(entity);
+	auto& is = registry.inspaces.emplace(entity);
+	is.angle = 0.f;
+	motion.velocity = { -80, 0 };
+	is.position = position;
+
+	auto& terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = { position.x + (std::abs(CRAB_WIDTH) / 2), position.y + (std::abs(CRAB_HEIGHT) / 2) };
+	terrain.upLeft = { position.x - (std::abs(CRAB_WIDTH) / 2), position.y - (std::abs(CRAB_HEIGHT) / 2) };
+
+	registry.crabs.emplace(entity);
+	registry.aggros.emplace(entity);
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	is.scale = vec2({ CRAB_WIDTH, CRAB_HEIGHT });
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::TEXTURE_COUNT,
+		 EFFECT_ASSET_ID::COLOURED,
+		 GEOMETRY_BUFFER_ID::TERRAIN });
+
+	return entity;
+}
+
 Entity createPlayer(RenderSystem *renderer, vec2 position)
 {
 	// Reserve en entity
