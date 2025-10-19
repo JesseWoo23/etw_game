@@ -3,10 +3,7 @@
 #include <iostream>
 
 bool wallBlock(InSpace player, InSpace enemy, std::vector<InSpace>& terrains) {
-	int i = 0;
 	for (const InSpace& wall : terrains) {
-		//std::cout << i << std::endl;
-		i++;
 		glm::vec2 wPos = wall.position;
 		float wScale = (std::abs(wall.scale.y) / 2.0f);
 

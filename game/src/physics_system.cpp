@@ -59,13 +59,19 @@ void PhysicsSystem::behaviourEnemies(float elapsed_ms)
             motion.velocity.x *= -1;
         }
 		
+		if (registry.aggros.has(entity)) {
+			if ((registry.aggros.get(entity).seeLeft && motion.velocity.x > 0)
+				|| (registry.aggros.get(entity).seeRight && motion.velocity.x < 0)) {
+				motion.velocity.x *= -1;
+			}
+		}
+
 		if (motion.blockLeft) {
 			inspace.position.x += 1;
 		}
 		if (motion.blockRight) {
 			inspace.position.x -= 1;
 		}
-
 	}
 }
 
