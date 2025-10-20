@@ -4,6 +4,72 @@
 #include <unordered_map>
 #include "../ext/stb_image/stb_image.h"
 
+/**
+ * The following enumerators represent global identifiers refering to graphic
+ * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture
+ * currently supported by the system.
+ *
+ * So, instead of referring to a game asset directly, the game logic just
+ * uses these enumerators and the RenderRequest struct to inform the renderer
+ * how to structure the next draw command.
+ *
+ * There are 2 reasons for this:
+ *
+ * First, game assets such as textures and meshes are large and should not be
+ * copied around as this wastes memory and runtime. Thus separating the data
+ * from its representation makes the system faster.
+ *
+ * Second, it is good practice to decouple the game logic from the render logic.
+ * Imagine, for example, changing from OpenGL to Vulkan, if the game logic
+ * depends on OpenGL semantics it will be much harder to do the switch than if
+ * the renderer encapsulates all asset data and the game logic is agnostic to it.
+ *
+ * The final value in each enumeration is both a way to keep track of how many
+ * enums there are, and as a default value to represent uninitialized fields.
+ */
+
+enum class TEXTURE_ASSET_ID
+{
+	FISH = 0,
+	CRAB = 1,
+	KEY = 2,
+	GATE = 3,
+	PAUSE = 4,
+    BUTTON = 5,
+	PLAYER_IDLE = 6,
+	PLAYER_RUN1 = 7,
+	PLAYER_RUN2 = 8,
+	PLAYER_JUMP = 9,
+	PLAYER_WALL = 10,
+	TEXTURE_COUNT = PLAYER_WALL + 1
+};
+const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
+
+enum class EFFECT_ASSET_ID
+{
+	COLOURED = 0,
+	TEXTURED = COLOURED + 1,
+	WATER = TEXTURED + 1,
+	EFFECT_COUNT = WATER + 1
+};
+const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
+
+enum class GEOMETRY_BUFFER_ID
+{
+	SPRITE = 0,
+	SCREEN_TRIANGLE = SPRITE + 1,
+	TERRAIN = SCREEN_TRIANGLE + 1,
+	GEOMETRY_COUNT = TERRAIN + 1
+};
+const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
+
+struct RenderRequest
+{
+	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
+	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
+	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
+};
+
 struct LightUp
 {
 	float timer_ms = 0.f;
@@ -32,6 +98,15 @@ struct Player
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
 	bool on_door = false;
 	int door_id = -1;
+};
+
+struct Animation
+{
+	std::vector<TEXTURE_ASSET_ID> frames;
+	float frame_duration_ms = 100.f;
+	float timer_ms = 0.f;
+	int current_frame = 0;
+	bool looping = true;
 };
 
 struct Camera
@@ -177,63 +252,3 @@ struct PauseScreen
 {
 };
 
-/**
- * The following enumerators represent global identifiers refering to graphic
- * assets. For example TEXTURE_ASSET_ID are the identifiers of each texture
- * currently supported by the system.
- *
- * So, instead of referring to a game asset directly, the game logic just
- * uses these enumerators and the RenderRequest struct to inform the renderer
- * how to structure the next draw command.
- *
- * There are 2 reasons for this:
- *
- * First, game assets such as textures and meshes are large and should not be
- * copied around as this wastes memory and runtime. Thus separating the data
- * from its representation makes the system faster.
- *
- * Second, it is good practice to decouple the game logic from the render logic.
- * Imagine, for example, changing from OpenGL to Vulkan, if the game logic
- * depends on OpenGL semantics it will be much harder to do the switch than if
- * the renderer encapsulates all asset data and the game logic is agnostic to it.
- *
- * The final value in each enumeration is both a way to keep track of how many
- * enums there are, and as a default value to represent uninitialized fields.
- */
-
-enum class TEXTURE_ASSET_ID
-{
-	FISH = 0,
-	CRAB = 1,
-	KEY = 2,
-	GATE = 3,
-	PAUSE = 4,
-    BUTTON = 5,
-	TEXTURE_COUNT = BUTTON + 1
-};
-const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
-
-enum class EFFECT_ASSET_ID
-{
-	COLOURED = 0,
-	TEXTURED = COLOURED + 1,
-	WATER = TEXTURED + 1,
-	EFFECT_COUNT = WATER + 1
-};
-const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
-
-enum class GEOMETRY_BUFFER_ID
-{
-	SPRITE = 0,
-	SCREEN_TRIANGLE = SPRITE + 1,
-	TERRAIN = SCREEN_TRIANGLE + 1,
-	GEOMETRY_COUNT = TERRAIN + 1
-};
-const int geometry_count = (int)GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
-
-struct RenderRequest
-{
-	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
-	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
-	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
-};

@@ -36,6 +36,11 @@ class RenderSystem {
 		textures_path("green_fish.png"), // placeholder for gate, will use colored geometry
 		textures_path("pause.png"),
         textures_path("button.png"),
+		textures_path("player_idle.png"),
+		textures_path("player_run1.png"),
+		textures_path("player_run2.png"),
+		textures_path("player_jump.png"),
+		textures_path("player_wall.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

@@ -31,12 +31,12 @@ public:
 	ComponentContainer<Camera> camera;
 	ComponentContainer<LevelDoor> levelDoors; // !!! There should be only one or two doors per level - 2 in intermediary rooms
 	ComponentContainer<Aggro> aggros;
+	ComponentContainer<Animation> animations;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
 	{
-		// TODO: A1 add a LightUp component
 		registry_list.push_back(&motions);
 		registry_list.push_back(&collisions);
 		registry_list.push_back(&players);
@@ -55,6 +55,7 @@ public:
 		registry_list.push_back(&camera);
 		registry_list.push_back(&levelDoors);
 		registry_list.push_back(&aggros);
+		registry_list.push_back(&animations);
 	}
 
 	void clear_all_components()

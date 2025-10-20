@@ -231,16 +231,24 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
 	c.g = 1.0f;
 	c.b = 1.0f;
 
-	// Setting initial values, scale is negative to make it face the opposite way
-	inspace.scale = vec2({-FISH_BB_WIDTH, FISH_BB_HEIGHT});
+	// Setting initial values
+	inspace.scale = vec2({GLOBAL_PIXEL_SCALE, GLOBAL_PIXEL_SCALE});
 
 	registry.players.emplace(entity);
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::FISH,
+		{TEXTURE_ASSET_ID::PLAYER_IDLE,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
+
+	auto &anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::PLAYER_RUN1,
+					TEXTURE_ASSET_ID::PLAYER_RUN2 };
+	anim.frame_duration_ms = 100.f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
 
 	return entity;
 }
@@ -394,7 +402,7 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 	InSpace &inspace = registry.inspaces.emplace(entity);
 	inspace.position = position;
 	inspace.angle = 0.f;
-	inspace.scale = vec2({500, 500});
+	inspace.scale = vec2({GLOBAL_PIXEL_SCALE, GLOBAL_PIXEL_SCALE});
 
 	registry.renderRequests.insert(
 		entity,
