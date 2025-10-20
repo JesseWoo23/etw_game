@@ -60,6 +60,10 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 	initializeGlEffects();
 	initializeGlGeometryBuffers();
 
+	lastTime = glfwGetTime();
+	frameCount = 0;
+	fps = 0.0;
+
 	return true;
 }
 
