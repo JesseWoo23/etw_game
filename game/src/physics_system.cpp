@@ -127,8 +127,13 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 				//std::cout << p.moving_platform->velocity.x << std::endl;
 				if ((motion.blockLeft && p.moving_platform->velocity.x < 0) || (motion.blockRight && p.moving_platform->velocity.x > 0)) {
 					inspace.position.y += p.moving_platform->velocity.y * step_seconds;
-			    } else {
-				inspace.position += p.moving_platform->velocity * step_seconds;
+				}
+				else if (motion.blockDown == false) {
+					//On door
+				}
+				else 
+				{
+					inspace.position += p.moving_platform->velocity * step_seconds;
 			    }
 		    }
 
