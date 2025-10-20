@@ -28,6 +28,11 @@ class RenderSystem {
 		  // specify meshes of other assets here
 	};
 
+    const std::array<std::string, 2> wall_paths = {
+		textures_path("dungeon_wall.png"),
+		textures_path("door.png"),
+	};
+
 	// Make sure these paths remain in sync with the associated enumerators.
 	const std::array<std::string, texture_count> texture_paths = {
 		textures_path("green_fish.png"),
@@ -35,12 +40,14 @@ class RenderSystem {
 		textures_path("key.png"),
 		textures_path("green_fish.png"), // placeholder for gate, will use colored geometry
 		textures_path("pause.png"),
-        textures_path("button.png"),
+    textures_path("button.png"),
 		textures_path("player_idle.png"),
 		textures_path("player_run1.png"),
 		textures_path("player_run2.png"),
 		textures_path("player_jump.png"),
 		textures_path("player_wall.png"),
+		textures_path("dungeon_wall.png"),
+		textures_path("door.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -48,7 +55,9 @@ class RenderSystem {
 	const std::array<std::string, effect_count> effect_paths = {
 		shader_path("coloured"),
 		shader_path("textured"),
-		shader_path("water") };
+		shader_path("water"),
+        shader_path("wall_texture")
+    };
 
 	std::array<GLuint, geometry_count> vertex_buffers;
 	std::array<GLuint, geometry_count> index_buffers;

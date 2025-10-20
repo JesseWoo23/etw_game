@@ -63,34 +63,46 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 	return true;
 }
 
-void RenderSystem::initializeGlTextures()
-{
+void RenderSystem::initializeGlTextures() {
     glGenTextures((GLsizei)texture_gl_handles.size(), texture_gl_handles.data());
-
-    for(uint i = 0; i < texture_paths.size(); i++)
-    {
-		const std::string& path = texture_paths[i];
-		ivec2& dimensions = texture_dimensions[i];
-
-		stbi_uc* data;
-		data = stbi_load(path.c_str(), &dimensions.x, &dimensions.y, NULL, 4);
-
-		if (data == NULL)
-		{
-			const std::string message = "Could not load the file " + path + ".";
-			fprintf(stderr, "%s", message.c_str());
-			assert(false);
-		}
-		glBindTexture(GL_TEXTURE_2D, texture_gl_handles[i]);
-		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, dimensions.x, dimensions.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-		
-		// Using nearest neighbor for pixel art
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-		gl_has_errors();
-		stbi_image_free(data);
+    
+    for(uint i = 0; i < texture_paths.size(); i++) { 
+        const std::string& path = texture_paths[i]; 
+        ivec2& dimensions = texture_dimensions[i];  
+        
+        stbi_uc* data; 
+        data = stbi_load(path.c_str(), &dimensions.x, &dimensions.y, NULL, 4);  
+        
+        if (data == NULL) { 
+            const std::string message = "Could not load the file " + path + "."; 
+            fprintf(stderr, "%s", message.c_str()); 
+            assert(false); 
+        }  
+        
+        auto is_wall = std::find(wall_paths.begin(), wall_paths.end(), path);
+        
+        glBindTexture(GL_TEXTURE_2D, texture_gl_handles[i]);
+        
+        // ALWAYS upload the texture data first
+        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, dimensions.x, dimensions.y, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
+        
+        // Then set wrap mode based on texture type
+        if (is_wall != wall_paths.end()) {
+            std::cout << "YUP - Setting REPEAT for: " << path << std::endl;
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+        } else {
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        }
+        
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+        gl_has_errors();
+        
+        stbi_image_free(data);
     }
-	gl_has_errors();
+    gl_has_errors();
 }
 
 void RenderSystem::initializeGlEffects()

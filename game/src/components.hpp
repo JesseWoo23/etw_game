@@ -35,7 +35,7 @@ enum class TEXTURE_ASSET_ID
 	KEY = 2,
 	GATE = 3,
 	PAUSE = 4,
-    BUTTON = 5,
+  BUTTON = 5,
 	PLAYER_IDLE = 6,
 	PLAYER_RUN1 = 7,
 	PLAYER_RUN2 = 8,
@@ -251,4 +251,3 @@ struct Mesh
 struct PauseScreen
 {
 };
-
