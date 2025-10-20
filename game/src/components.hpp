@@ -43,7 +43,8 @@ enum class TEXTURE_ASSET_ID
 	PLAYER_WALL = 10,
     	DUNGEON = 11,
     	DOOR = 12,
-	TEXTURE_COUNT = DOOR + 1
+		BACKGROUND = 13,
+	TEXTURE_COUNT = BACKGROUND + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -117,6 +118,10 @@ struct Camera
 	vec2 position = {0, 0};
 	float zoom = 1.f;
 	float zoom_timer_ms = 0.f;
+};
+
+struct Background {
+
 };
 
 struct LevelDoor 

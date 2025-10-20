@@ -414,3 +414,26 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 
 	return entity;
 }
+
+Entity createBackground(RenderSystem* renderer)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.position = { window_width_px / 2.0f, (window_height_px / 2.0f) - (window_height_px / 8)};
+	inspace.angle = 0.f;
+	inspace.scale = vec2({ window_width_px, window_height_px * 3});
+
+	registry.backgrounds.emplace(entity);
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::BACKGROUND,
+		 EFFECT_ASSET_ID::WALL_TEXTURE,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity;
+}
