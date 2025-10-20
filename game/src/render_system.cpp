@@ -155,6 +155,68 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	gl_has_errors();
 }
 
+void RenderSystem::renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans)
+{
+	// Enable blending for text rendering
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	glUseProgram(m_font_shaderProgram);
+
+	// Set the texture sampler to use texture unit 0
+	GLint text_sampler_location = glGetUniformLocation(m_font_shaderProgram, "text");
+	glUniform1i(text_sampler_location, 0);
+
+	GLint textColor_location = glGetUniformLocation(m_font_shaderProgram, "textColor");
+	glUniform3f(textColor_location, color.x, color.y, color.z);
+
+	GLint transform_location = glGetUniformLocation(m_font_shaderProgram, "transform");
+	glUniformMatrix4fv(transform_location, 1, GL_FALSE, glm::value_ptr(trans));
+
+	glActiveTexture(GL_TEXTURE0);
+	glBindVertexArray(m_font_VAO);
+
+	// iterate through all characters
+	std::string::const_iterator c;
+	for (c = text.begin(); c != text.end(); c++)
+	{
+		Character ch = m_ftCharacters[*c];
+
+		float xpos = x + ch.Bearing.x * scale;
+		float ypos = y - (ch.Size.y - ch.Bearing.y) * scale;
+
+		float w = ch.Size.x * scale;
+		float h = ch.Size.y * scale;
+		// update VBO for each character
+		float vertices[6][4] = {
+			{ xpos,     ypos + h,   0.0f, 0.0f },
+			{ xpos,     ypos,       0.0f, 1.0f },
+			{ xpos + w, ypos,       1.0f, 1.0f },
+
+			{ xpos,     ypos + h,   0.0f, 0.0f },
+			{ xpos + w, ypos,       1.0f, 1.0f },
+			{ xpos + w, ypos + h,   1.0f, 0.0f }
+		};
+
+		// render glyph texture over quad
+		glBindTexture(GL_TEXTURE_2D, ch.TextureID);
+
+		// update content of VBO memory
+		glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+
+		// render quad
+		glDrawArrays(GL_TRIANGLES, 0, 6);
+
+		// not advance cursors for next glyph (note that advance is number of 1/64 pixels)
+		x += (ch.Advance >> 6) * scale; // bitshift by 6 to get value in pixels (2^6 = 64)
+	}
+
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindVertexArray(m_default_VAO);
+	glBindTexture(GL_TEXTURE_2D, 0);
+}
+
 // draw the intermediate texture to the screen, with some distortion to simulate
 // water
 void RenderSystem::drawToScreen()
@@ -250,6 +312,10 @@ void RenderSystem::draw()
 
 	// Truely render to the screen
 	drawToScreen();
+
+	glm::mat4 trans = glm::mat4(1.0f);
+	glm::vec3 text_color = glm::vec3(1.0f, 0.0f, 0.0f);
+	renderText("TEST", 25.0f, 25.0f, 1.0f, text_color, trans);
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);

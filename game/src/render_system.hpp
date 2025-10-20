@@ -106,6 +106,8 @@ public:
 
 	mat3 createProjectionMatrix();
 
+	void renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
+
 private:
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);
