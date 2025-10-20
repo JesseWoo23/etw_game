@@ -154,6 +154,15 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	while (registry.debugComponents.entities.size() > 0)
 		registry.remove_all_components_of(registry.debugComponents.entities.back());
 
+	if (registry.players.entities.size() > 0) {
+		InSpace& is = registry.inspaces.get(registry.players.entities[0]);
+		if (is.position.y > window_height_px + 100 ||
+			is.position.x > window_width_px + 100 ||
+			is.position.x < -100) {
+			kill_player(registry.players.entities[0]);
+		}
+	}
+
 	// std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
     stepDoors(elapsed_ms_since_last_update);
 	for (Entity entity : registry.deathtimers.entities)
@@ -397,7 +406,7 @@ void WorldSystem::handle_collisions()
         }
 		if (registry.terrains.has(entity))
 		{
-            if (registry.motions.has(entity) && registry.players.has(entity_other))
+            if (registry.motions.has(entity) && registry.players.has(entity_other) && PhysicsSystem::collideOnTop(entity_other, entity))
 			{
 				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
 			}
