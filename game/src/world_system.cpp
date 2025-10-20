@@ -255,7 +255,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
     for (Entity entity : registry.buttons.entities) {
-        Button &button = registry.buttons.get(entity);
+        ButtonComponent &button = registry.buttons.get(entity);
         for (Entity entityD : registry.doors.entities) {
             if (registry.doors.get(entityD).button_id == button.id) {
                 Door &door = registry.doors.get(entityD);
@@ -372,7 +372,7 @@ void WorldSystem::handle_collisions()
   
   std::unordered_map<int, Entity> pressed_buttons;
   for (Entity entity : registry.buttons.entities) {
-      Button &button = registry.buttons.get(entity);
+      ButtonComponent &button = registry.buttons.get(entity);
       if (button.is_pressed) {
           pressed_buttons.insert({(int) entity, entity});
       }
@@ -507,7 +507,7 @@ void WorldSystem::handle_collisions()
 		}
 	}
     for (const auto& unpressed : pressed_buttons) {
-        Button& button = registry.buttons.get(unpressed.second);
+        ButtonComponent& button = registry.buttons.get(unpressed.second);
         button.is_pressed = false;
         std::cout << "Unpressed " << unpressed.first <<std::endl;
     }
