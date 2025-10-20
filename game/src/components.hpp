@@ -35,13 +35,15 @@ enum class TEXTURE_ASSET_ID
 	KEY = 2,
 	GATE = 3,
 	PAUSE = 4,
-  BUTTON = 5,
+  	BUTTON = 5,
 	PLAYER_IDLE = 6,
 	PLAYER_RUN1 = 7,
 	PLAYER_RUN2 = 8,
 	PLAYER_JUMP = 9,
 	PLAYER_WALL = 10,
-	TEXTURE_COUNT = PLAYER_WALL + 1
+    	DUNGEON = 11,
+    	DOOR = 12,
+	TEXTURE_COUNT = DOOR + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
