@@ -101,7 +101,7 @@ struct Key
 	int id = 0;					  // unique identifier for this key
 };
 
-struct Button
+struct ButtonComponent
 {
 	vec3 color = {1.f, 1.f, 1.f}; // default white
 	int id = 0;					  // unique identifier for this key

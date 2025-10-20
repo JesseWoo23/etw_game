@@ -26,7 +26,7 @@ public:
 	ComponentContainer<Key> keys;
 	ComponentContainer<Gate> gates;
 	ComponentContainer<Door> doors;
-	ComponentContainer<Button> buttons;
+	ComponentContainer<ButtonComponent> buttons;
 	ComponentContainer<DeathTimer> deathtimers;
 	ComponentContainer<Camera> camera;
 	ComponentContainer<LevelDoor> levelDoors; // !!! There should be only one or two doors per level - 2 in intermediary rooms
