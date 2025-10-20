@@ -39,6 +39,11 @@ int main()
 
 	// variable timestep loop
 	auto t = Clock::now();
+
+	// Fixed time updates
+	float timePassed = 0.0f;
+	float fixedTime = 8;
+
 	while (!world.is_over()) {
 		// Processes system messages, if this wasn't present the window would become unresponsive
 		glfwPollEvents();
@@ -48,12 +53,17 @@ int main()
 		float elapsed_ms =
 			(float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
 		t = now;
+
 		if (!isPaused) {
-			world.step(elapsed_ms);
-			physics.step(elapsed_ms);
-			ai.step(elapsed_ms);
-			world.handle_collisions();
-			animation.step(elapsed_ms);
+			timePassed += elapsed_ms;
+			while (timePassed >= fixedTime) {
+				world.step(fixedTime);
+				physics.step(fixedTime);
+				ai.step(fixedTime);
+				world.handle_collisions();
+				animation.step(fixedTime);
+				timePassed -= fixedTime;
+			}
 		}
 		renderer.draw();
 
