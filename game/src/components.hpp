@@ -209,7 +209,9 @@ enum class TEXTURE_ASSET_ID
 	GATE = 3,
 	PAUSE = 4,
     BUTTON = 5,
-	TEXTURE_COUNT = BUTTON + 1
+    DUNGEON = 6,
+    DOOR = 7,
+	TEXTURE_COUNT = DOOR + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -218,7 +220,8 @@ enum class EFFECT_ASSET_ID
 	COLOURED = 0,
 	TEXTURED = COLOURED + 1,
 	WATER = TEXTURED + 1,
-	EFFECT_COUNT = WATER + 1
+    WALL_TEXTURE = WATER + 1,
+	EFFECT_COUNT = WALL_TEXTURE + 1
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 

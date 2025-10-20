@@ -96,9 +96,9 @@ Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br)
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::TERRAIN});
+		{TEXTURE_ASSET_ID::DUNGEON,
+		 EFFECT_ASSET_ID::WALL_TEXTURE,
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
 }
@@ -345,9 +345,9 @@ Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 col
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::TERRAIN});
+		{TEXTURE_ASSET_ID::DOOR,
+		 EFFECT_ASSET_ID::WALL_TEXTURE,
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
 }
