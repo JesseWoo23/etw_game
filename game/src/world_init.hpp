@@ -6,6 +6,9 @@
 
 // These are hardcoded to the dimensions of the entity texture
 // BB = bounding box
+// scale everything by global scale for pixel size consistency
+const float GLOBAL_PIXEL_SCALE = 40.f;
+
 const float FISH_BB_WIDTH = 0.6f * 165.f;
 const float FISH_BB_HEIGHT = 0.6f * 165.f;
 const float CRAB_WIDTH = 100.0f;
