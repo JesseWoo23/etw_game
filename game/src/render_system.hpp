@@ -109,6 +109,11 @@ private:
 	GLuint off_screen_render_buffer_depth;
 
 	Entity screen_state_entity;
+	
+	//FPS Counter Init
+	double lastTime = 0.0;
+    int frameCount = 0;
+    double fps = 0.0;
 };
 
 bool loadEffectFromFile(

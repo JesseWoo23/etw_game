@@ -252,6 +252,19 @@ void RenderSystem::draw()
 	// Truely render to the screen
 	drawToScreen();
 
+	// FPS counter
+	frameCount++;
+	double currentTime = glfwGetTime();
+	if (currentTime - lastTime >= 1.0) {
+		fps = double(frameCount) / (currentTime - lastTime);
+		frameCount = 0;
+		lastTime = currentTime;
+
+		// Option A: show in window title
+		std::string title = "Escape the Wizard | FPS: " + std::to_string(int(fps));
+		glfwSetWindowTitle(window, title.c_str());
+	}
+
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
 	gl_has_errors();
