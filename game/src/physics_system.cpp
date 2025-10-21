@@ -38,41 +38,8 @@ bool PhysicsSystem::collideOnTop(const Entity& entity, const Entity& entity_othe
 
 void PhysicsSystem::step(float elapsed_ms)
 {
-    behaviourEnemies(elapsed_ms); // before motions since it resets block fields on motions
     moveMotions(elapsed_ms);
     checkCollisions(elapsed_ms);
-}
-
-void PhysicsSystem::behaviourEnemies(float elapsed_ms)
-{
-	auto& crabs_registry = registry.crabs;
-    
-	for(uint i = 0; i< crabs_registry.size(); i++)
-	{
-        Entity entity = registry.crabs.entities[i];
-        Motion &motion = registry.motions.get(entity);
-        InSpace &inspace = registry.inspaces.get(entity);
-
-        motion.velocity.y = 0;
-		if (motion.blockLeft || motion.blockRight || !motion.blockDown) { //  
-            
-            motion.velocity.x *= -1;
-        }
-		
-		if (registry.aggros.has(entity)) {
-			if ((registry.aggros.get(entity).seeLeft && motion.velocity.x > 0)
-				|| (registry.aggros.get(entity).seeRight && motion.velocity.x < 0)) {
-				motion.velocity.x *= -1;
-			}
-		}
-
-		if (motion.blockLeft) {
-			inspace.position.x += 1;
-		}
-		if (motion.blockRight) {
-			inspace.position.x -= 1;
-		}
-	}
 }
 
 void PhysicsSystem::moveMotions(float elapsed_ms)

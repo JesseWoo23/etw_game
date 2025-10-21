@@ -42,7 +42,7 @@ int main()
 
 	// Fixed time updates
 	float timePassed = 0.0f;
-	float fixedTime = 8;
+	float fixedTime = 4;
 
 	while (!world.is_over()) {
 		// Processes system messages, if this wasn't present the window would become unresponsive
@@ -58,8 +58,8 @@ int main()
 			timePassed += elapsed_ms;
 			while (timePassed >= fixedTime) {
 				world.step(fixedTime);
-				physics.step(fixedTime);
 				ai.step(fixedTime);
+				physics.step(fixedTime);
 				world.handle_collisions();
 				animation.step(fixedTime);
 				timePassed -= fixedTime;
