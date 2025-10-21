@@ -121,7 +121,7 @@ struct Camera
 };
 
 struct Background {
-
+	float parallax = 0.5f;
 };
 
 struct LevelDoor 

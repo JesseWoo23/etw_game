@@ -258,11 +258,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	update_camera();
 
+	// Backgrounds
 	for (Entity e : registry.backgrounds.entities) {
 		InSpace& background = registry.inspaces.get(e);
 		InSpace& player_space = registry.inspaces.get(player);
 
-		float parallax_factor = 0.5f;
+		float parallax_factor = registry.backgrounds.get(e).parallax;
 
 		background.position.y = player_space.position.y * parallax_factor;
 	}
@@ -340,7 +341,8 @@ void WorldSystem::restart_game() {
 	//Hard-coded basic level
 
 	// Background
-	createBackground(renderer);
+	createBackground(renderer, 0.75, 1.0, window_height_px * 2, window_width_px);
+	//createBackground(renderer, 0.5, 0.9, window_height_px, window_width_px / 5.0f);
 
 	// hard-coding camera's X-position for now
 	camera = createCamera(vec2(640, 350), 1.f);
@@ -567,6 +569,7 @@ bool WorldSystem::is_over() const
 
 void WorldSystem::on_key(int key, int, int action, int mod)
 {
+
 	Player &p = registry.players.get(player);
 	Motion &m = registry.motions.get(player);
 

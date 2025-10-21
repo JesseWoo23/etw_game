@@ -415,7 +415,7 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 	return entity;
 }
 
-Entity createBackground(RenderSystem* renderer)
+Entity createBackground(RenderSystem* renderer, float parallax, float darken, float height, float width)
 {
 	auto entity = Entity();
 
@@ -425,9 +425,12 @@ Entity createBackground(RenderSystem* renderer)
 	InSpace& inspace = registry.inspaces.emplace(entity);
 	inspace.position = { window_width_px / 2.0f, (window_height_px / 2.0f) - (window_height_px / 8)};
 	inspace.angle = 0.f;
-	inspace.scale = vec2({ window_width_px, window_height_px * 3});
+	inspace.scale = vec2({ width, height});
 
-	registry.backgrounds.emplace(entity);
+	Background& b = registry.backgrounds.emplace(entity);
+	b.parallax = parallax;
+
+	registry.colors.emplace(entity, vec3(darken, darken, darken));
 
 	registry.renderRequests.insert(
 		entity,
