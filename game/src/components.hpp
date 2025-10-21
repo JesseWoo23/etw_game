@@ -46,7 +46,8 @@ enum class TEXTURE_ASSET_ID
 	BACKGROUND = 13,
 	CRAB_1 = 14,
 	CRAB_2 = 15,
-	TEXTURE_COUNT = CRAB_2 + 1
+	COIN = 16,
+	TEXTURE_COUNT = COIN + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -104,6 +105,7 @@ struct Player
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
 	bool on_door = false;
 	int door_id = -1;
+	int score = 0;
 };
 
 struct Animation
@@ -259,5 +261,9 @@ struct Mesh
 };
 
 struct PauseScreen
+{
+};
+
+struct Coin
 {
 };

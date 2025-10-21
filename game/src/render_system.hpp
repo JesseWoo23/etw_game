@@ -51,7 +51,8 @@ class RenderSystem {
 		textures_path("door.png"),
 		textures_path("dungeon_backwall.png"),
 		textures_path("crab_walk1.png"),
-		textures_path("crab_walk2.png")
+		textures_path("crab_walk2.png"),
+		textures_path("coin.png")
 	};
 
 	std::array<GLuint, effect_count> effects;

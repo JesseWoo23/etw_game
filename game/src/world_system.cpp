@@ -381,6 +381,10 @@ void WorldSystem::restart_game() {
 	createTerrain(renderer, { 750, 400 }, { 775, 670 });
 
 	//createKillerBrick(renderer, { 800, 600 }, { 850, 650 });
+	createCoin(renderer, vec2(1100, 650));
+	createCoin(renderer, vec2(980, 250));
+	createCoin(renderer, vec2(500, 180));
+	createCoin(renderer, vec2(100, 180));
 }
 
 // Compute collisions between entities
@@ -526,6 +530,14 @@ void WorldSystem::handle_collisions()
 				LevelDoor &levelDoor = registry.levelDoors.get(entity_other);
 				player.on_door = true;
 				player.door_id = levelDoor.id;
+			}
+
+			// Checking Player - Coin collisions
+			if (registry.coins.has(entity_other))
+			{
+				registry.remove_all_components_of(entity_other);
+				player.score++;
+				std::cout << "Player picked up a coin! Total score: " << player.score << "\n";
 			}
 		}
 	}
