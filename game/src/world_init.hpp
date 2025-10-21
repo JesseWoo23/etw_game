@@ -30,3 +30,4 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position);
 Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int next_level, int door_id);
 Entity createAggroCrab(RenderSystem* renderer, vec2 position);
 Entity createBackground(RenderSystem* renderer, float parallax, float darken, float height, float width);
+Entity createCoin(RenderSystem* renderer, vec2 position);
