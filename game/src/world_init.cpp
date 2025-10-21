@@ -179,11 +179,11 @@ Entity createAggroCrab(RenderSystem* renderer, vec2 position)
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 	auto& c = registry.colors.emplace(entity);
 	c.r = 1.0f;
-	c.g = 0;
+	c.g = 1.0;
 	c.b = 1.0f;
 
 	// Initialize the position, scale, and physics components
@@ -205,9 +205,17 @@ Entity createAggroCrab(RenderSystem* renderer, vec2 position)
 
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::TERRAIN });
+		{ TEXTURE_ASSET_ID::CRAB_1,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::CRAB_1,
+					TEXTURE_ASSET_ID::CRAB_2 };
+	anim.frame_duration_ms = 150.f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
 
 	return entity;
 }

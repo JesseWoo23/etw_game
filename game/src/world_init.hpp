@@ -11,8 +11,8 @@ const float GLOBAL_PIXEL_SCALE = 40.f;
 
 const float FISH_BB_WIDTH = 0.6f * 165.f;
 const float FISH_BB_HEIGHT = 0.6f * 165.f;
-const float CRAB_WIDTH = 100.0f;
-const float CRAB_HEIGHT = 50.0f;
+const float CRAB_WIDTH = 120.0f;
+const float CRAB_HEIGHT = 60.0f;
 const float DOOR_WIDTH = 100.0f;
 const float DOOR_HEIGHT = 100.0f;
 

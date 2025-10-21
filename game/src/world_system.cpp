@@ -359,7 +359,7 @@ void WorldSystem::restart_game() {
 	// Crab Pen
 	//createTerrain(renderer, { 200, 570 }, { 250, 670 });
 	//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-	 createAggroCrab(renderer, vec2(600, 645));
+	 createAggroCrab(renderer, vec2(600, 635));
 
 	// Locked gate and key
 	//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
