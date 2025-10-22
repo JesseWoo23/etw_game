@@ -266,4 +266,25 @@ struct PauseScreen
 
 struct Coin
 {
+	// Hermite interpolation for smooth floating motion
+	float time = 0.f;           // Current time in the animation cycle
+	float duration = 2000.f;    // Duration of one complete cycle in ms
+	float base_y = 0.f;         // The base Y position around which to float
+	float amplitude = 20.f;     // How far up/down the object floats
+
+	// Hermite keyframes for smooth looping motion
+	// We'll use 4 keyframes to create a smooth loop:
+	// t=0.0: start position (middle)
+	// t=0.25: peak (top of float)
+	// t=0.75: valley (bottom of float)
+	// t=1.0: return to start (middle)
+
+	vec2 p0 = {0.0f, 0.0f};      // Position at t=0 (relative to base_y)
+	vec2 m0 = {1.0f, 1.0f};      // Tangent at t=0 (velocity)
+	vec2 p1 = {0.25f, 1.0f};     // Position at t=0.25 (peak)
+	vec2 m1 = {1.0f, 0.0f};      // Tangent at t=0.25
+	vec2 p2 = {0.75f, -1.0f};    // Position at t=0.75 (valley)
+	vec2 m2 = {1.0f, 0.0f};      // Tangent at t=0.75
+	vec2 p3 = {1.0f, 0.0f};      // Position at t=1 (back to middle)
+	vec2 m3 = {1.0f, -1.0f};     // Tangent at t=1
 };
