@@ -4,6 +4,24 @@
 #include "components.hpp"
 #include <algorithm>
 #include <iostream>
+#include <cmath>
+
+/**
+ * Hermite interpolation between two points with tangents
+ */
+float hermite(float t, float p0, float m0, float p1, float m1)
+{
+	float t2 = t * t;
+	float t3 = t2 * t;
+
+	// Hermite basis functions
+	float h00 = 2.0f * t3 - 3.0f * t2 + 1.0f;  // (2t³ - 3t² + 1)
+	float h10 = t3 - 2.0f * t2 + t;             // (t³ - 2t² + t)
+	float h01 = -2.0f * t3 + 3.0f * t2;         // (-2t³ + 3t²)
+	float h11 = t3 - t2;                        // (t³ - t²)
+
+	return h00 * p0 + h10 * m0 + h01 * p1 + h11 * m1;
+}
 
 void updatePlayer(float dt) 
 {
