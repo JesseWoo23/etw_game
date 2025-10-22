@@ -7,6 +7,10 @@
 
 void updatePlayer(float dt) 
 {
+	if (registry.players.entities.size() == 0) {
+		return;
+	}
+	
 	Entity e = registry.players.entities[0];
 	Player &p = registry.players.components[0];
 

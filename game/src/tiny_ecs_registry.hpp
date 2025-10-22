@@ -66,6 +66,37 @@ public:
 			reg->clear();
 	}
 
+	void clear_level_components() {
+		while (motions.entities.size() > 0)
+			remove_all_components_of(motions.entities.back());
+		while (terrains.entities.size() > 0)
+			remove_all_components_of(terrains.entities.back());
+		while (inspaces.entities.size() > 0)
+			remove_all_components_of(inspaces.entities.back());
+		/* motions.clear();
+		collisions.clear();
+		players.clear();
+		deadlys.clear();
+		crabs.clear();
+		//inspaces.clear();
+		terrains.clear();
+		keys.clear();
+		gates.clear();
+		doors.clear();
+		buttons.clear();
+		levelDoors.clear();
+		aggros.clear();
+		animations.clear();
+		backgrounds.clear();
+		camera.clear();
+		deathtimers.clear();
+		//pauseScreens.clear();
+		//debugComponents.clear();
+		//colors.clear();
+		//renderRequests.clear();
+		meshPtrs.clear(); */
+	}
+
 	void list_all_components()
 	{
 		printf("Debug info on all registry entries:\n");
