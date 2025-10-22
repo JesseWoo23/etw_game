@@ -1,6 +1,70 @@
 // internal
 #include "ai_system.hpp"
 #include <iostream>
+#include <fstream>
+#include <string>
+
+void goRight(Motion& m) {
+	if (m.velocity.x < 0) {
+		m.velocity *= -1;
+	}
+}
+
+void goLeft(Motion& m) {
+	if (m.velocity.x > 0) {
+		m.velocity *= -1;
+	}
+}
+
+void changeDir(Motion& m) {
+	m.velocity.x *= -1;
+}
+
+void setXSpeed(Motion& m, float spd) {
+	m.velocity.x = spd;
+}
+
+void setYSpeed(Motion& m, float spd) {
+	m.velocity.y = spd;
+}
+
+std::vector<AISystem::BehaviorNode> parseBehaviorTree(const std::string filename) {
+
+	printf("Loading AI file %s...\n", filename.c_str());
+
+	FILE* file = fopen(filename.c_str(), "r");
+	if (file == NULL) {
+		std::cerr << "Impossible to open the file! Are you in the right path ? See Tutorial 1 for details" << std::endl;
+		getchar();
+	}
+
+	std::vector<AISystem::BehaviorNode> tree;
+	std::string line;
+	std::string currentCondition;
+
+	while (1) {
+		char lineHeader[128];
+		// read the first word of the line
+		int res = fscanf(file, "%s", lineHeader);
+		if (res == EOF)
+			break; // EOF = End Of File. Quit the loop.
+
+		if (std::string(lineHeader) == "IF" || std::string(lineHeader) == "ELSE") {
+			if (std::string(lineHeader) == "ELSE") {
+				if (std::string(lineHeader) != "IF") continue;
+			}
+
+			// Process 
+		}
+		else if (std::string(lineHeader) == "THEN") {
+
+			// Process
+		}
+	}
+
+	return tree;
+}
+
 
 bool wallBlock(InSpace player, InSpace enemy, std::vector<InSpace>& terrains) {
 	for (const InSpace& wall : terrains) {
