@@ -15,7 +15,7 @@ float hermite(float t, float p0, float m0, float p1, float m1)
 	float t3 = t2 * t;
 
 	// Hermite basis functions
-	float h00 = 2.0f * t3 - 3.0f * t2 + 1.0f;  // (2t³ - 3t² + 1)
+	float h00 = 2.0f * t3 - 3.0f * t2 + 1.0f;   // (2t³ - 3t² + 1)
 	float h10 = t3 - 2.0f * t2 + t;             // (t³ - 2t² + t)
 	float h01 = -2.0f * t3 + 3.0f * t2;         // (-2t³ + 3t²)
 	float h11 = t3 - t2;                        // (t³ - t²)
@@ -153,25 +153,16 @@ void updateCoins(float dt) {
 		float t = coin.time / coin.duration;
 
 		// Determine which segment we're in and interpolate
-		// We use 3 segments to create a smooth loop:
-		// Segment 0: t [0.0, 0.25] - rising to peak
-		// Segment 1: t [0.25, 0.75] - falling to valley
-		// Segment 2: t [0.75, 1.0] - rising back to middle
-
 		float y_offset = 0.0f;
 
-		if (t < 0.25f) {
-			// Segment 0: interpolate from p0 to p1
-			float local_t = t / 0.25f; // normalize to [0, 1]
+		if (t < 0.5f) {
+			// Segment 0: interpolate from p0 to p1 (bottom to top)
+			float local_t = t / 0.5f; // normalize to [0, 1]
 			y_offset = hermite(local_t, coin.p0.y, coin.m0.y, coin.p1.y, coin.m1.y);
-		} else if (t < 0.75f) {
-			// Segment 1: interpolate from p1 to p2
-			float local_t = (t - 0.25f) / 0.5f; // normalize to [0, 1]
-			y_offset = hermite(local_t, coin.p1.y, coin.m1.y, coin.p2.y, coin.m2.y);
 		} else {
-			// Segment 2: interpolate from p2 to p3
-			float local_t = (t - 0.75f) / 0.25f; // normalize to [0, 1]
-			y_offset = hermite(local_t, coin.p2.y, coin.m2.y, coin.p3.y, coin.m3.y);
+			// Segment 1: interpolate from p1 to p2 (top to bottom)
+			float local_t = (t - 0.5f) / 0.5f; // normalize to [0, 1]
+			y_offset = hermite(local_t, coin.p1.y, coin.m1.y, coin.p2.y, coin.m2.y);
 		}
 
 		// Apply the offset to the position
