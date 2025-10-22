@@ -134,8 +134,56 @@ void updateCrabs(float dt)
 	}
 }
 
-void AnimationSystem::step(float dt) 
+void updateCoins(float dt) {
+	for (Entity e : registry.coins.entities) {
+		if (!registry.coins.has(e) || !registry.inspaces.has(e)) {
+			continue;
+		}
+
+		Coin& coin = registry.coins.get(e);
+		InSpace& inspace = registry.inspaces.get(e);
+
+		// Update time and wrap around for looping
+		coin.time += dt;
+		if (coin.time >= coin.duration) {
+			coin.time = fmod(coin.time, coin.duration);
+		}
+
+		// Normalize time to [0, 1]
+		float t = coin.time / coin.duration;
+
+		// Determine which segment we're in and interpolate
+		// We use 3 segments to create a smooth loop:
+		// Segment 0: t [0.0, 0.25] - rising to peak
+		// Segment 1: t [0.25, 0.75] - falling to valley
+		// Segment 2: t [0.75, 1.0] - rising back to middle
+
+		float y_offset = 0.0f;
+
+		if (t < 0.25f) {
+			// Segment 0: interpolate from p0 to p1
+			float local_t = t / 0.25f; // normalize to [0, 1]
+			y_offset = hermite(local_t, coin.p0.y, coin.m0.y, coin.p1.y, coin.m1.y);
+		} else if (t < 0.75f) {
+			// Segment 1: interpolate from p1 to p2
+			float local_t = (t - 0.25f) / 0.5f; // normalize to [0, 1]
+			y_offset = hermite(local_t, coin.p1.y, coin.m1.y, coin.p2.y, coin.m2.y);
+		} else {
+			// Segment 2: interpolate from p2 to p3
+			float local_t = (t - 0.75f) / 0.25f; // normalize to [0, 1]
+			y_offset = hermite(local_t, coin.p2.y, coin.m2.y, coin.p3.y, coin.m3.y);
+		}
+
+		// Apply the offset to the position
+		inspace.position.y = coin.base_y + (y_offset * coin.amplitude);
+	}
+
+	return;
+}
+
+void AnimationSystem::step(float dt)
 {
 	updatePlayer(dt);
 	updateCrabs(dt);
+	updateCoins(dt);
 }
