@@ -275,12 +275,20 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
     for (Entity entity : registry.buttons.entities) {
         ButtonComponent &button = registry.buttons.get(entity);
+		//std::cout << "test4" << std::endl;
         for (Entity entityD : registry.doors.entities) {
+
             if (registry.doors.get(entityD).button_id == button.id) {
+
                 Door &door = registry.doors.get(entityD);
 
                 Terrain& terrain = registry.terrains.get(entityD);
-               
+
+				//Terrain terrain;
+				//terrain.bottomRight = { 1, 1 };
+				//terrain.upLeft = { 0, 0 };
+
+				//std::cout << "test4.5" << std::endl;
                 if (button.is_pressed) {
                     if ((terrain.bottomRight.y - terrain.upLeft.y) > 0) {
                         InSpace& inspace = registry.inspaces.get(entityD);
@@ -325,6 +333,7 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
             }
         }
     }
+	//std::cout << "test5" << std::endl;
 }
 // Reset the world state to its initial state
 /*
@@ -358,7 +367,8 @@ void WorldSystem::restart_game() {
 	// Crab Pen
 	//createTerrain(renderer, { 200, 570 }, { 250, 670 });
 	//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-	 createAggroCrab(renderer, vec2(600, 645));
+	createAggroCrab(renderer, vec2(600, 645));
+
 
 	// Locked gate and key
 	//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
@@ -370,6 +380,7 @@ void WorldSystem::restart_game() {
 	createTerrain(renderer, { 800, 200 }, { 1025, 225 });
 	createTerrain(renderer, { 425, 200 }, { 575, 225 });
 	createTerrain(renderer, { 50, 200 }, { 200, 225 });
+
 
 	// Level Door
 	createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
@@ -763,6 +774,8 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				std::cout << "Door to level " << tempLevelDoor.next_level << "!\n";
 				registry.list_all_components();
 				switch_level(tempLevelDoor.next_level);
+
+				std::cout << "test3" << std::endl;
 			}
 		}
 	}
@@ -791,5 +804,4 @@ void WorldSystem::update_camera()
 		}
 
 	}
-
 }

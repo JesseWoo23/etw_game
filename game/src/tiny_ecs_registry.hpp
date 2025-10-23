@@ -73,6 +73,9 @@ public:
 			remove_all_components_of(terrains.entities.back());
 		while (inspaces.entities.size() > 0)
 			remove_all_components_of(inspaces.entities.back());
+
+		crabs.clear();
+		doors.clear();
 		/* motions.clear();
 		collisions.clear();
 		players.clear();
