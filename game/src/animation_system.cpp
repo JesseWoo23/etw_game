@@ -4,6 +4,24 @@
 #include "components.hpp"
 #include <algorithm>
 #include <iostream>
+#include <cmath>
+
+/**
+ * Hermite interpolation between two points with tangents
+ */
+float hermite(float t, float p0, float m0, float p1, float m1)
+{
+	float t2 = t * t;
+	float t3 = t2 * t;
+
+	// Hermite basis functions
+	float h00 = 2.0f * t3 - 3.0f * t2 + 1.0f;   // (2t³ - 3t² + 1)
+	float h10 = t3 - 2.0f * t2 + t;             // (t³ - 2t² + t)
+	float h01 = -2.0f * t3 + 3.0f * t2;         // (-2t³ + 3t²)
+	float h11 = t3 - t2;                        // (t³ - t²)
+
+	return h00 * p0 + h10 * m0 + h01 * p1 + h11 * m1;
+}
 
 void updatePlayer(float dt) 
 {
@@ -118,9 +136,47 @@ void updateEnemies(float dt)
     }
 }
 
+void updateCoins(float dt) {
+	for (Entity e : registry.coins.entities) {
+		if (!registry.coins.has(e) || !registry.inspaces.has(e)) {
+			continue;
+		}
 
-void AnimationSystem::step(float dt) 
+		Coin& coin = registry.coins.get(e);
+		InSpace& inspace = registry.inspaces.get(e);
+
+		// Update time and wrap around for looping
+		coin.time += dt;
+		if (coin.time >= coin.duration) {
+			coin.time = fmod(coin.time, coin.duration);
+		}
+
+		// Normalize time to [0, 1]
+		float t = coin.time / coin.duration;
+
+		// Determine which segment we're in and interpolate
+		float y_offset = 0.0f;
+
+		if (t < 0.5f) {
+			// Segment 0: interpolate from p0 to p1 (bottom to top)
+			float local_t = t / 0.5f; // normalize to [0, 1]
+			y_offset = hermite(local_t, coin.p0.y, coin.m0.y, coin.p1.y, coin.m1.y);
+		} else {
+			// Segment 1: interpolate from p1 to p2 (top to bottom)
+			float local_t = (t - 0.5f) / 0.5f; // normalize to [0, 1]
+			y_offset = hermite(local_t, coin.p1.y, coin.m1.y, coin.p2.y, coin.m2.y);
+		}
+
+		// Apply the offset to the position
+		inspace.position.y = coin.base_y + (y_offset * coin.amplitude);
+	}
+
+	return;
+}
+
+void AnimationSystem::step(float dt)
 {
 	updatePlayer(dt);
-	updateEnemies(dt);
+	updateCrabs(dt);
+	updateCoins(dt);
 }
