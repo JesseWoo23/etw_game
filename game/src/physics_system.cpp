@@ -64,11 +64,43 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 		}
         if (registry.bats.has(entity)) {
             Bat& bat = registry.bats.get(entity);
-            motion.velocity.y = cos(bat.cur) * bat.sin;
-            if (motion.blockDown || motion.blockUp || motion.blockLeft || motion.blockRight) {
-                motion.velocity.x *= -1;
+    
+            // Calculate the total distance along the curve
+            vec2 ab = bat.b - bat.a;
+            vec2 ac = bat.c - bat.a;
+            float curve_length = length(ac) + length(bat.b - bat.c);
+            
+            // Current speed
+            float speed = length(motion.velocity);
+            
+            // Progress along the curve (0.0 to 1.0)
+            bat.cur += (speed * step_seconds) / curve_length;
+            
+            if (bat.cur >= 1.0f) {
+                // Reached point B, reverse direction
+                bat.cur = 0.0f;
+                // Swap A and B to go back
+                vec2 temp = bat.a;
+                bat.a = bat.b;
+                bat.b = temp;
             }
-            bat.cur += step_seconds;
+            
+            float t = bat.cur;
+            
+            // Quadratic Bezier curve: P(t) = (1-t)²A + 2(1-t)tC + t²B
+            float one_minus_t = 1.0f - t;
+            vec2 target_pos = one_minus_t * one_minus_t * bat.a + 
+                            2.0f * one_minus_t * t * bat.c + 
+                            t * t * bat.b;
+            
+            // Calculate velocity direction (tangent to curve)
+            vec2 tangent = 2.0f * one_minus_t * (bat.c - bat.a) + 
+                        2.0f * t * (bat.b - bat.c);
+            
+            float tangent_length = sqrt(tangent.x * tangent.x + tangent.y * tangent.y);
+            if (tangent_length > 0.001f) {
+                motion.velocity = (tangent / tangent_length) * speed;
+            }
         }
 
 		vec2 move = motion.velocity * step_seconds;

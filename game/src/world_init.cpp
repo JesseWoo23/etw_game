@@ -472,7 +472,7 @@ Entity createCoin(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
-Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, float sin)
+Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit)
 {
 	// Reserve en entity
 	auto entity = Entity();
@@ -497,9 +497,9 @@ Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, float sin)
 	terrain.upLeft = {start.x - (std::abs(CRAB_WIDTH) / 2), start.y - (std::abs(CRAB_HEIGHT) / 2)};
 
 	Bat& bat = registry.bats.emplace(entity);
-    bat.start = start;
-    bat.end = end;
-    bat.sin = sin;
+    bat.a = start;
+    bat.b = end;
+    bat.c = hit;
 
 	// Setting initial values, scale is negative to make it face the opposite way
 	is.scale = vec2({CRAB_WIDTH, CRAB_HEIGHT});

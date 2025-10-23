@@ -193,10 +193,10 @@ struct Crab
 
 struct Bat
 {
-    vec2 start;
-    vec2 end;
+    vec2 a;
+    vec2 b;
+    vec2 c;
     float cur = 0;
-    float sin;
 };
 
 struct Key
