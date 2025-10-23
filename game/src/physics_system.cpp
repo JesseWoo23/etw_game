@@ -59,9 +59,17 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 
 		float step_seconds = elapsed_ms / 1000.f;
 
-		if (!motion.blockDown) {
+		if (!motion.blockDown && !registry.bats.has(entity)) { 
 			motion.velocity.y += GRAVITY * step_seconds;
 		}
+        if (registry.bats.has(entity)) {
+            Bat& bat = registry.bats.get(entity);
+            motion.velocity.y = cos(bat.cur) * bat.sin;
+            if (motion.blockDown || motion.blockUp || motion.blockLeft || motion.blockRight) {
+                motion.velocity.x *= -1;
+            }
+            bat.cur += step_seconds;
+        }
 
 		vec2 move = motion.velocity * step_seconds;
 

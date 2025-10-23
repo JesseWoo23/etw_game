@@ -92,46 +92,48 @@ void updatePlayer(float dt)
 	}
 }
 
-void updateCrabs(float dt)
+void updateEnemies(float dt)
 {
-	for (Entity e : registry.crabs.entities) {
-		if (!registry.animations.has(e) || !registry.inspaces.has(e)) {
-			return;
-		}
+    for (auto group : {registry.crabs.entities, registry.bats.entities}) {
+        for (Entity e : group) {
+            if (!registry.animations.has(e) || !registry.inspaces.has(e)) {
+                return;
+            }
 
-		RenderRequest& rr = registry.renderRequests.get(e);
-		InSpace& is = registry.inspaces.get(e);
-		Motion& m = registry.motions.get(e);
+            RenderRequest& rr = registry.renderRequests.get(e);
+            InSpace& is = registry.inspaces.get(e);
+            Motion& m = registry.motions.get(e);
 
-		// flip sprite based on facing (moving left -> negative scale.x)
-		float base_scale = std::abs(is.scale.x);
-		if (m.velocity.x > 0)
-			is.scale.x = base_scale;
-		else if (m.velocity.x < 0)
-			is.scale.x = -base_scale;
+            // flip sprite based on facing (moving left -> negative scale.x)
+            float base_scale = std::abs(is.scale.x);
+            if (m.velocity.x > 0)
+                is.scale.x = base_scale;
+            else if (m.velocity.x < 0)
+                is.scale.x = -base_scale;
 
-		// If there's an animation component and player should run, advance it.
-		if (registry.animations.has(e))
-		{
-			Animation& anim = registry.animations.get(e);
+            // If there's an animation component and player should run, advance it.
+            if (registry.animations.has(e))
+            {
+                Animation& anim = registry.animations.get(e);
 
-			anim.timer_ms += dt;
-			if (anim.timer_ms >= anim.frame_duration_ms)
-			{
-				anim.timer_ms -= anim.frame_duration_ms;
-				anim.current_frame++;
-				if (anim.current_frame >= (int)anim.frames.size())
-				{
-					if (anim.looping)
-						anim.current_frame = 0;
-					else
-						anim.current_frame = (int)anim.frames.size() - 1;
-				}
-			}
-			rr.used_texture = anim.frames[anim.current_frame];
-			return;
-		}
-	}
+                anim.timer_ms += dt;
+                if (anim.timer_ms >= anim.frame_duration_ms)
+                {
+                    anim.timer_ms -= anim.frame_duration_ms;
+                    anim.current_frame++;
+                    if (anim.current_frame >= (int)anim.frames.size())
+                    {
+                        if (anim.looping)
+                            anim.current_frame = 0;
+                        else
+                            anim.current_frame = (int)anim.frames.size() - 1;
+                    }
+                }
+                rr.used_texture = anim.frames[anim.current_frame];
+                return;
+            }
+        }
+    }
 }
 
 void updateCoins(float dt) {

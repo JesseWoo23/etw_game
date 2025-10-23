@@ -47,7 +47,9 @@ enum class TEXTURE_ASSET_ID
 	CRAB_1 = 14,
 	CRAB_2 = 15,
 	COIN = 16,
-	TEXTURE_COUNT = COIN + 1
+	BAT_1 = 17,
+	BAT_2 = 18,
+	TEXTURE_COUNT = BAT_2 + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -186,6 +188,15 @@ extern Debug debugging;
 
 struct Crab
 {
+
+};
+
+struct Bat
+{
+    vec2 start;
+    vec2 end;
+    float cur = 0;
+    float sin;
 };
 
 struct Key
