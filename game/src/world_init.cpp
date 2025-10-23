@@ -471,3 +471,52 @@ Entity createCoin(RenderSystem* renderer, vec2 position)
 
 	return entity;
 }
+
+Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, float sin)
+{
+	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+	auto &c = registry.colors.emplace(entity);
+	c.r = 1.0f;
+	c.g = 0;
+	c.b = 0;
+
+	// Initialize the position, scale, and physics components
+	auto &motion = registry.motions.emplace(entity);
+	auto &is = registry.inspaces.emplace(entity);
+	is.angle = 0.f;
+	motion.velocity = {-80, 0};
+	is.position = start;
+
+	auto &terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = {start.x + (std::abs(CRAB_WIDTH) / 2), start.y + (std::abs(CRAB_HEIGHT) / 2)};
+	terrain.upLeft = {start.x - (std::abs(CRAB_WIDTH) / 2), start.y - (std::abs(CRAB_HEIGHT) / 2)};
+
+	Bat& bat = registry.bats.emplace(entity);
+    bat.start = start;
+    bat.end = end;
+    bat.sin = sin;
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	is.scale = vec2({CRAB_WIDTH, CRAB_HEIGHT});
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::BAT_1,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::BAT_1,
+					TEXTURE_ASSET_ID::BAT_2 };
+
+	anim.frame_duration_ms = 150.f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
+	return entity;
+}

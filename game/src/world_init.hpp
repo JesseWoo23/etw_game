@@ -31,3 +31,4 @@ Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int ne
 Entity createAggroCrab(RenderSystem* renderer, vec2 position);
 Entity createBackground(RenderSystem* renderer, float parallax, float darken, float height, float width);
 Entity createCoin(RenderSystem* renderer, vec2 position);
+Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, float sin);
