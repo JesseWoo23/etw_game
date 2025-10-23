@@ -25,6 +25,7 @@ public:
 	ComponentContainer<Terrain> terrains;
 	ComponentContainer<Key> keys;
 	ComponentContainer<Gate> gates;
+	ComponentContainer<Bat> bats;
 	ComponentContainer<Door> doors;
 	ComponentContainer<ButtonComponent> buttons;
 	ComponentContainer<DeathTimer> deathtimers;
@@ -39,6 +40,7 @@ public:
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
 	{
+		registry_list.push_back(&bats);
 		registry_list.push_back(&motions);
 		registry_list.push_back(&collisions);
 		registry_list.push_back(&players);

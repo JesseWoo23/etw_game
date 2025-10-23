@@ -186,6 +186,13 @@ extern Debug debugging;
 
 struct Crab
 {
+
+};
+
+struct Bat
+{
+    vec2 start;
+    vec2 end;
 };
 
 struct Key
