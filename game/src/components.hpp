@@ -193,6 +193,8 @@ struct Bat
 {
     vec2 start;
     vec2 end;
+    float cur = 0;
+    float sin;
 };
 
 struct Key
