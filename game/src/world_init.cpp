@@ -506,9 +506,17 @@ Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, float sin)
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::TERRAIN});
+		{ TEXTURE_ASSET_ID::BAT_1,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
 
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::BAT_1,
+					TEXTURE_ASSET_ID::BAT_2 };
+
+	anim.frame_duration_ms = 150.f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
 	return entity;
 }

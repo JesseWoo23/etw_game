@@ -470,9 +470,10 @@ void WorldSystem::handle_collisions()
 				}
 			}
 
-			// Crab logic
-			if (registry.crabs.has(entity) && registry.players.has(entity_other))
-			{
+			if (
+                (registry.bats.has(entity) || registry.crabs.has(entity)) &&
+                registry.players.has(entity_other)
+            ) {
 				if (!PhysicsSystem::collideOnTop(entity_other, entity))
 				{
 					kill_player(entity_other);
