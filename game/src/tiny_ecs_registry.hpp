@@ -35,6 +35,7 @@ public:
 	ComponentContainer<Animation> animations;
 	ComponentContainer<Background> backgrounds;
 	ComponentContainer<Coin> coins;
+	ComponentContainer<Text> texts;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -62,6 +63,7 @@ public:
 		registry_list.push_back(&animations);
 		registry_list.push_back(&backgrounds);
 		registry_list.push_back(&coins);
+		registry_list.push_back(&texts);
 	}
 
 	void clear_all_components()
