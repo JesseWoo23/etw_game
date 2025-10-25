@@ -521,3 +521,17 @@ Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit)
 	anim.looping = true;
 	return entity;
 }
+
+Entity createText(const std::string& content, float scale, vec2 position, vec3 color)
+{
+	auto entity = Entity();
+
+	// create a Text component
+	Text& text = registry.texts.emplace(entity);
+	text.content = content;
+	text.scale = scale;
+	text.position = position;
+	text.color = color;
+
+	return entity;
+}

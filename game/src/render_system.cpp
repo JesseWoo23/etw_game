@@ -325,11 +325,19 @@ void RenderSystem::draw()
 		// Option A: show in window title
 		std::string title = "Escape the Wizard | FPS: " + std::to_string(int(fps));
 		glfwSetWindowTitle(window, title.c_str());
+
+		// Option B: render as text
+		// Call renderText() function here
 	}
 
 	glm::mat4 trans = glm::mat4(1.0f);
-	glm::vec3 text_color = glm::vec3(1.0f, 0.0f, 0.0f);
-	renderText("TEST", 25.0f, 25.0f, 1.0f, text_color, trans);
+	for (Entity e : registry.texts.entities) {
+		if (!registry.texts.has(e)) {
+			continue;
+		}
+		Text& text = registry.texts.get(e);
+		renderText(text.content, text.position.x, text.position.y, text.scale, text.color, trans);
+	}
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
