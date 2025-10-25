@@ -63,6 +63,10 @@ bool RenderSystem::init(GLFWwindow* window_arg)
 	unsigned int font_default_size = 24;
 	fontInit(font_filename, font_default_size);
 
+	lastTime = glfwGetTime();
+	frameCount = 0;
+	fps = 0.0;
+
 	return true;
 }
 

@@ -25,6 +25,7 @@ public:
 	ComponentContainer<Terrain> terrains;
 	ComponentContainer<Key> keys;
 	ComponentContainer<Gate> gates;
+	ComponentContainer<Bat> bats;
 	ComponentContainer<Door> doors;
 	ComponentContainer<ButtonComponent> buttons;
 	ComponentContainer<DeathTimer> deathtimers;
@@ -32,11 +33,14 @@ public:
 	ComponentContainer<LevelDoor> levelDoors; // !!! There should be only one or two doors per level - 2 in intermediary rooms
 	ComponentContainer<Aggro> aggros;
 	ComponentContainer<Animation> animations;
+	ComponentContainer<Background> backgrounds;
+	ComponentContainer<Coin> coins;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
 	{
+		registry_list.push_back(&bats);
 		registry_list.push_back(&motions);
 		registry_list.push_back(&collisions);
 		registry_list.push_back(&players);
@@ -56,6 +60,8 @@ public:
 		registry_list.push_back(&levelDoors);
 		registry_list.push_back(&aggros);
 		registry_list.push_back(&animations);
+		registry_list.push_back(&backgrounds);
+		registry_list.push_back(&coins);
 	}
 
 	void clear_all_components()

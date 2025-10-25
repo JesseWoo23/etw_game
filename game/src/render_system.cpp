@@ -299,6 +299,7 @@ void RenderSystem::draw()
 							  // and alpha blending, one would have to sort
 							  // sprites back to front
 	gl_has_errors();
+
 	mat3 projection_2D = createProjectionMatrix();
 	// Draw all textured meshes that have a position and size component
 	for (Entity entity : registry.renderRequests.entities)
@@ -312,6 +313,19 @@ void RenderSystem::draw()
 
 	// Truely render to the screen
 	drawToScreen();
+
+	// FPS counter
+	frameCount++;
+	double currentTime = glfwGetTime();
+	if (currentTime - lastTime >= 1.0) {
+		fps = double(frameCount) / (currentTime - lastTime);
+		frameCount = 0;
+		lastTime = currentTime;
+
+		// Option A: show in window title
+		std::string title = "Escape the Wizard | FPS: " + std::to_string(int(fps));
+		glfwSetWindowTitle(window, title.c_str());
+	}
 
 	glm::mat4 trans = glm::mat4(1.0f);
 	glm::vec3 text_color = glm::vec3(1.0f, 0.0f, 0.0f);

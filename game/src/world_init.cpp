@@ -179,11 +179,11 @@ Entity createAggroCrab(RenderSystem* renderer, vec2 position)
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 	auto& c = registry.colors.emplace(entity);
 	c.r = 1.0f;
-	c.g = 0;
+	c.g = 1.0;
 	c.b = 1.0f;
 
 	// Initialize the position, scale, and physics components
@@ -205,9 +205,17 @@ Entity createAggroCrab(RenderSystem* renderer, vec2 position)
 
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::TERRAIN });
+		{ TEXTURE_ASSET_ID::CRAB_1,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::CRAB_1,
+					TEXTURE_ASSET_ID::CRAB_2 };
+	anim.frame_duration_ms = 150.f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
 
 	return entity;
 }
@@ -412,5 +420,104 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 
 	registry.pauseScreens.emplace(entity);
 
+	return entity;
+}
+
+Entity createBackground(RenderSystem* renderer, float parallax, float darken, float height, float width)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.position = { window_width_px / 2.0f, (window_height_px / 2.0f) - (window_height_px / 8)};
+	inspace.angle = 0.f;
+	inspace.scale = vec2({ width, height});
+
+	Background& b = registry.backgrounds.emplace(entity);
+	b.parallax = parallax;
+
+	registry.colors.emplace(entity, vec3(darken, darken, darken));
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::BACKGROUND,
+		 EFFECT_ASSET_ID::WALL_TEXTURE,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity;
+}
+
+Entity createCoin(RenderSystem* renderer, vec2 position)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = position;
+	inspace.scale = vec2({50.f, 50.f});
+
+	Coin& coin = registry.coins.emplace(entity);
+	coin.base_y = position.y;  // Store the initial Y position as the base
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::COIN,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity;
+}
+
+Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit)
+{
+	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+	auto &c = registry.colors.emplace(entity);
+	c.r = 1.0f;
+	c.g = 0;
+	c.b = 0;
+
+	// Initialize the position, scale, and physics components
+	auto &motion = registry.motions.emplace(entity);
+	auto &is = registry.inspaces.emplace(entity);
+	is.angle = 0.f;
+	motion.velocity = {-80, 0};
+	is.position = start;
+
+	auto &terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = {start.x + (std::abs(CRAB_WIDTH) / 2), start.y + (std::abs(CRAB_HEIGHT) / 2)};
+	terrain.upLeft = {start.x - (std::abs(CRAB_WIDTH) / 2), start.y - (std::abs(CRAB_HEIGHT) / 2)};
+
+	Bat& bat = registry.bats.emplace(entity);
+    bat.a = start;
+    bat.b = end;
+    bat.c = hit;
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	is.scale = vec2({CRAB_WIDTH, CRAB_HEIGHT});
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::BAT_1,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::BAT_1,
+					TEXTURE_ASSET_ID::BAT_2 };
+
+	anim.frame_duration_ms = 150.f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
 	return entity;
 }
