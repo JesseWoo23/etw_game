@@ -32,3 +32,4 @@ Entity createAggroCrab(RenderSystem* renderer, vec2 position);
 Entity createBackground(RenderSystem* renderer, float parallax, float darken, float height, float width);
 Entity createCoin(RenderSystem* renderer, vec2 position);
 Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit);
+Entity createText(const std::string& content, float scale, glm::vec2 position, glm::vec3 color);

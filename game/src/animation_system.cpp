@@ -177,6 +177,6 @@ void updateCoins(float dt) {
 void AnimationSystem::step(float dt)
 {
 	updatePlayer(dt);
-	updateCrabs(dt);
+	updateEnemies(dt);
 	updateCoins(dt);
 }

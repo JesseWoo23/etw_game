@@ -15,6 +15,8 @@
 #include <glm/ext/vector_int2.hpp>  // ivec2
 #include <glm/vec3.hpp>             // vec3
 #include <glm/mat3x3.hpp>           // mat3
+#include <glm/gtc/matrix_transform.hpp> // glm::ortho
+#include <glm/gtc/type_ptr.hpp>     // glm::value_ptr
 using namespace glm;
 
 #include "tiny_ecs.hpp"

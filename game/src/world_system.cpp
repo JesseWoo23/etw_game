@@ -130,6 +130,8 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 	{
 		registry.renderRequests.remove(pause_screen);
 	}
+
+	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
 }
 
 // Update our game world
@@ -538,7 +540,8 @@ void WorldSystem::handle_collisions()
 			{
 				registry.remove_all_components_of(entity_other);
 				player.score++;
-				std::cout << "Player picked up a coin! Total score: " << player.score << "\n";
+				Text& text = registry.texts.get(score_text);
+				text.content = "Score: " + std::to_string(player.score);
 			}
 		}
 	}
