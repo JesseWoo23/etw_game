@@ -145,6 +145,16 @@ struct Crazy
 {
 };
 
+struct Triangle {
+	vec2 v0;
+	vec2 v1;
+	vec2 v2;
+};
+
+struct CMesh {
+	std::vector<Triangle> triangles;
+};
+
 struct Aggro 
 {
 	bool seeLeft = false;
