@@ -122,15 +122,6 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 
 	// Set all states to default
 	restart_game();
-
-	pause_screen = createPauseScreen(renderer,
-									 vec2(window_width_px / 2, window_height_px / 2));
-
-	// Initially hidden
-	if (registry.renderRequests.has(pause_screen))
-	{
-		registry.renderRequests.remove(pause_screen);
-	}
 }
 
 // Update our game world
@@ -166,6 +157,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	// std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
     stepDoors(elapsed_ms_since_last_update);
+
+
 	for (Entity entity : registry.deathtimers.entities)
 	{
 		DeathTimer &counter = registry.deathtimers.get(entity);
@@ -355,6 +348,10 @@ void WorldSystem::restart_game() {
 	// hard-coding camera's X-position for now
 	camera = createCamera(vec2(640, 350), 1.f);
 
+	// pause
+	pause_screen = createPauseScreen(renderer,
+		vec2(window_width_px / 2, window_height_px / 2));
+
 	//Player
 	player = createPlayer(renderer, vec2(100, 610));
 
@@ -428,6 +425,9 @@ void WorldSystem::switch_level(int level_number) {
 
 		std::cout << "Created terrain" << std::endl;
 	
+		pause_screen = createPauseScreen(renderer,
+			vec2(window_width_px / 2, window_height_px / 2));
+
 		// Crab Pen
 		//createTerrain(renderer, { 200, 570 }, { 250, 670 });
 		//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
@@ -461,10 +461,10 @@ void WorldSystem::switch_level(int level_number) {
 		registry.list_all_components();
 		break;
 		case 2:
-			createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-			createTerrain(renderer, { 0, -100 }, { 50, 670 });
-			createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-			createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+			//createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+			//createTerrain(renderer, { 0, -100 }, { 50, 670 });
+			//createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+			//createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 			break;
 	}
 }

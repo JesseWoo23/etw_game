@@ -404,12 +404,6 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 	inspace.angle = 0.f;
 	inspace.scale = vec2({GLOBAL_PIXEL_SCALE, GLOBAL_PIXEL_SCALE});
 
-	registry.renderRequests.insert(
-		entity,
-		{ TEXTURE_ASSET_ID::PAUSE,
-		 EFFECT_ASSET_ID::TEXTURED,
-		 GEOMETRY_BUFFER_ID::SPRITE });
-
 	registry.pauseScreens.emplace(entity);
 
 	return entity;
