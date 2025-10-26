@@ -354,7 +354,12 @@ void PhysicsSystem::checkCollisions(float elapsed_ms) {
 			if (rectCollides(inspace_i, inspace_j))
 			{
 				if (registry.meshes.has(entity_i) || registry.meshes.has(entity_j)) {
-					if (meshCollides(entity_i, entity_j)) {
+					if ((registry.meshes.has(entity_i) && registry.terrains.has(entity_j)) ||
+						(registry.meshes.has(entity_j) && registry.terrains.has(entity_i))) {
+						registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+						registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+					} 
+					else if (meshCollides(entity_i, entity_j)) {
 						registry.collisions.emplace_with_duplicates(entity_i, entity_j);
 						registry.collisions.emplace_with_duplicates(entity_j, entity_i);
 					}

@@ -2,7 +2,7 @@
 #include "tiny_ecs_registry.hpp"
 #include <iostream>
 
-std::vector<Triangle> loadMesh(std::string obj_path, InSpace is) {
+std::vector<Triangle> loadMesh(std::string obj_path) {
 	std::vector<vec3> vertices;
 	std::vector<Triangle> triangles;
 
@@ -218,6 +218,10 @@ Entity createCrab(RenderSystem *renderer, vec2 position)
 		 EFFECT_ASSET_ID::COLOURED,
 		 GEOMETRY_BUFFER_ID::TERRAIN});
 
+	CMesh& cm = registry.meshes.emplace(entity);
+
+	cm.triangles = loadMesh(mesh_path("crab.obj"));
+
 	return entity;
 }
 
@@ -267,11 +271,7 @@ Entity createAggroCrab(RenderSystem* renderer, vec2 position)
 
 	CMesh& cm = registry.meshes.emplace(entity);
 
-	cm.triangles = loadMesh(mesh_path("crab.obj"), is);
-
-	std::cout << "TRIANGLES: " << cm.triangles.size() << std::endl;
-
-	std::cout << "TEST" << std::endl;
+	cm.triangles = loadMesh(mesh_path("crab.obj"));
 
 	return entity;
 }
@@ -575,6 +575,13 @@ Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit)
 	anim.timer_ms = 0.f;
 	anim.current_frame = 0;
 	anim.looping = true;
+
+
+	CMesh& cm = registry.meshes.emplace(entity);
+	cm.triangles = loadMesh(mesh_path("bat.obj"));
+
+	//std::cout << cm.triangles.size() << std::endl;
+
 	return entity;
 }
 
