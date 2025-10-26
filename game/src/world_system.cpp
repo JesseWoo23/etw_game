@@ -487,11 +487,13 @@ void WorldSystem::handle_collisions()
 				InSpace& is1 = registry.inspaces.get(entity);
 				InSpace& is2 = registry.inspaces.get(entity_other);
 
-				if (is2.position.y < is1.position.y && is2.position.x < is1.position.x + abs(is1.scale.x) / 2 - 10
-					&& is2.position.x > is1.position.x - abs(is1.scale.x) / 2 + 10) {
-					
+				if (is2.position.y < is1.position.y && is2.position.x < is1.position.x + abs(is1.scale.x) / 2 - 35
+					&& is2.position.x > is1.position.x - abs(is1.scale.x) / 2 + 35) {
+					//std::cout << "safe hit" << std::endl;
+					registry.players.get(entity_other).moving_platform = &registry.motions.get(entity); 
 				}
 				else {
+					//std::cout << "hit" << std::endl;
 					kill_player(entity_other);
 				}
 			}
