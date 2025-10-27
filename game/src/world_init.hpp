@@ -16,7 +16,7 @@ const float CRAB_HEIGHT = 60.0f;
 const float DOOR_WIDTH = 100.0f;
 const float DOOR_HEIGHT = 100.0f;
 
-Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 color, float open_speed, float close_speed);
+Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed);
 Entity createFish(RenderSystem *renderer, vec2 position);
 Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br);
 Entity createKillerBrick(RenderSystem *renderer, vec2 ul, vec2 br);
