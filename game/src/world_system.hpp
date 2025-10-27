@@ -63,6 +63,7 @@ private:
 
 	// text
 	Entity score_text;
+	Entity fps_text;
 
 	// music references
 	Mix_Music *background_music;

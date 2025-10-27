@@ -125,6 +125,8 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 	restart_game();
 
 	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
+	fps_text = createText("FPS: 0", 1.0f, glm::vec2(5.0f, window_height_px - 25.0f), glm::vec3(0.0f, 1.0f, 0.3f));
+
 }
 
 // Update our game world
