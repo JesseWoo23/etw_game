@@ -9,6 +9,7 @@
 #include <unordered_map>
 
 #include "physics_system.hpp"
+#include "load_level.hpp"
 bool isPaused = false;
 
 
@@ -415,6 +416,8 @@ void WorldSystem::switch_level(int level_number) {
 	createBackground(renderer);
 	player = createPlayer(renderer, vec2(100, 610));
 	//camera = createCamera(vec2(640, 350), 1.f);
+	pause_screen = createPauseScreen(renderer,
+			vec2(window_width_px / 2, window_height_px / 2));
 
 	switch (level_number) {
 		case 1:
@@ -425,8 +428,7 @@ void WorldSystem::switch_level(int level_number) {
 
 		std::cout << "Created terrain" << std::endl;
 	
-		pause_screen = createPauseScreen(renderer,
-			vec2(window_width_px / 2, window_height_px / 2));
+		
 
 		// Crab Pen
 		//createTerrain(renderer, { 200, 570 }, { 250, 670 });
@@ -461,6 +463,7 @@ void WorldSystem::switch_level(int level_number) {
 		registry.list_all_components();
 		break;
 		case 2:
+			loadLevel(renderer, 2, levels_path("test.json"));
 			//createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
 			//createTerrain(renderer, { 0, -100 }, { 50, 670 });
 			//createTerrain(renderer, { 1230, -100 }, { 1280, 670 });

@@ -102,7 +102,7 @@ Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br)
 
 	return entity;
 }
-
+// door_id should be unique per door, only 2 door_id UNLESS we want trap levels 
 Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int next_level, int door_id ) // can also be int for level number
 {
 	// Reserve en entity
@@ -321,7 +321,7 @@ Entity createButton(RenderSystem *renderer, vec2 position, int id, vec3 color)
 }
 
 
-Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 color, float open_speed, float close_speed)
+Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed)
 {
 	auto entity = Entity();
 
@@ -338,7 +338,7 @@ Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 col
 
 	auto &door = registry.doors.emplace(entity);
 	door.is_locked = true;
-	door.button_id = key_id;
+	door.button_id = button_id;
     door.open_speed = open_speed;
     door.close_speed = close_speed;
     door.midY = midY;
