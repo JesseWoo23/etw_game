@@ -2,6 +2,54 @@
 #include "tiny_ecs_registry.hpp"
 #include <iostream>
 
+std::vector<Triangle> loadMesh(std::string obj_path) {
+	std::vector<vec3> vertices;
+	std::vector<Triangle> triangles;
+
+	FILE* file = fopen(obj_path.c_str(), "r");
+	if (file == NULL) {
+		std::cerr << "Impossible to open the file ! Are you in the right path ? See Tutorial 1 for details" << std::endl;
+		getchar();
+		return triangles;
+	}
+
+	std::string line;
+
+	while (1) {
+		char lineHeader[128];
+		// read the first word of the line
+		int res = fscanf(file, "%s", lineHeader);
+		if (res == EOF)
+			break;
+
+		if (strcmp(lineHeader, "v") == 0) {
+			vec3 vertex;
+			int matches = fscanf(file, "%f %f %f\n", &vertex.x, &vertex.y, &vertex.z);
+			vertices.push_back(vertex);
+		}
+		else if (strcmp(lineHeader, "f") == 0) {
+			std::string vertex1, vertex2, vertex3;
+			unsigned int vertexIndex[3], normalIndex[3], uvIndex[3];
+
+			int matches = fscanf(file, "%d %d %d\n", &vertexIndex[0], &vertexIndex[1], &vertexIndex[2]);
+
+			Triangle t;
+			t.v0 = vertices[vertexIndex[0]];
+			t.v1 = vertices[vertexIndex[1]];
+			t.v2 = vertices[vertexIndex[2]];
+
+			triangles.push_back(t);
+		}
+		else {
+			// Probably a comment, eat up the rest of the line
+			char stupidBuffer[1000];
+			fgets(stupidBuffer, 1000, file);
+		}
+	}
+	fclose(file);
+	return triangles;
+}
+
 Entity createFish(RenderSystem *renderer, vec2 position)
 {
 	// Reserve en entity
@@ -170,6 +218,10 @@ Entity createCrab(RenderSystem *renderer, vec2 position)
 		 EFFECT_ASSET_ID::COLOURED,
 		 GEOMETRY_BUFFER_ID::TERRAIN});
 
+	CMesh& cm = registry.meshes.emplace(entity);
+
+	cm.triangles = loadMesh(mesh_path("crab.obj"));
+
 	return entity;
 }
 
@@ -216,6 +268,10 @@ Entity createAggroCrab(RenderSystem* renderer, vec2 position)
 	anim.timer_ms = 0.f;
 	anim.current_frame = 0;
 	anim.looping = true;
+
+	CMesh& cm = registry.meshes.emplace(entity);
+
+	cm.triangles = loadMesh(mesh_path("crab.obj"));
 
 	return entity;
 }
@@ -513,6 +569,13 @@ Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit)
 	anim.timer_ms = 0.f;
 	anim.current_frame = 0;
 	anim.looping = true;
+
+
+	CMesh& cm = registry.meshes.emplace(entity);
+	cm.triangles = loadMesh(mesh_path("bat.obj"));
+
+	//std::cout << cm.triangles.size() << std::endl;
+
 	return entity;
 }
 
@@ -529,3 +592,4 @@ Entity createText(const std::string& content, float scale, vec2 position, vec3 c
 
 	return entity;
 }
+

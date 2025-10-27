@@ -369,7 +369,7 @@ void WorldSystem::restart_game() {
 	// Crab Pen
 	//createTerrain(renderer, { 200, 570 }, { 250, 670 });
 	//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-	// createAggroCrab(renderer, vec2(600, 635));
+	createAggroCrab(renderer, vec2(600, 635));
   createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
 
   // Locked gate and key
@@ -563,17 +563,18 @@ void WorldSystem::handle_collisions()
 				}
 			}
 
-			if (
-                (registry.bats.has(entity) || registry.crabs.has(entity)) &&
-                registry.players.has(entity_other)
-            ) {
-				if (!PhysicsSystem::collideOnTop(entity_other, entity))
-				{
-					kill_player(entity_other);
+			if ((registry.crabs.has(entity) || registry.bats.has(entity)) && registry.players.has(entity_other)) {
+				InSpace& is1 = registry.inspaces.get(entity);
+				InSpace& is2 = registry.inspaces.get(entity_other);
+
+				if (is2.position.y < is1.position.y && is2.position.x < is1.position.x + abs(is1.scale.x) / 2 - 35
+					&& is2.position.x > is1.position.x - abs(is1.scale.x) / 2 + 35) {
+					//std::cout << "safe hit" << std::endl;
+					registry.players.get(entity_other).moving_platform = &registry.motions.get(entity); 
 				}
-				else
-				{
-					// std::cout << "Safe landing" << std::endl;
+				else {
+					//std::cout << "hit" << std::endl;
+					kill_player(entity_other);
 				}
 			}
 		}

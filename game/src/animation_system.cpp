@@ -101,7 +101,7 @@ void updateEnemies(float dt)
     for (auto group : {registry.crabs.entities, registry.bats.entities}) {
         for (Entity e : group) {
             if (!registry.animations.has(e) || !registry.inspaces.has(e)) {
-                return;
+				continue;
             }
 
             RenderRequest& rr = registry.renderRequests.get(e);
@@ -134,10 +134,11 @@ void updateEnemies(float dt)
                     }
                 }
                 rr.used_texture = anim.frames[anim.current_frame];
-                return;
             }
         }
     }
+
+	return;
 }
 
 void updateCoins(float dt) {

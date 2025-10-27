@@ -26,6 +26,82 @@ bool rectCollides(const InSpace& is1, const InSpace& is2) {
 	return false;
 }
 
+bool overlapAxis(Triangle t, InSpace is, const glm::vec2& axis) {
+	float triMin = glm::dot(t.v0, axis);
+	float triMax = triMin;
+
+	float proj = glm::dot(t.v1, axis);
+	triMin = min(triMin, proj);
+	triMax = std::max(triMax, proj);
+
+	proj = glm::dot(t.v2, axis);
+	triMin = std::min(triMin, proj);
+	triMax = std::max(triMax, proj);
+
+	float centerProj = glm::dot(is.position, normalize(axis));
+	float r = (std::abs(is.scale.x) / 2) * abs(glm::dot(glm::vec2(1, 0), normalize(axis))) + 
+		(std::abs(is.scale.y) / 2) * std::abs(glm::dot(glm::vec2(0, 1), normalize(axis)));
+
+	float aabbMin = centerProj - r;
+	float aabbMax = centerProj + r;
+
+	if ((triMax < aabbMin || aabbMax < triMin)) {
+		return false;
+	}
+	else {
+		return true;
+	}
+}
+
+bool meshCollides(const Entity i, const Entity j) {
+	std::vector<Triangle> triangles;
+	InSpace is;
+	InSpace is2;
+	if (registry.meshes.has(i)) {
+		triangles = registry.meshes.get(i).triangles;
+		is = registry.inspaces.get(j);
+		is2 = registry.inspaces.get(i);
+	}
+	else {
+		triangles = registry.meshes.get(j).triangles;
+		is = registry.inspaces.get(i);
+		is2 = registry.inspaces.get(j);
+	}
+
+	for (Triangle t : triangles) {
+		vec2 scale = { abs(is2.scale.x) / 2, abs(is2.scale.y) / 2 };
+		t.v0 = t.v0 * scale + is2.position;
+		t.v1 = t.v1 * scale + is2.position;
+		t.v2 = t.v2 * scale + is2.position;
+
+		glm::vec2 edge0 = t.v1 - t.v0;
+		glm::vec2 edge1 = t.v2 - t.v1;
+		glm::vec2 edge2 = t.v0 - t.v2;
+
+		glm::vec2 axes[5] = {
+			glm::normalize(glm::vec2(-edge0.y, edge0.x)),
+			glm::normalize(glm::vec2(-edge1.y, edge1.x)),
+			glm::normalize(glm::vec2(-edge2.y, edge2.x)),
+			glm::vec2(1, 0),
+			glm::vec2(0, 1)
+		};
+
+		bool triangleCollides = true;
+		for (int k = 0; k < 5; ++k) {
+			if (!overlapAxis(t, is, axes[k])) {
+				triangleCollides = false;
+				break;
+			}
+		}
+
+		if (triangleCollides) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
 bool PhysicsSystem::collideOnTop(const Entity& entity, const Entity& entity_other) {
 	InSpace& is1 = registry.inspaces.get(entity);
 	InSpace& is2 = registry.inspaces.get(entity_other);
@@ -277,11 +353,23 @@ void PhysicsSystem::checkCollisions(float elapsed_ms) {
 
 			if (rectCollides(inspace_i, inspace_j))
 			{
-				
-				// Create a collisions event
-				// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
-				registry.collisions.emplace_with_duplicates(entity_i, entity_j);
-				registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				if (registry.meshes.has(entity_i) || registry.meshes.has(entity_j)) {
+					if ((registry.meshes.has(entity_i) && registry.terrains.has(entity_j)) ||
+						(registry.meshes.has(entity_j) && registry.terrains.has(entity_i))) {
+						registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+						registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+					} 
+					else if (meshCollides(entity_i, entity_j)) {
+						registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+						registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+					}
+				}
+				else {
+					// Create a collisions event
+					// We are abusing the ECS system a bit in that we potentially insert muliple collisions for the same entity
+					registry.collisions.emplace_with_duplicates(entity_i, entity_j);
+					registry.collisions.emplace_with_duplicates(entity_j, entity_i);
+				}
 			}
 		}
 	}
