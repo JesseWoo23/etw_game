@@ -130,10 +130,11 @@ void updateEnemies(float dt)
                     }
                 }
                 rr.used_texture = anim.frames[anim.current_frame];
-                return;
             }
         }
     }
+
+	return;
 }
 
 void updateCoins(float dt) {
