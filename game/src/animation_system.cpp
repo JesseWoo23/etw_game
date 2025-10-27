@@ -25,6 +25,10 @@ float hermite(float t, float p0, float m0, float p1, float m1)
 
 void updatePlayer(float dt) 
 {
+	if (registry.players.entities.size() == 0) {
+		return;
+	}
+	
 	Entity e = registry.players.entities[0];
 	Player &p = registry.players.components[0];
 

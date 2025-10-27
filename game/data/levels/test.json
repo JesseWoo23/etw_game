@@ -1,0 +1,78 @@
+[
+    {
+        "Terrain": {
+            "upLeft": [0, 670],
+            "bottomRight": [1280, 1000]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [0, -100],
+            "bottomRight": [50, 670]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1230, -100],
+            "bottomRight": [1280, 670]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [0, -500],
+            "bottomRight": [1280, -100]
+        }
+    },
+    {
+        "AggroCrab": {
+            "position": [600, 645]
+        }
+    }, 
+    {
+        "LevelDoor": {
+            "position": [1000, 600],
+            "color": [0, 0, 0],
+            "next_level": 1,
+            "door_id": 4
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [800, 600],
+            "bottomRight": [850, 650]
+        }
+    },
+    {
+        "Button": {
+            "position": [250, 657],
+            "id": 1,
+            "color": [0, 0.84, 0]
+        }
+    },
+    {
+        "Door": {
+            "upLeft": [700, 500],
+            "bottomRight": [725, 670],
+            "button_id": 1,
+            "color": [0, 0.84, 0],
+            "open_speed": 500,
+            "close_speed": 40
+        }
+    },
+    {
+        "Key": {
+            "position": [125, 150],
+            "id": 20,
+            "color": [0.84, 0, 0.84]
+        }
+    },
+    {
+        "Gate": {
+            "upLeft": [1100, 500],
+            "bottomRight": [1125, 670],
+            "key_id": 20,
+            "color": [0.84, 0, 0.84]
+        }
+    }
+
+]

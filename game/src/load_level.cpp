@@ -1,0 +1,112 @@
+#include "world_init.hpp"
+#include "tiny_ecs_registry.hpp"
+#include <iostream>
+#include "load_level.hpp"
+#include "json.hpp"
+#include <fstream>
+using json = nlohmann::json;
+
+void loadLevel(RenderSystem *renderer, int level_id, std::string level_path)
+{
+    // Load the level from the file
+    json j;
+    try {
+        std::ifstream level_file(level_path);
+        std::cout << "Level file: " << level_file.is_open() << std::endl;
+        
+        if (!level_file.is_open()) {
+            std::cout << "Failed to open file: " << level_path << std::endl;
+            return; 
+        }
+        
+        std::string content((std::istreambuf_iterator<char>(level_file)),
+                           std::istreambuf_iterator<char>());
+        level_file.close();
+        
+        if (content.empty()) {
+            std::cout << "File is empty: " << level_path << std::endl;
+            return;
+        }
+        
+        std::cout << "File content length: " << content.length() << std::endl;
+        
+        j = json::parse(content);
+        
+    } catch (const json::parse_error& e) {
+        std::cout << "message: " << e.what() << '\n'
+                  << "exception id: " << e.id << '\n'
+                  << "byte position of error: " << e.byte << std::endl;
+        return;
+    } catch (const std::exception& e) {
+        std::cout << "Error reading file: " << e.what() << std::endl;
+        return;
+    }
+    
+    if (j.is_array()) {
+        std::cout << "Processing " << j.size() << " objects:" << std::endl;
+        
+        for (size_t i = 0; i < j.size(); i++) {
+            auto& obj = j[i];
+            auto first_pair = obj.begin();
+            std::string first_key = first_pair.key();
+            json first_value = first_pair.value();
+
+            if (first_key == "Terrain") {
+                vec2 upLeft = {first_value["upLeft"][0], first_value["upLeft"][1]};
+                vec2 bottomRight = {first_value["bottomRight"][0], first_value["bottomRight"][1]};
+                
+                createTerrain(renderer, upLeft, bottomRight);
+                std::cout << "Terrain " << i << " created" << std::endl;
+            }
+            else if (first_key == "AggroCrab") {
+                vec2 position = {first_value["position"][0], first_value["position"][1]};
+                createAggroCrab(renderer, position);
+                std::cout << "Aggro Crab " << i << " created" << std::endl;
+            }
+            else if (first_key == "LevelDoor") {
+                vec2 position = {first_value["position"][0], first_value["position"][1]};
+                vec3 color = {first_value["color"][0], first_value["color"][1], first_value["color"][2]};
+                int next_level = first_value["next_level"];
+                int door_id = first_value["door_id"];
+                createLevelDoor(renderer, position, color, next_level, door_id);
+                std::cout << "Level Door " << i << " created" << std::endl;
+            }   
+            else if (first_key == "KillerBrick") {
+                vec2 upLeft = {first_value["upLeft"][0], first_value["upLeft"][1]};
+                vec2 bottomRight = {first_value["bottomRight"][0], first_value["bottomRight"][1]};
+                createKillerBrick(renderer, upLeft, bottomRight);
+                std::cout << "Killer Brick " << i << " created" << std::endl;
+            } else if (first_key == "Button") {
+                vec2 position = {first_value["position"][0], first_value["position"][1]};
+                int id = first_value["id"];
+                vec3 color = {first_value["color"][0], first_value["color"][1], first_value["color"][2]};
+                createButton(renderer, position, id, color);
+                std::cout << "Button " << i << " created" << std::endl;
+            } else if (first_key == "Door") {
+                vec2 upLeft = {first_value["upLeft"][0], first_value["upLeft"][1]};
+                vec2 bottomRight = {first_value["bottomRight"][0], first_value["bottomRight"][1]};
+                int button_id = first_value["button_id"];
+                vec3 color = {first_value["color"][0], first_value["color"][1], first_value["color"][2]};
+                float open_speed = first_value["open_speed"];
+                float close_speed = first_value["close_speed"];
+                createDoor(renderer, upLeft, bottomRight, button_id, color, open_speed, close_speed);
+                std::cout << "Door " << i << " created" << std::endl;
+            } else if (first_key == "Key") {
+                vec2 position = {first_value["position"][0], first_value["position"][1]};
+                int id = first_value["id"];
+                vec3 color = {first_value["color"][0], first_value["color"][1], first_value["color"][2]};
+                createKey(renderer, position, id, color);
+                std::cout << "Key " << i << " created" << std::endl;
+            } else if (first_key == "Gate") {
+                vec2 upLeft = {first_value["upLeft"][0], first_value["upLeft"][1]};
+                vec2 bottomRight = {first_value["bottomRight"][0], first_value["bottomRight"][1]};
+                int key_id = first_value["key_id"];
+                vec3 color = {first_value["color"][0], first_value["color"][1], first_value["color"][2]};
+                createGate(renderer, upLeft, bottomRight, key_id, color);
+                std::cout << "Gate " << i << " created" << std::endl;
+            }
+        }
+    } else {
+        std::cout << "JSON is not an array" << std::endl;
+    }
+}
