@@ -421,7 +421,7 @@ void WorldSystem::switch_level(int level_number) {
 	camera = createCamera(vec2(640, 350), 1.f); */
 
 	//Player
-	createBackground(renderer);
+	createBackground(renderer, 0.5, 1, window_height_px * 2, window_width_px);
 	player = createPlayer(renderer, vec2(100, 610));
 	//camera = createCamera(vec2(640, 350), 1.f);
 	pause_screen = createPauseScreen(renderer,
