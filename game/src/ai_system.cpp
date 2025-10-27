@@ -4,67 +4,69 @@
 #include <fstream>
 #include <string>
 
-void goRight(Motion& m) {
-	if (m.velocity.x < 0) {
-		m.velocity *= -1;
+bool AISystem::blockLeft(Entity e) {
+	if (registry.motions.has(e)) {
+		return registry.motions.get(e).blockLeft;
+	}
+	else {
+		return false;
 	}
 }
 
-void goLeft(Motion& m) {
-	if (m.velocity.x > 0) {
-		m.velocity *= -1;
+bool AISystem::blockRight(Entity e) {
+	if (registry.motions.has(e)) {
+		return registry.motions.get(e).blockLeft;
+	}
+	else {
+		return false;
 	}
 }
 
-void changeDir(Motion& m) {
-	m.velocity.x *= -1;
+bool AISystem::atLedge(Entity e) {
+	return false;
 }
 
-void setXSpeed(Motion& m, float spd) {
-	m.velocity.x = spd;
-}
-
-void setYSpeed(Motion& m, float spd) {
-	m.velocity.y = spd;
-}
-
-std::vector<AISystem::BehaviorNode> parseBehaviorTree(const std::string filename) {
-
-	printf("Loading AI file %s...\n", filename.c_str());
-
-	FILE* file = fopen(filename.c_str(), "r");
-	if (file == NULL) {
-		std::cerr << "Impossible to open the file! Are you in the right path ? See Tutorial 1 for details" << std::endl;
-		getchar();
+bool AISystem::seePlayerRight(Entity e) {
+	if (registry.aggros.has(e)) {
+		return registry.aggros.get(e).seeRight;
 	}
+	else {
+		return false;
+	}
+}
 
-	std::vector<AISystem::BehaviorNode> tree;
-	std::string line;
-	std::string currentCondition;
+bool AISystem::seePlayerLeft(Entity e) {
+	if (registry.aggros.has(e)) {
+		return registry.aggros.get(e).seeRight;
+	}
+	else {
+		return false;
+	}
+}
 
-	while (1) {
-		char lineHeader[128];
-		// read the first word of the line
-		int res = fscanf(file, "%s", lineHeader);
-		if (res == EOF)
-			break; // EOF = End Of File. Quit the loop.
+void AISystem::turnLeft(Entity e) {
+	if (registry.motions.has(e)) {
+		registry.motions.get(e).velocity.x = -abs(registry.motions.get(e).velocity.x);
+	}
+}
 
-		if (std::string(lineHeader) == "IF" || std::string(lineHeader) == "ELSE") {
-			if (std::string(lineHeader) == "ELSE") {
-				if (std::string(lineHeader) != "IF") continue;
-			}
-
-			// Process 
-		}
-		else if (std::string(lineHeader) == "THEN") {
-
-			// Process
+void AISystem::turnRight(Entity e) {
+	{
+		if (registry.motions.has(e)) {
+			registry.motions.get(e).velocity.x = abs(registry.motions.get(e).velocity.x);
 		}
 	}
-
-	return tree;
 }
 
+void AISystem::changeXDir(Entity e) {
+	if (registry.motions.has(e)) {
+		registry.motions.get(e).velocity.x *= -1;
+	}
+}
+
+void AISystem::setSpeed(Entity e) {
+
+}
 
 bool wallBlock(InSpace player, InSpace enemy, std::vector<InSpace>& terrains) {
 	for (const InSpace& wall : terrains) {
@@ -173,10 +175,40 @@ void behaviourEnemies(float elapsed_ms)
 	}
 }
 
+//std::unique_ptr<AISystem::DecisionTree> AISystem::makeCrabDecisionTree() {
+//	auto root = std::make_unique<AISystem::DecisionTree>();
+//	root->condition = conditionMap;
+//
+//	// True branch (if blockLeft == true)
+//	//root->trueBranch = std::make_unique<DecisionTree>();
+//	//root->trueBranch->action = turnLeft;
+//
+//	//return root;
+//}
+
 void AISystem::step(float elapsed_ms)
 {
 	aggrosVisionCheck();
 	behaviourEnemies(elapsed_ms);
 
 	(void)elapsed_ms; // placeholder to silence unused warning until implemented
+}
+
+void AISystem::init() {
+	conditionMap = {
+		{ CONDITION::BlockLeft,      [this](Entity e) { return blockLeft(e); } },
+		{ CONDITION::BlockRight,     [this](Entity e) { return blockRight(e); } },
+		{ CONDITION::AtLedge,        [this](Entity e) { return atLedge(e); } },
+		{ CONDITION::SeePlayerRight, [this](Entity e) { return seePlayerRight(e); } },
+		{ CONDITION::SeePlayerLeft,  [this](Entity e) { return seePlayerLeft(e); } }
+	};
+
+	actionMap = {
+		{ ACTION::TurnLeft,   [this](Entity e) { turnLeft(e); } },
+		{ ACTION::TurnRight,  [this](Entity e) { turnRight(e); } },
+		{ ACTION::ChangeXDir, [this](Entity e) { changeXDir(e); } },
+		{ ACTION::SetSpeed,   [this](Entity e) { setSpeed(e); } }
+	};
+
+
 }
