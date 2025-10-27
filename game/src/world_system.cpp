@@ -123,6 +123,8 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 
 	// Set all states to default
 	restart_game();
+
+	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
 }
 
 // Update our game world
@@ -253,11 +255,12 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	update_camera();
 
+	// Backgrounds
 	for (Entity e : registry.backgrounds.entities) {
 		InSpace& background = registry.inspaces.get(e);
 		InSpace& player_space = registry.inspaces.get(player);
 
-		float parallax_factor = 0.5f;
+		float parallax_factor = registry.backgrounds.get(e).parallax;
 
 		background.position.y = player_space.position.y * parallax_factor;
 	}
@@ -344,7 +347,8 @@ void WorldSystem::restart_game() {
 	//Hard-coded basic level
 
 	// Background
-	createBackground(renderer);
+	createBackground(renderer, 0.75, 1.0, window_height_px * 2, window_width_px);
+	//createBackground(renderer, 0.5, 0.9, window_height_px, window_width_px / 5.0f);
 
 	// hard-coding camera's X-position for now
 	camera = createCamera(vec2(640, 350), 1.f);
@@ -365,10 +369,10 @@ void WorldSystem::restart_game() {
 	// Crab Pen
 	//createTerrain(renderer, { 200, 570 }, { 250, 670 });
 	//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-	createAggroCrab(renderer, vec2(600, 645));
+	// createAggroCrab(renderer, vec2(600, 635));
+  createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
 
-
-	// Locked gate and key
+  // Locked gate and key
 	//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
 	//createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
 	createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
@@ -391,6 +395,10 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	//createKillerBrick(renderer, { 800, 600 }, { 850, 650 });
+	createCoin(renderer, vec2(1100, 650));
+	createCoin(renderer, vec2(980, 250));
+	createCoin(renderer, vec2(500, 180));
+	createCoin(renderer, vec2(100, 180));
 }
 
 void WorldSystem::switch_level(int level_number) {
@@ -555,9 +563,10 @@ void WorldSystem::handle_collisions()
 				}
 			}
 
-			// Crab logic
-			if (registry.crabs.has(entity) && registry.players.has(entity_other))
-			{
+			if (
+                (registry.bats.has(entity) || registry.crabs.has(entity)) &&
+                registry.players.has(entity_other)
+            ) {
 				if (!PhysicsSystem::collideOnTop(entity_other, entity))
 				{
 					kill_player(entity_other);
@@ -616,6 +625,15 @@ void WorldSystem::handle_collisions()
 				player.on_door = true;
 				player.door_id = levelDoor.id;
 			}
+
+			// Checking Player - Coin collisions
+			if (registry.coins.has(entity_other))
+			{
+				registry.remove_all_components_of(entity_other);
+				player.score++;
+				Text& text = registry.texts.get(score_text);
+				text.content = "Score: " + std::to_string(player.score);
+			}
 		}
 	}
     for (const auto& unpressed : pressed_buttons) {
@@ -658,6 +676,7 @@ bool WorldSystem::is_over() const
 
 void WorldSystem::on_key(int key, int, int action, int mod)
 {
+
 	Player &p = registry.players.get(player);
 	Motion &m = registry.motions.get(player);
 

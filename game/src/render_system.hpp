@@ -7,6 +7,19 @@
 #include "components.hpp"
 #include "tiny_ecs.hpp"
 
+// fonts
+#include <../ext/freetype/include/ft2build.h>
+#include <../ext/freetype/include/freetype/freetype.h>
+#include <map>
+
+struct Character {
+	unsigned int    TextureID;  // ID handle of the glyph texture
+	glm::ivec2      Size;       // Size of glyph
+	glm::ivec2      Bearing;    // Offset from baseline to left/top of glyph
+	unsigned int    Advance;    // Horizontal offset to advance to next glyph
+	char 			character;
+};
+
 // System responsible for setting up OpenGL and for rendering all the
 // visual entities in the game
 class RenderSystem {
@@ -49,7 +62,12 @@ class RenderSystem {
 		textures_path("player_wall.png"),
 		textures_path("dungeon_wall.png"),
 		textures_path("door.png"),
-		textures_path("dungeon_backwall.png")
+		textures_path("dungeon_backwall.png"),
+		textures_path("crab_walk1.png"),
+		textures_path("crab_walk2.png"),
+		textures_path("coin.png"),
+		textures_path("bat1.png"),
+		textures_path("bat2.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -85,6 +103,8 @@ public:
 	// shader
 	bool initScreenTexture();
 
+	bool fontInit(const std::string& font_filename, unsigned int font_default_size);
+
 	// Destroy resources associated to one or all entities created by the system
 	~RenderSystem();
 
@@ -92,6 +112,8 @@ public:
 	void draw();
 
 	mat3 createProjectionMatrix();
+
+	void renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
 
 private:
 	// Internal drawing functions for each entity type
@@ -106,8 +128,24 @@ private:
 	GLuint off_screen_render_buffer_color;
 	GLuint off_screen_render_buffer_depth;
 
+	// font elements
+	GLuint m_font_shaderProgram;
+	GLuint m_font_VAO;
+	GLuint m_font_VBO;
+	std::map<char, Character> m_ftCharacters;
+
+	// Default VAO for regular geometry rendering
+	GLuint m_default_VAO;
+
 	Entity screen_state_entity;
+	
+	//FPS Counter Init
+	double lastTime = 0.0;
+    int frameCount = 0;
+    double fps = 0.0;
 };
 
 bool loadEffectFromFile(
 	const std::string& vs_path, const std::string& fs_path, GLuint& out_program);
+
+std::string readShaderFile(const std::string& filename);

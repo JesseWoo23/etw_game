@@ -61,6 +61,9 @@ private:
 	Entity player;
 	Entity camera;
 
+	// text
+	Entity score_text;
+
 	// music references
 	Mix_Music *background_music;
 

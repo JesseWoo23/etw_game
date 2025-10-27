@@ -70,11 +70,49 @@ void aggrosVisionCheck() {
 	}
 }
 
+void behaviourEnemies(float elapsed_ms)
+{
+	auto& crabs_registry = registry.crabs;
 
+	// Crab behaviours
+	for (uint i = 0; i < crabs_registry.size(); i++)
+	{
+		Entity entity = registry.crabs.entities[i];
+		Motion& motion = registry.motions.get(entity);
+		InSpace& inspace = registry.inspaces.get(entity);
+
+		if (motion.blockDown) {
+			motion.velocity.y = 0;
+		}
+
+		// If enemy hits a wall or reaches end of platform
+		if (motion.blockLeft || motion.blockRight || !motion.blockDown) {
+			motion.velocity.x *= -1;
+		}
+
+		// Aggro crab behaviour
+		if (registry.aggros.has(entity)) {
+			// Turn to face the player if the player is seen
+			if ((registry.aggros.get(entity).seeLeft && motion.velocity.x > 0)
+				|| (registry.aggros.get(entity).seeRight && motion.velocity.x < 0)) {
+				motion.velocity.x *= -1;
+			}
+		}
+
+		// Walk out of wall if clipped into it
+		if (motion.blockLeft) {
+			inspace.position.x += 1;
+		}
+		if (motion.blockRight) {
+			inspace.position.x -= 1;
+		}
+	}
+}
 
 void AISystem::step(float elapsed_ms)
 {
 	aggrosVisionCheck();
+	behaviourEnemies(elapsed_ms);
 
 	(void)elapsed_ms; // placeholder to silence unused warning until implemented
 }

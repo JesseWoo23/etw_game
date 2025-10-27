@@ -35,16 +35,21 @@ enum class TEXTURE_ASSET_ID
 	KEY = 2,
 	GATE = 3,
 	PAUSE = 4,
-  	BUTTON = 5,
+	BUTTON = 5,
 	PLAYER_IDLE = 6,
 	PLAYER_RUN1 = 7,
 	PLAYER_RUN2 = 8,
 	PLAYER_JUMP = 9,
 	PLAYER_WALL = 10,
-    	DUNGEON = 11,
-    	DOOR = 12,
-		BACKGROUND = 13,
-	TEXTURE_COUNT = BACKGROUND + 1
+	DUNGEON = 11,
+	DOOR = 12,
+	BACKGROUND = 13,
+	CRAB_1 = 14,
+	CRAB_2 = 15,
+	COIN = 16,
+	BAT_1 = 17,
+	BAT_2 = 18,
+	TEXTURE_COUNT = BAT_2 + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -102,6 +107,7 @@ struct Player
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
 	bool on_door = false;
 	int door_id = -1;
+	int score = 0;
 };
 
 struct Animation
@@ -121,7 +127,7 @@ struct Camera
 };
 
 struct Background {
-
+	float parallax = 0.5f;
 };
 
 struct LevelDoor 
@@ -182,6 +188,15 @@ extern Debug debugging;
 
 struct Crab
 {
+
+};
+
+struct Bat
+{
+    vec2 a;
+    vec2 b;
+    vec2 c;
+    float cur = 0;
 };
 
 struct Key
@@ -258,4 +273,32 @@ struct Mesh
 
 struct PauseScreen
 {
+};
+
+struct Coin
+{
+	// Hermite interpolation for smooth floating motion
+	float time = 0.f;           // Current time in the animation cycle
+	float duration = 2000.f;    // Duration of one complete cycle in ms
+	float base_y = 0.f;         // The base Y position around which to float
+	float amplitude = 2.5f;     // How far up/down the object floats
+
+	// Hermite keyframes for smooth looping motion
+	// Segment 0 (t: 0.0 -> 0.5): bottom to top
+	// Segment 1 (t: 0.5 -> 1.0): top to bottom
+
+	vec2 p0 = {0.0f, -1.0f};     // Position at t=0 (bottom - initial position)
+	vec2 m0 = {0.0f, 2.0f};      // Tangent at t=0 (upward velocity)
+	vec2 p1 = {0.5f, 1.0f};      // Position at t=0.5 (peak)
+	vec2 m1 = {0.0f, 0.0f};      // Tangent at t=0.5 (zero velocity at peak for smooth turn)
+	vec2 p2 = {1.0f, -1.0f};     // Position at t=1.0 (back to bottom)
+	vec2 m2 = {0.0f, 2.0f};      // Tangent at t=1.0 (upward velocity for smooth loop)
+};
+
+struct Text
+{
+	std::string content;
+	float scale;
+	glm::vec2 position;
+	glm::vec3 color;
 };
