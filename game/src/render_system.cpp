@@ -335,7 +335,6 @@ void RenderSystem::draw()
 		}
 	}
 
-
 	// Render all text
 	glm::mat4 trans = glm::mat4(1.0f);
 	for (Entity e : registry.texts.entities) {
