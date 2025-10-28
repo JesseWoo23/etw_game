@@ -49,7 +49,9 @@ enum class TEXTURE_ASSET_ID
 	COIN = 16,
 	BAT_1 = 17,
 	BAT_2 = 18,
-	ROCKET = 19,
+	ACRAB_1 = 19,
+	ACRAB_2 = 20,
+	ROCKET = 21,
 	TEXTURE_COUNT = ROCKET + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
