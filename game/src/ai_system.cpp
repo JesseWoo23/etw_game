@@ -144,7 +144,13 @@ void AISystem::enemyBehaviour(float elapsed_ms) {
 		Motion& motion = registry.motions.get(entity);
 		InSpace& inspace = registry.inspaces.get(entity);
 
-		AggroCrabTree->evaluate(entity, conditionMap, actionMap);
+		if (registry.aggros.has(entity)) {
+			AggroCrabTree->evaluate(entity, conditionMap, actionMap);
+		}
+		else {
+			CrabTree->evaluate(entity, conditionMap, actionMap);
+		}
+
 
 		// Physics, not behaviour
 		if (motion.blockLeft) {
@@ -208,6 +214,37 @@ std::unique_ptr<AISystem::DecisionTree> AISystem::makeAggroCrabDecisionTree() {
 	return root;
 }
 
+std::unique_ptr<AISystem::DecisionTree> AISystem::makeCrabDecisionTree() {
+	auto root = std::make_unique<AISystem::DecisionTree>();
+	root->condition = CONDITION::AtLedge;
+
+	auto branch0 = std::make_unique<AISystem::DecisionTree>();
+	branch0->action = ACTION::ChangeXDir;
+	root->trueBranch = std::move(branch0);
+
+	auto branch1 = std::make_unique<AISystem::DecisionTree>();
+	branch1->condition = CONDITION::BlockLeft;
+
+	auto branch2 = std::make_unique<AISystem::DecisionTree>();
+	branch2->action = ACTION::TurnRight;
+	branch1->trueBranch = std::move(branch2);
+
+	auto branch3 = std::make_unique<AISystem::DecisionTree>();
+	branch3->condition = CONDITION::BlockRight;
+
+	auto branch4 = std::make_unique<AISystem::DecisionTree>();
+	branch4->action = ACTION::TurnLeft;
+	branch3->trueBranch = std::move(branch4);
+
+	auto branch5 = std::make_unique<AISystem::DecisionTree>();
+	branch3->falseBranch = std::move(branch5);
+
+	branch1->falseBranch = std::move(branch3);
+	root->falseBranch = std::move(branch1);
+
+	return root;
+}
+
 void AISystem::step(float elapsed_ms)
 {
 	aggrosVisionCheck();
@@ -233,4 +270,5 @@ void AISystem::init() {
 	};
 
 	AggroCrabTree = makeAggroCrabDecisionTree();
+	CrabTree = makeCrabDecisionTree();
 }

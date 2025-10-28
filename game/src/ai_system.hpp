@@ -55,7 +55,7 @@ private:
 			const std::map<ACTION, std::function<void(Entity)>>& actMap) const {
 			if (condition != CONDITION::NoCondition) {
 				bool result = condMap.at(condition)(e);
-				std::cout << "Condition " << static_cast<int>(condition) << " = " << result << std::endl;
+				//std::cout << "Condition " << static_cast<int>(condition) << " = " << result << std::endl;
 				if (result && trueBranch) {
 					trueBranch->evaluate(e, condMap, actMap);
 				}
@@ -74,6 +74,9 @@ private:
 
 	std::unique_ptr<AISystem::DecisionTree> AggroCrabTree;
 	std::unique_ptr<AISystem::DecisionTree> makeAggroCrabDecisionTree();
+
+	std::unique_ptr<AISystem::DecisionTree> CrabTree;
+	std::unique_ptr<AISystem::DecisionTree> makeCrabDecisionTree();
 
 	void enemyBehaviour(float elapsed_ms);
 	
