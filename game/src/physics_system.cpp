@@ -135,7 +135,7 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 
 		float step_seconds = elapsed_ms / 1000.f;
 
-		if (!motion.blockDown && !registry.bats.has(entity)) { 
+		if (!motion.blockDown && !registry.bats.has(entity) && !registry.rockets.has(entity)) { 
 			motion.velocity.y += GRAVITY * step_seconds;
 		}
         if (registry.bats.has(entity)) {

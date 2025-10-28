@@ -50,7 +50,7 @@ std::vector<Triangle> loadMesh(std::string obj_path) {
 	return triangles;
 }
 
-Entity createRocket(RenderSystem *renderer, vec2 start, vec2 end)
+Entity createRocket(RenderSystem *renderer, vec2 start, float end, float acceleration, float up_speed, float down_speed)
 {
 	// Reserve en entity
 	auto entity = Entity();
@@ -59,16 +59,23 @@ Entity createRocket(RenderSystem *renderer, vec2 start, vec2 end)
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	auto &motion = registry.motions.emplace(entity);
-	motion.velocity = {0, 1};
+	motion.velocity = {0, 0};
 
 	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
-	inspace.position = start;
-	inspace.angle = 0.f;
-	motion.velocity = {0, 0};
-
-	// Setting initial values, scale is negative to make it face the opposite way
+	inspace.position = {start.x + ROCKET_WIDTH / 2, start.y + ROCKET_HEIGHT / 2};
 	inspace.scale = vec2({-ROCKET_WIDTH, ROCKET_HEIGHT});
+
+	auto &terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = {start.x + ROCKET_WIDTH, start.y + ROCKET_HEIGHT};
+	terrain.upLeft = {start.x, start.y};
+
+	auto &rocket = registry.rockets.emplace(entity);
+    rocket.start_x = start.x;
+    rocket.end_x = end;
+    rocket.acceleration = acceleration;
+    rocket.up_speed = up_speed;
+    rocket.down_speed = down_speed;
 
 	registry.renderRequests.insert(
 		entity,

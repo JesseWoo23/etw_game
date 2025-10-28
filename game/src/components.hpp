@@ -205,6 +205,11 @@ struct Crab
 struct Rocket
 {
 
+    float start_x;
+    float end_x;
+    float acceleration;
+    float up_speed;
+    float down_speed;
 };
 
 struct Bat

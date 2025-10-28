@@ -35,4 +35,4 @@ Entity createBackground(RenderSystem* renderer, float parallax, float darken, fl
 Entity createCoin(RenderSystem* renderer, vec2 position);
 Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit);
 Entity createText(const std::string& content, float scale, glm::vec2 position, glm::vec3 color);
-Entity createRocket(RenderSystem *renderer, vec2 start, vec2 end);
+Entity createRocket(RenderSystem *renderer, vec2 start, float end, float acceleration, float up_speed, float down_speed);
