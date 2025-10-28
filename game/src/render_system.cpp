@@ -324,14 +324,18 @@ void RenderSystem::draw()
 		frameCount = 0;
 		lastTime = currentTime;
 
-		// Option A: show in window title
-		std::string title = "Escape the Wizard | FPS: " + std::to_string(int(fps));
-		glfwSetWindowTitle(window, title.c_str());
-
-		// Option B: render as text
-		// Call renderText() function here
+		for (Entity e : registry.texts.entities) {
+			if (registry.texts.has(e)) {
+				Text &text = registry.texts.get(e);
+				if (text.content.find("FPS:") != std::string::npos) {
+					text.content = "FPS: " + std::to_string(int(fps));
+					break;
+				}
+			}
+		}
 	}
 
+	// Render all text
 	glm::mat4 trans = glm::mat4(1.0f);
 	for (Entity e : registry.texts.entities) {
 		if (!registry.texts.has(e)) {
