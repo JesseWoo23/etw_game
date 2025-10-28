@@ -49,7 +49,8 @@ enum class TEXTURE_ASSET_ID
 	COIN = 16,
 	BAT_1 = 17,
 	BAT_2 = 18,
-	TEXTURE_COUNT = BAT_2 + 1
+	DEATHPIT = 19,
+	TEXTURE_COUNT = DEATHPIT + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -126,11 +127,12 @@ struct Camera
 	float zoom_timer_ms = 0.f;
 };
 
-struct Background {
+struct Background
+{
 	float parallax = 0.5f;
 };
 
-struct LevelDoor 
+struct LevelDoor
 {
 	int id = 0;
 	int next_level = 0;
@@ -145,17 +147,19 @@ struct Crazy
 {
 };
 
-struct Triangle {
+struct Triangle
+{
 	vec2 v0;
 	vec2 v1;
 	vec2 v2;
 };
 
-struct CMesh {
+struct CMesh
+{
 	std::vector<Triangle> triangles;
 };
 
-struct Aggro 
+struct Aggro
 {
 	bool seeLeft = false;
 	bool seeRight = false;
@@ -198,15 +202,14 @@ extern Debug debugging;
 
 struct Crab
 {
-
 };
 
 struct Bat
 {
-    vec2 a;
-    vec2 b;
-    vec2 c;
-    float cur = 0;
+	vec2 a;
+	vec2 b;
+	vec2 c;
+	float cur = 0;
 };
 
 struct Key
@@ -219,7 +222,7 @@ struct ButtonComponent
 {
 	vec3 color = {1.f, 1.f, 1.f}; // default white
 	int id = 0;					  // unique identifier for this key
-    bool is_pressed = false;
+	bool is_pressed = false;
 };
 
 struct Gate
@@ -232,13 +235,12 @@ struct Door
 {
 	bool is_locked = true;
 	int button_id = 0;
-    float open_speed;
-    float close_speed;
-    float midY = 0;
-    float length = 0;
-    float offset = 0; // door position
+	float open_speed;
+	float close_speed;
+	float midY = 0;
+	float length = 0;
+	float offset = 0; // door position
 };
-
 
 // Sets the brightness of the screen
 struct ScreenState
@@ -255,7 +257,7 @@ struct DebugComponent
 // A timer that will be associated to dying salmon
 struct DeathTimer
 {
-	float counter_ms = 500.0f;
+	float counter_ms = 1000.0f;
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & salmon.vs.glsl)
@@ -288,21 +290,21 @@ struct PauseScreen
 struct Coin
 {
 	// Hermite interpolation for smooth floating motion
-	float time = 0.f;           // Current time in the animation cycle
-	float duration = 2000.f;    // Duration of one complete cycle in ms
-	float base_y = 0.f;         // The base Y position around which to float
-	float amplitude = 2.5f;     // How far up/down the object floats
+	float time = 0.f;		 // Current time in the animation cycle
+	float duration = 2000.f; // Duration of one complete cycle in ms
+	float base_y = 0.f;		 // The base Y position around which to float
+	float amplitude = 2.5f;	 // How far up/down the object floats
 
 	// Hermite keyframes for smooth looping motion
 	// Segment 0 (t: 0.0 -> 0.5): bottom to top
 	// Segment 1 (t: 0.5 -> 1.0): top to bottom
 
-	vec2 p0 = {0.0f, -1.0f};     // Position at t=0 (bottom - initial position)
-	vec2 m0 = {0.0f, 2.0f};      // Tangent at t=0 (upward velocity)
-	vec2 p1 = {0.5f, 1.0f};      // Position at t=0.5 (peak)
-	vec2 m1 = {0.0f, 0.0f};      // Tangent at t=0.5 (zero velocity at peak for smooth turn)
-	vec2 p2 = {1.0f, -1.0f};     // Position at t=1.0 (back to bottom)
-	vec2 m2 = {0.0f, 2.0f};      // Tangent at t=1.0 (upward velocity for smooth loop)
+	vec2 p0 = {0.0f, -1.0f}; // Position at t=0 (bottom - initial position)
+	vec2 m0 = {0.0f, 2.0f};	 // Tangent at t=0 (upward velocity)
+	vec2 p1 = {0.5f, 1.0f};	 // Position at t=0.5 (peak)
+	vec2 m1 = {0.0f, 0.0f};	 // Tangent at t=0.5 (zero velocity at peak for smooth turn)
+	vec2 p2 = {1.0f, -1.0f}; // Position at t=1.0 (back to bottom)
+	vec2 m2 = {0.0f, 2.0f};	 // Tangent at t=1.0 (upward velocity for smooth loop)
 };
 
 struct Text
@@ -311,4 +313,9 @@ struct Text
 	float scale;
 	glm::vec2 position;
 	glm::vec3 color;
+};
+
+struct DeathPit
+{
+	float speed = 10.f; // rise rate
 };

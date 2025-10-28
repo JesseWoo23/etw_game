@@ -41,12 +41,10 @@ public:
 private:
 	Entity pause_screen;
 	// Input callback functions
-    void kill_player(Entity entity);
+	void kill_player(Entity entity);
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_move(vec2 pos);
-    void stepDoors(float elapsed_ms_since_last_update);
-	// camera update
-	void update_camera();
+	void stepDoors(float elapsed_ms_since_last_update);
 
 	// restart level
 	void restart_game();
@@ -59,7 +57,6 @@ private:
 	// Game state
 	RenderSystem *renderer;
 	Entity player;
-	Entity camera;
 
 	// text
 	Entity score_text;

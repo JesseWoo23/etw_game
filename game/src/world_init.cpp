@@ -2,12 +2,14 @@
 #include "tiny_ecs_registry.hpp"
 #include <iostream>
 
-std::vector<Triangle> loadMesh(std::string obj_path) {
+std::vector<Triangle> loadMesh(std::string obj_path)
+{
 	std::vector<vec3> vertices;
 	std::vector<Triangle> triangles;
 
-	FILE* file = fopen(obj_path.c_str(), "r");
-	if (file == NULL) {
+	FILE *file = fopen(obj_path.c_str(), "r");
+	if (file == NULL)
+	{
 		std::cerr << "Impossible to open the file ! Are you in the right path ? See Tutorial 1 for details" << std::endl;
 		getchar();
 		return triangles;
@@ -15,19 +17,22 @@ std::vector<Triangle> loadMesh(std::string obj_path) {
 
 	std::string line;
 
-	while (1) {
+	while (1)
+	{
 		char lineHeader[128];
 		// read the first word of the line
 		int res = fscanf(file, "%s", lineHeader);
 		if (res == EOF)
 			break;
 
-		if (strcmp(lineHeader, "v") == 0) {
+		if (strcmp(lineHeader, "v") == 0)
+		{
 			vec3 vertex;
 			int matches = fscanf(file, "%f %f %f\n", &vertex.x, &vertex.y, &vertex.z);
 			vertices.push_back(vertex);
 		}
-		else if (strcmp(lineHeader, "f") == 0) {
+		else if (strcmp(lineHeader, "f") == 0)
+		{
 			std::string vertex1, vertex2, vertex3;
 			unsigned int vertexIndex[3], normalIndex[3], uvIndex[3];
 
@@ -40,7 +45,8 @@ std::vector<Triangle> loadMesh(std::string obj_path) {
 
 			triangles.push_back(t);
 		}
-		else {
+		else
+		{
 			// Probably a comment, eat up the rest of the line
 			char stupidBuffer[1000];
 			fgets(stupidBuffer, 1000, file);
@@ -83,7 +89,7 @@ Entity createFish(RenderSystem *renderer, vec2 position)
 
 Entity createKillerBrick(RenderSystem *renderer, vec2 ul, vec2 br)
 {
-   	// Reserve en entity
+	// Reserve en entity
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
@@ -101,11 +107,11 @@ Entity createKillerBrick(RenderSystem *renderer, vec2 ul, vec2 br)
 	terrain.bottomRight = br;
 	terrain.upLeft = ul;
 
-    registry.deadlys.emplace(entity);
+	registry.deadlys.emplace(entity);
 
 	// Setting initial values, scale is negative to make it face the opposite way
 	inspace.scale = vec2({br.x - ul.x, br.y - ul.y});
-    registry.colors.emplace(entity, vec3(1.0, 0.0, 0.0));
+	registry.colors.emplace(entity, vec3(1.0, 0.0, 0.0));
 	// std::cout << inspace.scale.x << " " << inspace.scale.y << std::endl;
 
 	registry.renderRequests.insert(
@@ -150,8 +156,8 @@ Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br)
 
 	return entity;
 }
-// door_id should be unique per door, only 2 door_id UNLESS we want trap levels 
-Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int next_level, int door_id ) // can also be int for level number
+// door_id should be unique per door, only 2 door_id UNLESS we want trap levels
+Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int next_level, int door_id) // can also be int for level number
 {
 	// Reserve en entity
 	auto entity = Entity();
@@ -218,58 +224,58 @@ Entity createCrab(RenderSystem *renderer, vec2 position)
 		 EFFECT_ASSET_ID::COLOURED,
 		 GEOMETRY_BUFFER_ID::TERRAIN});
 
-	CMesh& cm = registry.meshes.emplace(entity);
+	CMesh &cm = registry.meshes.emplace(entity);
 
 	cm.triangles = loadMesh(mesh_path("crab.obj"));
 
 	return entity;
 }
 
-Entity createAggroCrab(RenderSystem* renderer, vec2 position)
+Entity createAggroCrab(RenderSystem *renderer, vec2 position)
 {
 	// Reserve en entity
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
-	auto& c = registry.colors.emplace(entity);
+	auto &c = registry.colors.emplace(entity);
 	c.r = 1.0f;
 	c.g = 1.0;
 	c.b = 1.0f;
 
 	// Initialize the position, scale, and physics components
-	auto& motion = registry.motions.emplace(entity);
-	auto& is = registry.inspaces.emplace(entity);
+	auto &motion = registry.motions.emplace(entity);
+	auto &is = registry.inspaces.emplace(entity);
 	is.angle = 0.f;
-	motion.velocity = { -80, 0 };
+	motion.velocity = {-80, 0};
 	is.position = position;
 
-	auto& terrain = registry.terrains.emplace(entity);
-	terrain.bottomRight = { position.x + (std::abs(CRAB_WIDTH) / 2), position.y + (std::abs(CRAB_HEIGHT) / 2) };
-	terrain.upLeft = { position.x - (std::abs(CRAB_WIDTH) / 2), position.y - (std::abs(CRAB_HEIGHT) / 2) };
+	auto &terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = {position.x + (std::abs(CRAB_WIDTH) / 2), position.y + (std::abs(CRAB_HEIGHT) / 2)};
+	terrain.upLeft = {position.x - (std::abs(CRAB_WIDTH) / 2), position.y - (std::abs(CRAB_HEIGHT) / 2)};
 
 	registry.crabs.emplace(entity);
 	registry.aggros.emplace(entity);
 
 	// Setting initial values, scale is negative to make it face the opposite way
-	is.scale = vec2({ CRAB_WIDTH, CRAB_HEIGHT });
+	is.scale = vec2({CRAB_WIDTH, CRAB_HEIGHT});
 
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::CRAB_1,
+		{TEXTURE_ASSET_ID::CRAB_1,
 		 EFFECT_ASSET_ID::TEXTURED,
-		 GEOMETRY_BUFFER_ID::SPRITE });
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
-	auto& anim = registry.animations.emplace(entity);
-	anim.frames = { TEXTURE_ASSET_ID::CRAB_1,
-					TEXTURE_ASSET_ID::CRAB_2 };
+	auto &anim = registry.animations.emplace(entity);
+	anim.frames = {TEXTURE_ASSET_ID::CRAB_1,
+				   TEXTURE_ASSET_ID::CRAB_2};
 	anim.frame_duration_ms = 150.f;
 	anim.timer_ms = 0.f;
 	anim.current_frame = 0;
 	anim.looping = true;
 
-	CMesh& cm = registry.meshes.emplace(entity);
+	CMesh &cm = registry.meshes.emplace(entity);
 
 	cm.triangles = loadMesh(mesh_path("crab.obj"));
 
@@ -307,8 +313,8 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
 		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	auto &anim = registry.animations.emplace(entity);
-	anim.frames = { TEXTURE_ASSET_ID::PLAYER_RUN1,
-					TEXTURE_ASSET_ID::PLAYER_RUN2 };
+	anim.frames = {TEXTURE_ASSET_ID::PLAYER_RUN1,
+				   TEXTURE_ASSET_ID::PLAYER_RUN2};
 	anim.frame_duration_ms = 100.f;
 	anim.timer_ms = 0.f;
 	anim.current_frame = 0;
@@ -384,7 +390,6 @@ Entity createButton(RenderSystem *renderer, vec2 position, int id, vec3 color)
 	return entity;
 }
 
-
 Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed)
 {
 	auto entity = Entity();
@@ -403,11 +408,11 @@ Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 
 	auto &door = registry.doors.emplace(entity);
 	door.is_locked = true;
 	door.button_id = button_id;
-    door.open_speed = open_speed;
-    door.close_speed = close_speed;
-    door.midY = midY;
-    door.offset = ul.y;
-    door.length = br.y - ul.y;
+	door.open_speed = open_speed;
+	door.close_speed = close_speed;
+	door.midY = midY;
+	door.offset = ul.y;
+	door.length = br.y - ul.y;
 	// Add terrain component to make it a physical barrier
 	auto &terrain = registry.terrains.emplace(entity);
 	terrain.upLeft = ul;
@@ -462,7 +467,7 @@ Entity createGate(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 col
 Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 {
 	auto entity = Entity();
-  
+
 	InSpace &inspace = registry.inspaces.emplace(entity);
 	inspace.position = position;
 	inspace.angle = 0.f;
@@ -473,57 +478,57 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 	return entity;
 }
 
-Entity createBackground(RenderSystem* renderer, float parallax, float darken, float height, float width)
+Entity createBackground(RenderSystem *renderer, float parallax, float darken, float height, float width)
 {
 	auto entity = Entity();
 
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
 	registry.meshPtrs.emplace(entity, &mesh);
 
-	InSpace& inspace = registry.inspaces.emplace(entity);
-	inspace.position = { window_width_px / 2.0f, (window_height_px / 2.0f) - (window_height_px / 8)};
+	InSpace &inspace = registry.inspaces.emplace(entity);
+	inspace.position = {window_width_px / 2.0f, (window_height_px / 2.0f) - (window_height_px / 8)};
 	inspace.angle = 0.f;
-	inspace.scale = vec2({ width, height});
+	inspace.scale = vec2({width, height});
 
-	Background& b = registry.backgrounds.emplace(entity);
+	Background &b = registry.backgrounds.emplace(entity);
 	b.parallax = parallax;
 
 	registry.colors.emplace(entity, vec3(darken, darken, darken));
 
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::BACKGROUND,
+		{TEXTURE_ASSET_ID::BACKGROUND,
 		 EFFECT_ASSET_ID::WALL_TEXTURE,
-		 GEOMETRY_BUFFER_ID::SPRITE });
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
 }
 
-Entity createCoin(RenderSystem* renderer, vec2 position)
+Entity createCoin(RenderSystem *renderer, vec2 position)
 {
 	auto entity = Entity();
 
-	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
-	InSpace& inspace = registry.inspaces.emplace(entity);
+	InSpace &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
 	inspace.position = position;
 	inspace.scale = vec2({50.f, 50.f});
 
-	Coin& coin = registry.coins.emplace(entity);
-	coin.base_y = position.y;  // Store the initial Y position as the base
+	Coin &coin = registry.coins.emplace(entity);
+	coin.base_y = position.y; // Store the initial Y position as the base
 
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::COIN,
+		{TEXTURE_ASSET_ID::COIN,
 		 EFFECT_ASSET_ID::TEXTURED,
-		 GEOMETRY_BUFFER_ID::SPRITE });
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
 }
 
-Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit)
+Entity createBat(RenderSystem *renderer, vec2 start, vec2 end, vec2 hit)
 {
 	// Reserve en entity
 	auto entity = Entity();
@@ -547,44 +552,43 @@ Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit)
 	terrain.bottomRight = {start.x + (std::abs(CRAB_WIDTH) / 2), start.y + (std::abs(CRAB_HEIGHT) / 2)};
 	terrain.upLeft = {start.x - (std::abs(CRAB_WIDTH) / 2), start.y - (std::abs(CRAB_HEIGHT) / 2)};
 
-	Bat& bat = registry.bats.emplace(entity);
-    bat.a = start;
-    bat.b = end;
-    bat.c = hit;
+	Bat &bat = registry.bats.emplace(entity);
+	bat.a = start;
+	bat.b = end;
+	bat.c = hit;
 
 	// Setting initial values, scale is negative to make it face the opposite way
 	is.scale = vec2({CRAB_WIDTH, CRAB_HEIGHT});
 
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::BAT_1,
+		{TEXTURE_ASSET_ID::BAT_1,
 		 EFFECT_ASSET_ID::TEXTURED,
-		 GEOMETRY_BUFFER_ID::SPRITE });
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
-	auto& anim = registry.animations.emplace(entity);
-	anim.frames = { TEXTURE_ASSET_ID::BAT_1,
-					TEXTURE_ASSET_ID::BAT_2 };
+	auto &anim = registry.animations.emplace(entity);
+	anim.frames = {TEXTURE_ASSET_ID::BAT_1,
+				   TEXTURE_ASSET_ID::BAT_2};
 
 	anim.frame_duration_ms = 150.f;
 	anim.timer_ms = 0.f;
 	anim.current_frame = 0;
 	anim.looping = true;
 
-
-	CMesh& cm = registry.meshes.emplace(entity);
+	CMesh &cm = registry.meshes.emplace(entity);
 	cm.triangles = loadMesh(mesh_path("bat.obj"));
 
-	//std::cout << cm.triangles.size() << std::endl;
+	// std::cout << cm.triangles.size() << std::endl;
 
 	return entity;
 }
 
-Entity createText(const std::string& content, float scale, vec2 position, vec3 color)
+Entity createText(const std::string &content, float scale, vec2 position, vec3 color)
 {
 	auto entity = Entity();
 
 	// create a Text component
-	Text& text = registry.texts.emplace(entity);
+	Text &text = registry.texts.emplace(entity);
 	text.content = content;
 	text.scale = scale;
 	text.position = position;
@@ -593,3 +597,24 @@ Entity createText(const std::string& content, float scale, vec2 position, vec3 c
 	return entity;
 }
 
+Entity createDeathPit(RenderSystem *renderer)
+{
+	auto entity = Entity();
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+	auto &inspace = registry.inspaces.emplace(entity);
+	auto &deathpit = registry.deathPits.emplace(entity);
+
+	float height = window_height_px * 2;
+
+	inspace.position = {window_width_px / 2, 1500};
+	inspace.scale = vec2({(float)window_width_px, height});
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::DEATHPIT,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}

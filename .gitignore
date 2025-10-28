@@ -7,3 +7,5 @@ game/*.o
 
 game/salmon
 game/ext/project_path.hpp
+
+.vscode/

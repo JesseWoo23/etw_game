@@ -11,6 +11,7 @@
 #include "world_system.hpp"
 #include "ai_system.hpp"
 #include "animation_system.hpp"
+#include "camera_system.hpp"
 
 using Clock = std::chrono::high_resolution_clock;
 
@@ -23,10 +24,12 @@ int main()
 	PhysicsSystem physics;
 	AISystem ai;
 	AnimationSystem animation;
+	CameraSystem camera;
 
 	// Initializing window
-	GLFWwindow* window = world.create_window();
-	if (!window) {
+	GLFWwindow *window = world.create_window();
+	if (!window)
+	{
 		// Time to read the error message
 		printf("Press any key to exit");
 		getchar();
@@ -44,7 +47,8 @@ int main()
 	float timePassed = 0.0f;
 	float fixedTime = 4;
 
-	while (!world.is_over()) {
+	while (!world.is_over())
+	{
 		// Processes system messages, if this wasn't present the window would become unresponsive
 		glfwPollEvents();
 
@@ -54,19 +58,21 @@ int main()
 			(float)(std::chrono::duration_cast<std::chrono::microseconds>(now - t)).count() / 1000;
 		t = now;
 
-		if (!isPaused) {
+		if (!isPaused)
+		{
 			timePassed += elapsed_ms;
-			while (timePassed >= fixedTime) {
+			while (timePassed >= fixedTime)
+			{
 				world.step(fixedTime);
 				ai.step(fixedTime);
 				physics.step(fixedTime);
 				world.handle_collisions();
+				camera.step(fixedTime);
 				animation.step(fixedTime);
 				timePassed -= fixedTime;
 			}
 		}
 		renderer.draw();
-
 	}
 
 	return EXIT_SUCCESS;

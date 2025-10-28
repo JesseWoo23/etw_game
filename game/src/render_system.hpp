@@ -12,17 +12,19 @@
 #include <../ext/freetype/include/freetype/freetype.h>
 #include <map>
 
-struct Character {
-	unsigned int    TextureID;  // ID handle of the glyph texture
-	glm::ivec2      Size;       // Size of glyph
-	glm::ivec2      Bearing;    // Offset from baseline to left/top of glyph
-	unsigned int    Advance;    // Horizontal offset to advance to next glyph
-	char 			character;
+struct Character
+{
+	unsigned int TextureID; // ID handle of the glyph texture
+	glm::ivec2 Size;		// Size of glyph
+	glm::ivec2 Bearing;		// Offset from baseline to left/top of glyph
+	unsigned int Advance;	// Horizontal offset to advance to next glyph
+	char character;
 };
 
 // System responsible for setting up OpenGL and for rendering all the
 // visual entities in the game
-class RenderSystem {
+class RenderSystem
+{
 	/**
 	 * The following arrays store the assets the game will use. They are loaded
 	 * at initialization and are assumed to not be modified by the render loop.
@@ -35,17 +37,16 @@ class RenderSystem {
 
 	// Make sure these paths remain in sync with the associated enumerators.
 	// Associated id with .obj path
-	const std::vector < std::pair<GEOMETRY_BUFFER_ID, std::string>> mesh_paths =
-	{	
-		std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::TERRAIN, mesh_path("block.obj"))
-		  // specify meshes of other assets here
+	const std::vector<std::pair<GEOMETRY_BUFFER_ID, std::string>> mesh_paths =
+		{
+			std::pair<GEOMETRY_BUFFER_ID, std::string>(GEOMETRY_BUFFER_ID::TERRAIN, mesh_path("block.obj"))
+			// specify meshes of other assets here
 	};
 
 	const std::array<std::string, 3> wall_paths = {
 		textures_path("dungeon_wall.png"),
 		textures_path("door.png"),
-		textures_path("dungeon_backwall.png")
-	};
+		textures_path("dungeon_backwall.png")};
 
 	// Make sure these paths remain in sync with the associated enumerators.
 	const std::array<std::string, texture_count> texture_paths = {
@@ -54,7 +55,7 @@ class RenderSystem {
 		textures_path("key.png"),
 		textures_path("green_fish.png"), // placeholder for gate, will use colored geometry
 		textures_path("pause.png"),
-    textures_path("button.png"),
+		textures_path("button.png"),
 		textures_path("player_idle.png"),
 		textures_path("player_run1.png"),
 		textures_path("player_run2.png"),
@@ -68,6 +69,7 @@ class RenderSystem {
 		textures_path("coin.png"),
 		textures_path("bat1.png"),
 		textures_path("bat2.png"),
+		textures_path("deathpit.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -76,8 +78,7 @@ class RenderSystem {
 		shader_path("coloured"),
 		shader_path("textured"),
 		shader_path("water"),
-        shader_path("wall_texture")
-    };
+		shader_path("wall_texture")};
 
 	std::array<GLuint, geometry_count> vertex_buffers;
 	std::array<GLuint, geometry_count> index_buffers;
@@ -85,7 +86,7 @@ class RenderSystem {
 
 public:
 	// Initialize the window
-	bool init(GLFWwindow* window);
+	bool init(GLFWwindow *window);
 
 	template <class T>
 	void bindVBOandIBO(GEOMETRY_BUFFER_ID gid, std::vector<T> vertices, std::vector<uint16_t> indices);
@@ -95,7 +96,7 @@ public:
 	void initializeGlEffects();
 
 	void initializeGlMeshes();
-	Mesh& getMesh(GEOMETRY_BUFFER_ID id) { return meshes[(int)id]; };
+	Mesh &getMesh(GEOMETRY_BUFFER_ID id) { return meshes[(int)id]; };
 
 	void initializeGlGeometryBuffers();
 	// Initialize the screen texture used as intermediate render target
@@ -103,7 +104,7 @@ public:
 	// shader
 	bool initScreenTexture();
 
-	bool fontInit(const std::string& font_filename, unsigned int font_default_size);
+	bool fontInit(const std::string &font_filename, unsigned int font_default_size);
 
 	// Destroy resources associated to one or all entities created by the system
 	~RenderSystem();
@@ -113,15 +114,15 @@ public:
 
 	mat3 createProjectionMatrix();
 
-	void renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
+	void renderText(std::string text, float x, float y, float scale, const glm::vec3 &color, const glm::mat4 &trans);
 
 private:
 	// Internal drawing functions for each entity type
-	void drawTexturedMesh(Entity entity, const mat3& projection);
+	void drawTexturedMesh(Entity entity, const mat3 &projection);
 	void drawToScreen();
 
 	// Window handle
-	GLFWwindow* window;
+	GLFWwindow *window;
 
 	// Screen texture handles
 	GLuint frame_buffer;
@@ -138,14 +139,14 @@ private:
 	GLuint m_default_VAO;
 
 	Entity screen_state_entity;
-	
-	//FPS Counter Init
+
+	// FPS Counter Init
 	double lastTime = 0.0;
-    int frameCount = 0;
-    double fps = 0.0;
+	int frameCount = 0;
+	double fps = 0.0;
 };
 
 bool loadEffectFromFile(
-	const std::string& vs_path, const std::string& fs_path, GLuint& out_program);
+	const std::string &vs_path, const std::string &fs_path, GLuint &out_program);
 
-std::string readShaderFile(const std::string& filename);
+std::string readShaderFile(const std::string &filename);
