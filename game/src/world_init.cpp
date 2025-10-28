@@ -59,7 +59,7 @@ Entity createRocket(RenderSystem *renderer, vec2 start, float end, float acceler
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	auto &motion = registry.motions.emplace(entity);
-	motion.velocity = {0, 0};
+	motion.velocity = {0, -up_speed};
 
 	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
@@ -71,10 +71,10 @@ Entity createRocket(RenderSystem *renderer, vec2 start, float end, float acceler
 	terrain.upLeft = {start.x, start.y};
 
 	auto &rocket = registry.rockets.emplace(entity);
-    rocket.start_x = start.x;
-    rocket.end_x = end;
+    rocket.start_y = start.y;
+    rocket.end_y = end;
     rocket.acceleration = acceleration;
-    rocket.up_speed = up_speed;
+    rocket.up_speed = -up_speed;
     rocket.down_speed = down_speed;
 
 	registry.renderRequests.insert(

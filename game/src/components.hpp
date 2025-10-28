@@ -104,6 +104,7 @@ struct Player
 	bool is_wall_sliding = false;
 	bool is_wall_jumping = false;
 	Motion *moving_platform = nullptr;
+    bool is_rocket_platform = false;
 	bool has_key = false;
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
 	bool on_door = false;
@@ -205,8 +206,8 @@ struct Crab
 struct Rocket
 {
 
-    float start_x;
-    float end_x;
+    float start_y;
+    float end_y;
     float acceleration;
     float up_speed;
     float down_speed;

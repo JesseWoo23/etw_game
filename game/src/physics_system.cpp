@@ -178,7 +178,6 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
                 motion.velocity = (tangent / tangent_length) * speed;
             }
         }
-
 		vec2 move = motion.velocity * step_seconds;
 
 		/*if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
@@ -334,6 +333,7 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 
 	for (int i = 0; i < registry.players.components.size(); i++) {
 		registry.players.components[i].moving_platform = nullptr;
+        registry.players.components[i].is_rocket_platform = false; 
 	}
 }
 
