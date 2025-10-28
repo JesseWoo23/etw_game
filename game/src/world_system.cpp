@@ -372,12 +372,13 @@ void WorldSystem::restart_game() {
 	//createTerrain(renderer, { 200, 570 }, { 250, 670 });
 	//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
 	createAggroCrab(renderer, vec2(600, 635));
-  createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
+    createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
 
   // Locked gate and key
 	//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
 	//createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
 	createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
+	createRocket(renderer, { 800, 600 }, { 800, 400 });
 
 	// Platforming section
 	createTerrain(renderer, { 1000, 225 }, { 1025, 350 });

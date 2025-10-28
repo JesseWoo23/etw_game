@@ -50,31 +50,29 @@ std::vector<Triangle> loadMesh(std::string obj_path) {
 	return triangles;
 }
 
-Entity createFish(RenderSystem *renderer, vec2 position)
+Entity createRocket(RenderSystem *renderer, vec2 start, vec2 end)
 {
 	// Reserve en entity
 	auto entity = Entity();
 
-	// Store a reference to the potentially re-used mesh object
 	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
-	// Initialize the position, scale, and physics components
 	auto &motion = registry.motions.emplace(entity);
 	motion.velocity = {0, 1};
 
 	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
-	inspace.position = position;
+	inspace.position = start;
 	inspace.angle = 0.f;
 	motion.velocity = {0, 0};
 
 	// Setting initial values, scale is negative to make it face the opposite way
-	inspace.scale = vec2({-FISH_BB_WIDTH, FISH_BB_HEIGHT});
+	inspace.scale = vec2({-ROCKET_WIDTH, ROCKET_HEIGHT});
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::FISH,
+		{TEXTURE_ASSET_ID::ROCKET,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
 

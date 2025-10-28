@@ -13,6 +13,8 @@ const float FISH_BB_WIDTH = 0.6f * 165.f;
 const float FISH_BB_HEIGHT = 0.6f * 165.f;
 const float CRAB_WIDTH = 120.0f;
 const float CRAB_HEIGHT = 60.0f;
+const float ROCKET_WIDTH = 120.0f;
+const float ROCKET_HEIGHT = 30.0f;
 const float DOOR_WIDTH = 100.0f;
 const float DOOR_HEIGHT = 100.0f;
 
@@ -33,3 +35,4 @@ Entity createBackground(RenderSystem* renderer, float parallax, float darken, fl
 Entity createCoin(RenderSystem* renderer, vec2 position);
 Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit);
 Entity createText(const std::string& content, float scale, glm::vec2 position, glm::vec3 color);
+Entity createRocket(RenderSystem *renderer, vec2 start, vec2 end);

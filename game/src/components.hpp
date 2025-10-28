@@ -49,7 +49,8 @@ enum class TEXTURE_ASSET_ID
 	COIN = 16,
 	BAT_1 = 17,
 	BAT_2 = 18,
-	TEXTURE_COUNT = BAT_2 + 1
+	ROCKET = 19,
+	TEXTURE_COUNT = ROCKET + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -197,6 +198,11 @@ struct Debug
 extern Debug debugging;
 
 struct Crab
+{
+
+};
+
+struct Rocket
 {
 
 };

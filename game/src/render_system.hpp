@@ -68,6 +68,7 @@ class RenderSystem {
 		textures_path("coin.png"),
 		textures_path("bat1.png"),
 		textures_path("bat2.png"),
+		textures_path("rocket.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
