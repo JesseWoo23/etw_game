@@ -4,9 +4,31 @@
 #include "components.hpp"
 #include <algorithm>
 #include <iostream>
+#include <cmath>
+
+/**
+ * Hermite interpolation between two points with tangents
+ */
+float hermite(float t, float p0, float m0, float p1, float m1)
+{
+	float t2 = t * t;
+	float t3 = t2 * t;
+
+	// Hermite basis functions
+	float h00 = 2.0f * t3 - 3.0f * t2 + 1.0f;   // (2t³ - 3t² + 1)
+	float h10 = t3 - 2.0f * t2 + t;             // (t³ - 2t² + t)
+	float h01 = -2.0f * t3 + 3.0f * t2;         // (-2t³ + 3t²)
+	float h11 = t3 - t2;                        // (t³ - t²)
+
+	return h00 * p0 + h10 * m0 + h01 * p1 + h11 * m1;
+}
 
 void updatePlayer(float dt) 
 {
+	if (registry.players.entities.size() == 0) {
+		return;
+	}
+	
 	Entity e = registry.players.entities[0];
 	Player &p = registry.players.components[0];
 
@@ -74,50 +96,92 @@ void updatePlayer(float dt)
 	}
 }
 
-void updateCrabs(float dt)
+void updateEnemies(float dt)
 {
-	for (Entity e : registry.crabs.entities) {
-		if (!registry.animations.has(e) || !registry.inspaces.has(e)) {
-			return;
-		}
+    for (auto group : {registry.crabs.entities, registry.bats.entities}) {
+        for (Entity e : group) {
+            if (!registry.animations.has(e) || !registry.inspaces.has(e)) {
+				continue;
+            }
 
-		RenderRequest& rr = registry.renderRequests.get(e);
-		InSpace& is = registry.inspaces.get(e);
-		Motion& m = registry.motions.get(e);
+            RenderRequest& rr = registry.renderRequests.get(e);
+            InSpace& is = registry.inspaces.get(e);
+            Motion& m = registry.motions.get(e);
 
-		// flip sprite based on facing (moving left -> negative scale.x)
-		float base_scale = std::abs(is.scale.x);
-		if (m.velocity.x > 0)
-			is.scale.x = base_scale;
-		else if (m.velocity.x < 0)
-			is.scale.x = -base_scale;
+            // flip sprite based on facing (moving left -> negative scale.x)
+            float base_scale = std::abs(is.scale.x);
+            if (m.velocity.x > 0)
+                is.scale.x = base_scale;
+            else if (m.velocity.x < 0)
+                is.scale.x = -base_scale;
 
-		// If there's an animation component and player should run, advance it.
-		if (registry.animations.has(e))
-		{
-			Animation& anim = registry.animations.get(e);
+            // If there's an animation component and player should run, advance it.
+            if (registry.animations.has(e))
+            {
+                Animation& anim = registry.animations.get(e);
 
-			anim.timer_ms += dt;
-			if (anim.timer_ms >= anim.frame_duration_ms)
-			{
-				anim.timer_ms -= anim.frame_duration_ms;
-				anim.current_frame++;
-				if (anim.current_frame >= (int)anim.frames.size())
-				{
-					if (anim.looping)
-						anim.current_frame = 0;
-					else
-						anim.current_frame = (int)anim.frames.size() - 1;
-				}
-			}
-			rr.used_texture = anim.frames[anim.current_frame];
-			return;
-		}
-	}
+                anim.timer_ms += dt;
+                if (anim.timer_ms >= anim.frame_duration_ms)
+                {
+                    anim.timer_ms -= anim.frame_duration_ms;
+                    anim.current_frame++;
+                    if (anim.current_frame >= (int)anim.frames.size())
+                    {
+                        if (anim.looping)
+                            anim.current_frame = 0;
+                        else
+                            anim.current_frame = (int)anim.frames.size() - 1;
+                    }
+                }
+                rr.used_texture = anim.frames[anim.current_frame];
+            }
+        }
+    }
+
+	return;
 }
 
-void AnimationSystem::step(float dt) 
+void updateCoins(float dt) {
+	for (Entity e : registry.coins.entities) {
+		if (!registry.coins.has(e) || !registry.inspaces.has(e)) {
+			continue;
+		}
+
+		Coin& coin = registry.coins.get(e);
+		InSpace& inspace = registry.inspaces.get(e);
+
+		// Update time and wrap around for looping
+		coin.time += dt;
+		if (coin.time >= coin.duration) {
+			coin.time = fmod(coin.time, coin.duration);
+		}
+
+		// Normalize time to [0, 1]
+		float t = coin.time / coin.duration;
+
+		// Determine which segment we're in and interpolate
+		float y_offset = 0.0f;
+
+		if (t < 0.5f) {
+			// Segment 0: interpolate from p0 to p1 (bottom to top)
+			float local_t = t / 0.5f; // normalize to [0, 1]
+			y_offset = hermite(local_t, coin.p0.y, coin.m0.y, coin.p1.y, coin.m1.y);
+		} else {
+			// Segment 1: interpolate from p1 to p2 (top to bottom)
+			float local_t = (t - 0.5f) / 0.5f; // normalize to [0, 1]
+			y_offset = hermite(local_t, coin.p1.y, coin.m1.y, coin.p2.y, coin.m2.y);
+		}
+
+		// Apply the offset to the position
+		inspace.position.y = coin.base_y + (y_offset * coin.amplitude);
+	}
+
+	return;
+}
+
+void AnimationSystem::step(float dt)
 {
 	updatePlayer(dt);
-	updateCrabs(dt);
+	updateEnemies(dt);
+	updateCoins(dt);
 }

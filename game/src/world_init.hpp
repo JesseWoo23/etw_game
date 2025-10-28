@@ -16,7 +16,7 @@ const float CRAB_HEIGHT = 60.0f;
 const float DOOR_WIDTH = 100.0f;
 const float DOOR_HEIGHT = 100.0f;
 
-Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 color, float open_speed, float close_speed);
+Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed);
 Entity createFish(RenderSystem *renderer, vec2 position);
 Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br);
 Entity createKillerBrick(RenderSystem *renderer, vec2 ul, vec2 br);
@@ -30,3 +30,6 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position);
 Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int next_level, int door_id);
 Entity createAggroCrab(RenderSystem* renderer, vec2 position);
 Entity createBackground(RenderSystem* renderer, float parallax, float darken, float height, float width);
+Entity createCoin(RenderSystem* renderer, vec2 position);
+Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit);
+Entity createText(const std::string& content, float scale, glm::vec2 position, glm::vec3 color);

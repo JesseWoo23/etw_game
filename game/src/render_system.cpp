@@ -21,8 +21,9 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	// of transformations
 
 	assert(registry.renderRequests.has(entity));
-	const RenderRequest &render_request = registry.renderRequests.get(entity);
 
+	const RenderRequest &render_request = registry.renderRequests.get(entity);
+	
 	const GLuint used_effect_enum = (GLuint)render_request.used_effect;
 	assert(used_effect_enum != (GLuint)EFFECT_ASSET_ID::EFFECT_COUNT);
 	const GLuint program = (GLuint)effects[used_effect_enum];
@@ -66,6 +67,7 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 		gl_has_errors();
 
 		assert(registry.renderRequests.has(entity));
+		
 		GLuint texture_id =
 			texture_gl_handles[(GLuint)registry.renderRequests.get(entity).used_texture];
 
@@ -153,6 +155,68 @@ void RenderSystem::drawTexturedMesh(Entity entity,
 	// Drawing of num_indices/3 triangles specified in the index buffer
 	glDrawElements(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr);
 	gl_has_errors();
+}
+
+void RenderSystem::renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans)
+{
+	// Enable blending for text rendering
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	glUseProgram(m_font_shaderProgram);
+
+	// Set the texture sampler to use texture unit 0
+	GLint text_sampler_location = glGetUniformLocation(m_font_shaderProgram, "text");
+	glUniform1i(text_sampler_location, 0);
+
+	GLint textColor_location = glGetUniformLocation(m_font_shaderProgram, "textColor");
+	glUniform3f(textColor_location, color.x, color.y, color.z);
+
+	GLint transform_location = glGetUniformLocation(m_font_shaderProgram, "transform");
+	glUniformMatrix4fv(transform_location, 1, GL_FALSE, glm::value_ptr(trans));
+
+	glActiveTexture(GL_TEXTURE0);
+	glBindVertexArray(m_font_VAO);
+
+	// iterate through all characters
+	std::string::const_iterator c;
+	for (c = text.begin(); c != text.end(); c++)
+	{
+		Character ch = m_ftCharacters[*c];
+
+		float xpos = x + ch.Bearing.x * scale;
+		float ypos = y - (ch.Size.y - ch.Bearing.y) * scale;
+
+		float w = ch.Size.x * scale;
+		float h = ch.Size.y * scale;
+		// update VBO for each character
+		float vertices[6][4] = {
+			{ xpos,     ypos + h,   0.0f, 0.0f },
+			{ xpos,     ypos,       0.0f, 1.0f },
+			{ xpos + w, ypos,       1.0f, 1.0f },
+
+			{ xpos,     ypos + h,   0.0f, 0.0f },
+			{ xpos + w, ypos,       1.0f, 1.0f },
+			{ xpos + w, ypos + h,   1.0f, 0.0f }
+		};
+
+		// render glyph texture over quad
+		glBindTexture(GL_TEXTURE_2D, ch.TextureID);
+
+		// update content of VBO memory
+		glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+
+		// render quad
+		glDrawArrays(GL_TRIANGLES, 0, 6);
+
+		// not advance cursors for next glyph (note that advance is number of 1/64 pixels)
+		x += (ch.Advance >> 6) * scale; // bitshift by 6 to get value in pixels (2^6 = 64)
+	}
+
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindVertexArray(m_default_VAO);
+	glBindTexture(GL_TEXTURE_2D, 0);
 }
 
 // draw the intermediate texture to the screen, with some distortion to simulate
@@ -263,6 +327,18 @@ void RenderSystem::draw()
 		// Option A: show in window title
 		std::string title = "Escape the Wizard | FPS: " + std::to_string(int(fps));
 		glfwSetWindowTitle(window, title.c_str());
+
+		// Option B: render as text
+		// Call renderText() function here
+	}
+
+	glm::mat4 trans = glm::mat4(1.0f);
+	for (Entity e : registry.texts.entities) {
+		if (!registry.texts.has(e)) {
+			continue;
+		}
+		Text& text = registry.texts.get(e);
+		renderText(text.content, text.position.x, text.position.y, text.scale, text.color, trans);
 	}
 
 	// flicker-free display with a double buffer

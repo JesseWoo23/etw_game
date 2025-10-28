@@ -51,6 +51,8 @@ private:
 	// restart level
 	void restart_game();
 
+	void switch_level(int level_number);
+
 	// OpenGL window handle
 	GLFWwindow *window;
 
@@ -58,6 +60,9 @@ private:
 	RenderSystem *renderer;
 	Entity player;
 	Entity camera;
+
+	// text
+	Entity score_text;
 
 	// music references
 	Mix_Music *background_music;

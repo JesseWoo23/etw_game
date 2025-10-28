@@ -2,6 +2,54 @@
 #include "tiny_ecs_registry.hpp"
 #include <iostream>
 
+std::vector<Triangle> loadMesh(std::string obj_path) {
+	std::vector<vec3> vertices;
+	std::vector<Triangle> triangles;
+
+	FILE* file = fopen(obj_path.c_str(), "r");
+	if (file == NULL) {
+		std::cerr << "Impossible to open the file ! Are you in the right path ? See Tutorial 1 for details" << std::endl;
+		getchar();
+		return triangles;
+	}
+
+	std::string line;
+
+	while (1) {
+		char lineHeader[128];
+		// read the first word of the line
+		int res = fscanf(file, "%s", lineHeader);
+		if (res == EOF)
+			break;
+
+		if (strcmp(lineHeader, "v") == 0) {
+			vec3 vertex;
+			int matches = fscanf(file, "%f %f %f\n", &vertex.x, &vertex.y, &vertex.z);
+			vertices.push_back(vertex);
+		}
+		else if (strcmp(lineHeader, "f") == 0) {
+			std::string vertex1, vertex2, vertex3;
+			unsigned int vertexIndex[3], normalIndex[3], uvIndex[3];
+
+			int matches = fscanf(file, "%d %d %d\n", &vertexIndex[0], &vertexIndex[1], &vertexIndex[2]);
+
+			Triangle t;
+			t.v0 = vertices[vertexIndex[0]];
+			t.v1 = vertices[vertexIndex[1]];
+			t.v2 = vertices[vertexIndex[2]];
+
+			triangles.push_back(t);
+		}
+		else {
+			// Probably a comment, eat up the rest of the line
+			char stupidBuffer[1000];
+			fgets(stupidBuffer, 1000, file);
+		}
+	}
+	fclose(file);
+	return triangles;
+}
+
 Entity createFish(RenderSystem *renderer, vec2 position)
 {
 	// Reserve en entity
@@ -102,7 +150,7 @@ Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br)
 
 	return entity;
 }
-
+// door_id should be unique per door, only 2 door_id UNLESS we want trap levels 
 Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int next_level, int door_id ) // can also be int for level number
 {
 	// Reserve en entity
@@ -170,6 +218,10 @@ Entity createCrab(RenderSystem *renderer, vec2 position)
 		 EFFECT_ASSET_ID::COLOURED,
 		 GEOMETRY_BUFFER_ID::TERRAIN});
 
+	CMesh& cm = registry.meshes.emplace(entity);
+
+	cm.triangles = loadMesh(mesh_path("crab.obj"));
+
 	return entity;
 }
 
@@ -216,6 +268,10 @@ Entity createAggroCrab(RenderSystem* renderer, vec2 position)
 	anim.timer_ms = 0.f;
 	anim.current_frame = 0;
 	anim.looping = true;
+
+	CMesh& cm = registry.meshes.emplace(entity);
+
+	cm.triangles = loadMesh(mesh_path("crab.obj"));
 
 	return entity;
 }
@@ -329,7 +385,7 @@ Entity createButton(RenderSystem *renderer, vec2 position, int id, vec3 color)
 }
 
 
-Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 color, float open_speed, float close_speed)
+Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed)
 {
 	auto entity = Entity();
 
@@ -346,7 +402,7 @@ Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 col
 
 	auto &door = registry.doors.emplace(entity);
 	door.is_locked = true;
-	door.button_id = key_id;
+	door.button_id = button_id;
     door.open_speed = open_speed;
     door.close_speed = close_speed;
     door.midY = midY;
@@ -412,12 +468,6 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 	inspace.angle = 0.f;
 	inspace.scale = vec2({GLOBAL_PIXEL_SCALE, GLOBAL_PIXEL_SCALE});
 
-	registry.renderRequests.insert(
-		entity,
-		{ TEXTURE_ASSET_ID::PAUSE,
-		 EFFECT_ASSET_ID::TEXTURED,
-		 GEOMETRY_BUFFER_ID::SPRITE });
-
 	registry.pauseScreens.emplace(entity);
 
 	return entity;
@@ -448,3 +498,98 @@ Entity createBackground(RenderSystem* renderer, float parallax, float darken, fl
 
 	return entity;
 }
+
+Entity createCoin(RenderSystem* renderer, vec2 position)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = position;
+	inspace.scale = vec2({50.f, 50.f});
+
+	Coin& coin = registry.coins.emplace(entity);
+	coin.base_y = position.y;  // Store the initial Y position as the base
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::COIN,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity;
+}
+
+Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit)
+{
+	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+	auto &c = registry.colors.emplace(entity);
+	c.r = 1.0f;
+	c.g = 0;
+	c.b = 0;
+
+	// Initialize the position, scale, and physics components
+	auto &motion = registry.motions.emplace(entity);
+	auto &is = registry.inspaces.emplace(entity);
+	is.angle = 0.f;
+	motion.velocity = {-80, 0};
+	is.position = start;
+
+	auto &terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = {start.x + (std::abs(CRAB_WIDTH) / 2), start.y + (std::abs(CRAB_HEIGHT) / 2)};
+	terrain.upLeft = {start.x - (std::abs(CRAB_WIDTH) / 2), start.y - (std::abs(CRAB_HEIGHT) / 2)};
+
+	Bat& bat = registry.bats.emplace(entity);
+    bat.a = start;
+    bat.b = end;
+    bat.c = hit;
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	is.scale = vec2({CRAB_WIDTH, CRAB_HEIGHT});
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::BAT_1,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::BAT_1,
+					TEXTURE_ASSET_ID::BAT_2 };
+
+	anim.frame_duration_ms = 150.f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
+
+
+	CMesh& cm = registry.meshes.emplace(entity);
+	cm.triangles = loadMesh(mesh_path("bat.obj"));
+
+	//std::cout << cm.triangles.size() << std::endl;
+
+	return entity;
+}
+
+Entity createText(const std::string& content, float scale, vec2 position, vec3 color)
+{
+	auto entity = Entity();
+
+	// create a Text component
+	Text& text = registry.texts.emplace(entity);
+	text.content = content;
+	text.scale = scale;
+	text.position = position;
+	text.color = color;
+
+	return entity;
+}
+

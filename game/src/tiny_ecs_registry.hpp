@@ -25,6 +25,7 @@ public:
 	ComponentContainer<Terrain> terrains;
 	ComponentContainer<Key> keys;
 	ComponentContainer<Gate> gates;
+	ComponentContainer<Bat> bats;
 	ComponentContainer<Door> doors;
 	ComponentContainer<ButtonComponent> buttons;
 	ComponentContainer<DeathTimer> deathtimers;
@@ -33,11 +34,15 @@ public:
 	ComponentContainer<Aggro> aggros;
 	ComponentContainer<Animation> animations;
 	ComponentContainer<Background> backgrounds;
+	ComponentContainer<Coin> coins;
+	ComponentContainer<Text> texts;
+	ComponentContainer<CMesh> meshes;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
 	{
+		registry_list.push_back(&bats);
 		registry_list.push_back(&motions);
 		registry_list.push_back(&collisions);
 		registry_list.push_back(&players);
@@ -58,12 +63,49 @@ public:
 		registry_list.push_back(&aggros);
 		registry_list.push_back(&animations);
 		registry_list.push_back(&backgrounds);
+		registry_list.push_back(&coins);
+		registry_list.push_back(&texts);
+		registry_list.push_back(&meshes);
 	}
 
 	void clear_all_components()
 	{
 		for (ContainerInterface *reg : registry_list)
 			reg->clear();
+	}
+
+	void clear_level_components() {
+		while (motions.entities.size() > 0)
+			remove_all_components_of(motions.entities.back());
+		while (terrains.entities.size() > 0)
+			remove_all_components_of(terrains.entities.back());
+		while (inspaces.entities.size() > 0)
+			remove_all_components_of(inspaces.entities.back());
+
+		crabs.clear();
+		doors.clear();
+		/* motions.clear();
+		collisions.clear();
+		players.clear();
+		deadlys.clear();
+		crabs.clear();
+		//inspaces.clear();
+		terrains.clear();
+		keys.clear();
+		gates.clear();
+		doors.clear();
+		buttons.clear();
+		levelDoors.clear();
+		aggros.clear();
+		animations.clear();
+		backgrounds.clear();
+		camera.clear();
+		deathtimers.clear();
+		//pauseScreens.clear();
+		//debugComponents.clear();
+		//colors.clear();
+		//renderRequests.clear();
+		meshPtrs.clear(); */
 	}
 
 	void list_all_components()

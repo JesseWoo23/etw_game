@@ -15,6 +15,8 @@
 #include <glm/ext/vector_int2.hpp>  // ivec2
 #include <glm/vec3.hpp>             // vec3
 #include <glm/mat3x3.hpp>           // mat3
+#include <glm/gtc/matrix_transform.hpp> // glm::ortho
+#include <glm/gtc/type_ptr.hpp>     // glm::value_ptr
 using namespace glm;
 
 #include "tiny_ecs.hpp"
@@ -28,6 +30,7 @@ inline std::string shader_path(const std::string& name) {return std::string(PROJ
 inline std::string textures_path(const std::string& name) {return data_path() + "/textures/" + std::string(name);};
 inline std::string audio_path(const std::string& name) {return data_path() + "/audio/" + std::string(name);};
 inline std::string mesh_path(const std::string& name) {return data_path() + "/meshes/" + std::string(name);};
+inline std::string levels_path(const std::string& name) {return data_path() + "/levels/" + std::string(name);};
 
 const int window_width_px = 1280;
 const int window_height_px = 720;
