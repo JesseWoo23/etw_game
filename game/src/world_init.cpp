@@ -76,6 +76,7 @@ Entity createRocket(RenderSystem *renderer, vec2 start, float end, float acceler
     rocket.acceleration = acceleration;
     rocket.up_speed = -up_speed;
     rocket.down_speed = down_speed;
+    rocket.final_speed = -(((start.y - end) * acceleration) + up_speed) / 40;
 
 	registry.renderRequests.insert(
 		entity,

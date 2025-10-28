@@ -282,11 +282,9 @@ void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
                 Entity& player_entity = registry.players.entities[0];
                 Player& player = registry.players.get(player_entity);
                 InSpace& player_inspace = registry.inspaces.get(player_entity);
-                std::cout << player.is_rocket_platform<< std::endl;
                 if (player.is_rocket_platform) {
                     Motion& player_motion = registry.motions.get(player_entity);
-                    player_inspace.position.y -= 10;
-                    player_motion.velocity.y = rocket.up_speed;
+                    player_motion.velocity.y = rocket.final_speed;
                 }
                 inspace.position.y = rocket.end_y;
                 motion.velocity.y = rocket.down_speed;
@@ -407,12 +405,12 @@ void WorldSystem::restart_game() {
 	//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
 	//createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
 	createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
-	createRocket(renderer, { 400, 600 }, 400, 65, 50, 35);
+	createRocket(renderer, { 400, 600 }, 300, 65, 50, 35);
 
 	// Platforming section
 	createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
 	createTerrain(renderer, { 800, 200 }, { 1025, 225 });
-	createTerrain(renderer, { 425, 200 }, { 575, 225 });
+	//createTerrain(renderer, { 425, 200 }, { 575, 225 });
 	createTerrain(renderer, { 50, 200 }, { 200, 225 });
 
 

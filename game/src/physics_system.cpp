@@ -216,6 +216,7 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 				else 
 				{
 					inspace.position += p.moving_platform->velocity * step_seconds;
+                    //motion.velocity = p.moving_platform->velocity * step_seconds;
 			    }
 		    }
 

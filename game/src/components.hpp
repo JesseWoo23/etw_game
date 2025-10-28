@@ -211,6 +211,7 @@ struct Rocket
     float acceleration;
     float up_speed;
     float down_speed;
+    float final_speed;
 };
 
 struct Bat
