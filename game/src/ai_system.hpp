@@ -2,12 +2,15 @@
 
 #include <vector>
 #include <map>
+#include <memory>
+#include <iostream>
 
 #include "tiny_ecs_registry.hpp"
 #include "common.hpp"
 
 class AISystem
 {
+private:
 
 	bool blockLeft(Entity e);
 	bool blockRight(Entity e);
@@ -19,14 +22,14 @@ class AISystem
 	void turnRight(Entity e);
 	void changeXDir(Entity e);
 	void setSpeed(Entity e);
-	void noAction(Entity e);
 
 	enum class CONDITION {
 		BlockLeft = 1,
 		BlockRight = BlockLeft + 1,
 		AtLedge = BlockRight + 1,
 		SeePlayerRight = AtLedge + 1,
-		SeePlayerLeft = SeePlayerRight + 1
+		SeePlayerLeft = SeePlayerRight + 1,
+		NoCondition = SeePlayerLeft + 1
 	};
 
 	enum class ACTION {
@@ -41,33 +44,40 @@ class AISystem
 	std::map<ACTION, std::function<void(Entity)>> actionMap;
 
 	struct DecisionTree {
-		std::function<bool(Entity)> condition = nullptr;
-		std::function<void(Entity)> action = nullptr;
+		CONDITION condition = CONDITION::NoCondition;
+		ACTION action = ACTION::NoAction;
 
 		std::unique_ptr<DecisionTree> trueBranch = nullptr;
 		std::unique_ptr<DecisionTree> falseBranch = nullptr;
 
-		void traverse(Entity e) const {
-			if (condition) {
-				bool result = condition(e);
+		void evaluate(Entity e, 
+			const std::map<CONDITION, std::function<bool(Entity)>>& condMap,
+			const std::map<ACTION, std::function<void(Entity)>>& actMap) const {
+			if (condition != CONDITION::NoCondition) {
+				bool result = condMap.at(condition)(e);
+				std::cout << "Condition " << static_cast<int>(condition) << " = " << result << std::endl;
 				if (result && trueBranch) {
-					trueBranch->traverse(e);
+					trueBranch->evaluate(e, condMap, actMap);
 				}
 				else if (!result && falseBranch) {
-					falseBranch->traverse(e);
+					falseBranch->evaluate(e, condMap, actMap);
 				}
+
 			}
-			else if (action) {
-				action(e);
+			else if (action != ACTION::NoAction) {
+				actMap.at(action)(e);
+				//std::cout << (int) action << std::endl;
+				return;
 			}
 		}
 	};
 
-	DecisionTree AggroCrabTree;
-	std::unique_ptr<AISystem::DecisionTree> AISystem::makeCrabDecisionTree();
+	std::unique_ptr<AISystem::DecisionTree> AggroCrabTree;
+	std::unique_ptr<AISystem::DecisionTree> makeAggroCrabDecisionTree();
 
+	void enemyBehaviour(float elapsed_ms);
+	
 public:
 	void step(float elapsed_ms);
-
 	void init();
 };
