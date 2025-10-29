@@ -1,0 +1,484 @@
+[
+    {
+        "Terrain": {
+            "upLeft": [0, 670],
+            "bottomRight": [1280, 1000]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [0, -4000],
+            "bottomRight": [50, 670]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1230, -4000],
+            "bottomRight": [1280, 670]
+        }
+    },
+    {
+        "AggroCrab": {
+            "position": [600, 625]
+        }
+    }, 
+    {
+        "KillerBrick": {
+            "upLeft": [800, 600],
+            "bottomRight": [850, 650]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [300, 570],
+            "bottomRight": [500, 670]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [700, 500],
+            "bottomRight": [900, 525]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [875, 510],
+            "bottomRight": [900, 600]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1100, 425],
+            "bottomRight": [1230, 450]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [800, 200],
+            "bottomRight": [1000, 300]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [250, -100],
+            "bottomRight": [1300, 0]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [300, 300],
+            "bottomRight": [700, 325]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [275, 275],
+            "bottomRight": [300, 325]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [700, 275],
+            "bottomRight": [725, 325]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [50, 150],
+            "bottomRight": [250, 175]
+        }
+    },
+    {
+        "Key": {
+            "position": [520, 125],
+            "id": 20,
+            "color": [0.84, 0, 0.84]
+        }
+    },
+    {
+        "Gate": {
+            "upLeft": [50, -25],
+            "bottomRight": [250, 0],
+            "key_id": 20,
+            "color": [0.84, 0, 0.84]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [250, -400],
+            "bottomRight": [275, -100]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [650, -225],
+            "bottomRight": [725, -100]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [600, -650],
+            "bottomRight": [625, -400]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [600, -425],
+            "bottomRight": [1000, -400]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1000, -225],
+            "bottomRight": [1230, -200]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [50, -750],
+            "bottomRight": [625, -650]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [800, -750],
+            "bottomRight": [1230, -650]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [550, -900],
+            "bottomRight": [625, -750]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [600, -825],
+            "bottomRight": [625, -750]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [850, -1100],
+            "bottomRight": [1100, -900]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [850, -1275],
+            "bottomRight": [1230, -1250]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [550, -1175],
+            "bottomRight": [675, -1150]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [200, -1100],
+            "bottomRight": [450, -850]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [400, -1350],
+            "bottomRight": [450, -1100]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [425, -1150],
+            "bottomRight": [450, -1100]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [50, -1350],
+            "bottomRight": [300, -1325]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [425, -1350],
+            "bottomRight": [450, -1325]
+        }
+    },
+    {
+        "LevelDoor": {
+            "position": [1150, -1375],
+            "color": [0.5, 0.5, 0.5],
+            "next_level": 2,
+            "door_id": 3
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [50, -2000],
+            "bottomRight": [1280, -1600]
+        }
+    },
+    {
+        "Gate": {
+            "upLeft": [950, -1600],
+            "bottomRight": [1000, -1275],
+            "key_id": 5,
+            "color": [0, 1, 0]
+        }
+    },
+    {
+        "Gate": {
+            "upLeft": [200, -1600],
+            "bottomRight": [225, -1350],
+            "key_id": 10,
+            "color": [0, 0, 1]
+        }
+    },
+    {
+        "Key": {
+            "position": [125, -1450],
+            "id": 5,
+            "color": [0, 1, 0]
+        }
+    },
+    {
+        "Key": {
+            "position": [1165, -1000],
+            "id": 10,
+            "color": [0.1, 0.1, 1]
+        }
+    },
+    {
+        "Crab": {
+            "position": [550, -150]
+        }
+    },
+    {
+        "Crab": {
+            "position": [800, -150]
+        }
+    },
+    {
+        "Coin": {
+            "position": [587, -930]
+        }
+    },
+    {
+        "Coin": {
+            "position": [335, -1130]
+        }
+    },
+    {
+        "Coin": {
+            "position": [285, -1130]
+        }
+    },
+    {
+        "Coin": {
+            "position": [335, -780]
+        }
+    },
+    {
+        "Coin": {
+            "position": [285, -780]
+        }
+    },
+    {
+        "Coin": {
+            "position": [130, -1000]
+        }
+    },
+    {
+        "Coin": {
+            "position": [130, -950]
+        }
+    },
+    {
+        "Coin": {
+            "position": [925, -1130]
+        }
+    },
+    {
+        "Coin": {
+            "position": [975, -1130]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1025, -1130]
+        }
+    },
+    {
+        "Coin": {
+            "position": [850, -480]
+        }
+    },
+    {
+        "Coin": {
+            "position": [800, -480]
+        }
+    },
+    {
+        "Coin": {
+            "position": [750, -480]
+        }
+    }, 
+    {
+        "Coin": {
+            "position": [1200, -400]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1200, -350]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1200, -300]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1075, -130]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1125, -130]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1075, -170]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1125, -170]
+        }
+    },
+    {
+        "Coin": {
+            "position": [425, -550]
+        }
+    },
+    {
+        "Coin": {
+            "position": [475, -550]
+        }
+    },
+    {
+        "Coin": {
+            "position": [150, -200]
+        }
+    },
+    {
+        "Coin": {
+            "position": [150, -150]
+        }
+    },
+    {
+        "Coin": {
+            "position": [150, -250]
+        }
+    },
+    {
+        "Coin": {
+            "position": [150, -300]
+        }
+    },
+    {
+        "Coin": {
+            "position": [775, 470]
+        }
+    },
+    {
+        "Coin": {
+            "position": [825, 470]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1000, 640]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1050, 640]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1100, 640]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1150, 640]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1000, 590]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1050, 590]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1100, 590]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1150, 590]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1000, 640]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1050, 640]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1100, 640]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1200, 30]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1200, 80]
+        }
+    },
+    {
+        "Coin": {
+            "position": [900, 170]
+        }
+    },
+    {
+        "Coin": {
+            "position": [950, 170]
+        }
+    },
+    {
+        "Coin": {
+            "position": [850, 170]
+        }
+    }
+    
+    
+]
