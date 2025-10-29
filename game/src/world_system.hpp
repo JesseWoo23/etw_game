@@ -54,6 +54,8 @@ private:
 
 	void switch_level(int level_number);
 
+	void playMusic(int id);
+
 	// OpenGL window handle
 	GLFWwindow *window;
 
@@ -67,7 +69,8 @@ private:
 	Entity fps_text;
 
 	// music references
-	Mix_Music *background_music;
+	Mix_Music* calm_music;
+	Mix_Music* level_music;
 
 	// C++ random number generator
 	std::default_random_engine rng;
