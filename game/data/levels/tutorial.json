@@ -1,0 +1,50 @@
+[
+    {
+        "Terrain": {
+            "upLeft": [0, 770],
+            "bottomRight": [1280, 1000]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [0, -4000],
+            "bottomRight": [50, 770]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1230, -4000],
+            "bottomRight": [1280, 770]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [50, 450],
+            "bottomRight": [250, 475]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1030, 670],
+            "bottomRight": [1230, 770]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [500, 600],
+            "bottomRight": [750, 625]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [880, 450],
+            "bottomRight": [1050, 475]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [300, 525],
+            "bottomRight": [450, 550]
+        }
+    }
+]

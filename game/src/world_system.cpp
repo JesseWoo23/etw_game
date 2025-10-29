@@ -467,7 +467,7 @@ void WorldSystem::restart_game() {
 
 	// Level Door
 	createLevelDoor(renderer, vec2(900, 160), vec3(1.0f, 1.0f, 1.0f), 2, 2);
-	createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 1, 4);
+	createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 0, 4);
     // Button and Door
 	createButton(renderer, vec2(250, 665), 1, vec3(0.f, 0.84f, 0.f));
 	createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
@@ -554,13 +554,12 @@ void WorldSystem::switch_level(int level_number) {
 		registry.list_all_components();
 		break;
 		case 2:
-
-      playMusic(level);
+      		playMusic(level);
 			loadLevel(renderer, 2, levels_path("level_1.json"));
-			//createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-			//createTerrain(renderer, { 0, -100 }, { 50, 670 });
-			//createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-			//createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+			break;
+		case 0:
+			playMusic(level);
+			loadLevel(renderer, 0, levels_path("tutorial.json"));
 			break;
 	}
 }
