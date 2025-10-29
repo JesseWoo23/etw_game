@@ -116,9 +116,18 @@ Entity createKillerBrick(RenderSystem *renderer, vec2 ul, vec2 br)
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::TERRAIN});
+		{TEXTURE_ASSET_ID::HAZARD_1,
+		 EFFECT_ASSET_ID::WALL_TEXTURE,
+		 GEOMETRY_BUFFER_ID::SPRITE});
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::HAZARD_1,
+					TEXTURE_ASSET_ID::HAZARD_2,
+					TEXTURE_ASSET_ID::HAZARD_3 };
+	anim.frame_duration_ms = 300.0f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
 
 	return entity;
 }

@@ -141,6 +141,41 @@ void updateEnemies(float dt)
 	return;
 }
 
+void updateKillerBricks(float dt)
+{
+	for (Entity e : registry.deadlys.entities) {
+		if (!registry.animations.has(e) || !registry.inspaces.has(e)) {
+			continue;
+		}
+
+		RenderRequest& rr = registry.renderRequests.get(e);
+		InSpace& is = registry.inspaces.get(e);
+
+
+		if (registry.animations.has(e))
+		{
+			Animation& anim = registry.animations.get(e);
+
+			anim.timer_ms += dt;
+			if (anim.timer_ms >= anim.frame_duration_ms)
+			{
+				anim.timer_ms -= anim.frame_duration_ms;
+				anim.current_frame++;
+				if (anim.current_frame >= (int)anim.frames.size())
+				{
+					if (anim.looping)
+						anim.current_frame = 0;
+					else
+						anim.current_frame = (int)anim.frames.size() - 1;
+				}
+			}
+			rr.used_texture = anim.frames[anim.current_frame];
+		}
+	}
+
+	return;
+}
+
 void updateCoins(float dt) {
 	for (Entity e : registry.coins.entities) {
 		if (!registry.coins.has(e) || !registry.inspaces.has(e)) {
@@ -184,4 +219,5 @@ void AnimationSystem::step(float dt)
 	updatePlayer(dt);
 	updateEnemies(dt);
 	updateCoins(dt);
+	updateKillerBricks(dt);
 }

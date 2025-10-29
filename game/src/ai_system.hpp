@@ -21,7 +21,6 @@ private:
 	void turnLeft(Entity e);
 	void turnRight(Entity e);
 	void changeXDir(Entity e);
-	void setSpeed(Entity e);
 
 	enum class CONDITION {
 		BlockLeft = 1,
@@ -36,8 +35,7 @@ private:
 		TurnLeft = 1,
 		TurnRight = TurnLeft + 1,
 		ChangeXDir = TurnRight + 1,
-		SetSpeed = ChangeXDir + 1,
-		NoAction = SetSpeed + 1
+		NoAction = ChangeXDir + 1
 	};
 
 	std::map<CONDITION, std::function<bool(Entity)>> conditionMap;

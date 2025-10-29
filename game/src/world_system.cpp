@@ -462,7 +462,9 @@ void WorldSystem::restart_game() {
 
 	registry.list_all_components();
 
-	//createKillerBrick(renderer, { 800, 600 }, { 850, 650 });
+	createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
+	createKillerBrick(renderer, { 900, 500 }, { 950, 650 });
+
 	createCoin(renderer, vec2(1100, 650));
 	createCoin(renderer, vec2(980, 250));
 	createCoin(renderer, vec2(500, 180));
