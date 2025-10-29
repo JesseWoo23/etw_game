@@ -532,10 +532,9 @@ void WorldSystem::switch_level(int level_number) {
 			vec2(window_width_px / 2, window_height_px / 2));
 
 	// Check if this is the first visit to this level
+	vec2 start, target;
 	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
-	if (is_first_visit) {
-		visited_levels.insert(level_number);
-	}
+	visited_levels.insert(level_number);
 
 	switch (level_number) {
 		case 1:
@@ -579,31 +578,25 @@ void WorldSystem::switch_level(int level_number) {
 
 		std::cout << "Created terrain" << std::endl;
 		registry.list_all_components();
+
+		start = vec2(640, -100);
+		target = vec2(640, 670);
 		break;
 		case 2:
-
-      playMusic(level);
+			playMusic(level);
 			loadLevel(renderer, 2, levels_path("level_1.json"));
 			//createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
 			//createTerrain(renderer, { 0, -100 }, { 50, 670 });
 			//createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
 			//createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+			start = vec2(640, -1600);
+			target = vec2(640, 670);
 			break;
 	}
 
 	// Start camera pan-down animation on first visit
 	if (is_first_visit && registry.inspaces.has(player)) {
-		InSpace& player_space = registry.inspaces.get(player);
-
-		// Calculate camera target position (where it normally follows the player)
-		vec2 target_camera_pos = vec2(640, player_space.position.y - (window_height_px / 8));
-
-		// Start camera at the top of the level
-		vec2 start_camera_pos = vec2(640, -1600); // Top of level (above visible area)
-
-		// Trigger the pan animation
-		start_camera_pan(start_camera_pos, target_camera_pos, 2000.f);
-
+		start_camera_pan(start, target, 2000.f);
 		std::cout << "Starting camera pan-down animation for level " << level_number << std::endl;
 	}
 }
@@ -993,15 +986,7 @@ void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
 	{
 		// Smooth easing using quadratic ease-in-out
 		float t = cam.pan_timer_ms / cam.pan_duration_ms;
-		float eased_t;
-		if (t < 0.5f)
-		{
-			eased_t = 2.f * t * t;
-		}
-		else
-		{
-			eased_t = 1.f - 2.f * (1.f - t) * (1.f - t);
-		}
+		float eased_t = (t < 0.5f) ? 2.f * t * t : 1.f - 2.f * (1.f - t) * (1.f - t);
 
 		// Interpolate camera position
 		cam.position.x = cam.pan_start_position.x + (cam.pan_target_position.x - cam.pan_start_position.x) * eased_t;
