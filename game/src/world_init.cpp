@@ -390,7 +390,7 @@ Entity createButton(RenderSystem *renderer, vec2 position, int id, vec3 color)
 	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
 	inspace.position = position;
-	inspace.scale = vec2({100.f, 25.f});
+	inspace.scale = vec2({BUTTON_WIDTH, BUTTON_HEIGHT});
 
 	auto &button = registry.buttons.emplace(entity);
 	button.color = color;
@@ -400,7 +400,7 @@ Entity createButton(RenderSystem *renderer, vec2 position, int id, vec3 color)
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::BUTTON,
+		{TEXTURE_ASSET_ID::BUTTON_UP,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
 
