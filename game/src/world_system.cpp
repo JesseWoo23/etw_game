@@ -361,10 +361,10 @@ void WorldSystem::restart_game() {
 	player = createPlayer(renderer, vec2(100, 610));
 	/* player = createPlayer(renderer, vec2(600, -1150)); */
 
-	loadLevel(renderer, 1, levels_path("level_1.json"));
+	/* loadLevel(renderer, 1, levels_path("level_1.json")); */
 
 	// Level box
-	/* createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+	createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
 	createTerrain(renderer, { 0, -100 }, { 50, 670 });
 	createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
 	createTerrain(renderer, { 0, -500 }, { 1280, -100 });
@@ -401,7 +401,7 @@ void WorldSystem::restart_game() {
 	createCoin(renderer, vec2(1100, 650));
 	createCoin(renderer, vec2(980, 250));
 	createCoin(renderer, vec2(500, 180));
-	createCoin(renderer, vec2(100, 180)); */
+	createCoin(renderer, vec2(100, 180));
 }
 
 void WorldSystem::switch_level(int level_number) {
@@ -474,7 +474,7 @@ void WorldSystem::switch_level(int level_number) {
 		registry.list_all_components();
 		break;
 		case 2:
-			loadLevel(renderer, 2, levels_path("test.json"));
+			loadLevel(renderer, 2, levels_path("level_1.json"));
 			//createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
 			//createTerrain(renderer, { 0, -100 }, { 50, 670 });
 			//createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
