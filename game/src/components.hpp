@@ -51,7 +51,8 @@ enum class TEXTURE_ASSET_ID
 	BAT_2 = 18,
 	ACRAB_1 = 19,
 	ACRAB_2 = 20,
-	TEXTURE_COUNT = ACRAB_2 + 1
+	ROCKET = 21,
+	TEXTURE_COUNT = ROCKET + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -105,6 +106,7 @@ struct Player
 	bool is_wall_sliding = false;
 	bool is_wall_jumping = false;
 	Motion *moving_platform = nullptr;
+    bool is_rocket_platform = false;
 	bool has_key = false;
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
 	bool on_door = false;
@@ -201,6 +203,17 @@ extern Debug debugging;
 struct Crab
 {
 
+};
+
+struct Rocket
+{
+	bool moving = false;
+    float start_y;
+    float end_y;
+    float acceleration;
+    float up_speed;
+    float down_speed;
+    float final_speed;
 };
 
 struct Bat

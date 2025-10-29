@@ -50,31 +50,37 @@ std::vector<Triangle> loadMesh(std::string obj_path) {
 	return triangles;
 }
 
-Entity createFish(RenderSystem *renderer, vec2 position)
+Entity createRocket(RenderSystem *renderer, vec2 start, float end, float acceleration, float up_speed, float down_speed)
 {
 	// Reserve en entity
 	auto entity = Entity();
 
-	// Store a reference to the potentially re-used mesh object
 	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
-	// Initialize the position, scale, and physics components
 	auto &motion = registry.motions.emplace(entity);
-	motion.velocity = {0, 1};
+	motion.velocity = {0, -up_speed};
 
 	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
-	inspace.position = position;
-	inspace.angle = 0.f;
-	motion.velocity = {0, 0};
+	inspace.position = {start.x + ROCKET_WIDTH / 2, start.y + ROCKET_HEIGHT / 2};
+	inspace.scale = vec2({-ROCKET_WIDTH, ROCKET_HEIGHT});
 
-	// Setting initial values, scale is negative to make it face the opposite way
-	inspace.scale = vec2({-FISH_BB_WIDTH, FISH_BB_HEIGHT});
+	auto &terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = {start.x + ROCKET_WIDTH, start.y + ROCKET_HEIGHT};
+	terrain.upLeft = {start.x, start.y};
+
+	auto &rocket = registry.rockets.emplace(entity);
+    rocket.start_y = start.y;
+    rocket.end_y = end;
+    rocket.acceleration = acceleration;
+    rocket.up_speed = -up_speed;
+    rocket.down_speed = down_speed;
+    rocket.final_speed = -(((start.y - end) * acceleration) + up_speed) / 40;
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::FISH,
+		{TEXTURE_ASSET_ID::ROCKET,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
 

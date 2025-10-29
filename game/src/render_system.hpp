@@ -70,7 +70,7 @@ class RenderSystem {
 		textures_path("bat2.png"),
 		textures_path("acrab_walk1.png"),
 		textures_path("acrab_walk2.png"),
-
+    textures_path("rocket.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;
