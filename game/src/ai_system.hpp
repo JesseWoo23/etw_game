@@ -53,7 +53,6 @@ private:
 			const std::map<ACTION, std::function<void(Entity)>>& actMap) const {
 			if (condition != CONDITION::NoCondition) {
 				bool result = condMap.at(condition)(e);
-				std::cout << "Condition " << static_cast<int>(condition) << " = " << result << std::endl;
 				if (result && trueBranch) {
 					trueBranch->evaluate(e, condMap, actMap);
 				}
