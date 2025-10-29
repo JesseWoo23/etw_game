@@ -104,6 +104,14 @@ void loadLevel(RenderSystem *renderer, int level_id, std::string level_path)
                 vec3 color = {first_value["color"][0], first_value["color"][1], first_value["color"][2]};
                 createGate(renderer, upLeft, bottomRight, key_id, color);
                 std::cout << "Gate " << i << " created" << std::endl;
+            } else if (first_key == "Crab") {
+                vec2 position = {first_value["position"][0], first_value["position"][1]};
+                createCrab(renderer, position);
+                std::cout << "Crab " << i << " created" << std::endl;
+            } else if (first_key == "Coin") {
+                vec2 position = {first_value["position"][0], first_value["position"][1]};
+                createCoin(renderer, position);
+                std::cout << "Coin " << i << " created" << std::endl;
             }
         }
     } else {

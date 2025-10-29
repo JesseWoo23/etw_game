@@ -347,7 +347,7 @@ void WorldSystem::restart_game() {
 	//Hard-coded basic level
 
 	// Background
-	createBackground(renderer, 0.75, 1.0, window_height_px * 2, window_width_px);
+	createBackground(renderer, 0.75, 1.0, window_height_px * 2.5, window_width_px);
 	//createBackground(renderer, 0.5, 0.9, window_height_px, window_width_px / 5.0f);
 
 	// hard-coding camera's X-position for now
@@ -359,9 +359,12 @@ void WorldSystem::restart_game() {
 
 	//Player
 	player = createPlayer(renderer, vec2(100, 610));
+	/* player = createPlayer(renderer, vec2(600, -1150)); */
+
+	loadLevel(renderer, 1, levels_path("level_1.json"));
 
 	// Level box
-	createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+	/* createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
 	createTerrain(renderer, { 0, -100 }, { 50, 670 });
 	createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
 	createTerrain(renderer, { 0, -500 }, { 1280, -100 });
@@ -370,7 +373,7 @@ void WorldSystem::restart_game() {
 	//createTerrain(renderer, { 200, 570 }, { 250, 670 });
 	//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
 	createAggroCrab(renderer, vec2(600, 635));
-  createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
+  	createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
 
   // Locked gate and key
 	//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
@@ -398,7 +401,7 @@ void WorldSystem::restart_game() {
 	createCoin(renderer, vec2(1100, 650));
 	createCoin(renderer, vec2(980, 250));
 	createCoin(renderer, vec2(500, 180));
-	createCoin(renderer, vec2(100, 180));
+	createCoin(renderer, vec2(100, 180)); */
 }
 
 void WorldSystem::switch_level(int level_number) {
