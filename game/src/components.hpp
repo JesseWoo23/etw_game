@@ -49,7 +49,17 @@ enum class TEXTURE_ASSET_ID
 	COIN = 16,
 	BAT_1 = 17,
 	BAT_2 = 18,
-	TEXTURE_COUNT = BAT_2 + 1
+	ACRAB_1 = 19,
+	ACRAB_2 = 20,
+	ROCKET = 21,
+	HAZARD_1 = 22,
+	HAZARD_2 = 23,
+	HAZARD_3 = 24,
+	BUTTON_UP = 25,
+	BUTTON_DOWN = 26,
+	DOOR_OPEN = 27,
+	DOOR_CLOSED = 28,
+	TEXTURE_COUNT = DOOR_CLOSED + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -103,6 +113,7 @@ struct Player
 	bool is_wall_sliding = false;
 	bool is_wall_jumping = false;
 	Motion *moving_platform = nullptr;
+    bool is_rocket_platform = false;
 	bool has_key = false;
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
 	bool on_door = false;
@@ -134,6 +145,8 @@ struct LevelDoor
 {
 	int id = 0;
 	int next_level = 0;
+	float wait = 500.0f;
+	bool open = false;
 };
 
 // anything that is deadly to the player
@@ -199,6 +212,17 @@ extern Debug debugging;
 struct Crab
 {
 
+};
+
+struct Rocket
+{
+	bool moving = false;
+    float start_y;
+    float end_y;
+    float acceleration;
+    float up_speed;
+    float down_speed;
+    float final_speed;
 };
 
 struct Bat

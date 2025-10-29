@@ -37,7 +37,7 @@ public:
 	ComponentContainer<Coin> coins;
 	ComponentContainer<Text> texts;
 	ComponentContainer<CMesh> meshes;
-
+	ComponentContainer<Rocket> rockets;
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -52,6 +52,7 @@ public:
 		registry_list.push_back(&deadlys);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
+		registry_list.push_back(&rockets);
 		registry_list.push_back(&inspaces);
 		registry_list.push_back(&terrains);
 		registry_list.push_back(&keys);
@@ -84,6 +85,7 @@ public:
 
 		crabs.clear();
 		doors.clear();
+		buttons.clear();
 		/* motions.clear();
 		collisions.clear();
 		players.clear();

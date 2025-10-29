@@ -13,11 +13,14 @@ const float FISH_BB_WIDTH = 0.6f * 165.f;
 const float FISH_BB_HEIGHT = 0.6f * 165.f;
 const float CRAB_WIDTH = 120.0f;
 const float CRAB_HEIGHT = 60.0f;
-const float DOOR_WIDTH = 100.0f;
-const float DOOR_HEIGHT = 100.0f;
+const float ROCKET_WIDTH = 120.0f;
+const float ROCKET_HEIGHT = 30.0f;
+const float DOOR_WIDTH = 80.0f;
+const float DOOR_HEIGHT = 80.0f;
+const float BUTTON_WIDTH = 50.0f;
+const float BUTTON_HEIGHT = 20.0f;
 
 Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed);
-Entity createFish(RenderSystem *renderer, vec2 position);
 Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br);
 Entity createKillerBrick(RenderSystem *renderer, vec2 ul, vec2 br);
 Entity createCrab(RenderSystem *renderer, vec2 position);
@@ -33,3 +36,4 @@ Entity createBackground(RenderSystem* renderer, float parallax, float darken, fl
 Entity createCoin(RenderSystem* renderer, vec2 position);
 Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit);
 Entity createText(const std::string& content, float scale, glm::vec2 position, glm::vec3 color);
+Entity createRocket(RenderSystem *renderer, vec2 start, float end, float acceleration, float up_speed, float down_speed);

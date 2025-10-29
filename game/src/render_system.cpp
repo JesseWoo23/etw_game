@@ -306,12 +306,22 @@ void RenderSystem::draw()
 	// Draw all textured meshes that have a position and size component
 	for (Entity entity : registry.renderRequests.entities)
 	{
+		if (registry.players.has(entity)) {
+			continue;
+		}
 		// if (!registry.motions.has(entity))
 		//	continue;
 		//  Note, its not very efficient to access elements indirectly via the entity
 		//  albeit iterating through all Sprites in sequence. A good point to optimize
 		drawTexturedMesh(entity, projection_2D);
 	}
+
+	for (Entity e : registry.players.entities) {
+		if (registry.renderRequests.has(e)) {
+			drawTexturedMesh(e, projection_2D);
+		}
+	}
+
 
 	// Truely render to the screen
 	drawToScreen();
@@ -324,14 +334,18 @@ void RenderSystem::draw()
 		frameCount = 0;
 		lastTime = currentTime;
 
-		// Option A: show in window title
-		std::string title = "Escape the Wizard | FPS: " + std::to_string(int(fps));
-		glfwSetWindowTitle(window, title.c_str());
-
-		// Option B: render as text
-		// Call renderText() function here
+		for (Entity e : registry.texts.entities) {
+			if (registry.texts.has(e)) {
+				Text &text = registry.texts.get(e);
+				if (text.content.find("FPS:") != std::string::npos) {
+					text.content = "FPS: " + std::to_string(int(fps));
+					break;
+				}
+			}
+		}
 	}
 
+	// Render all text
 	glm::mat4 trans = glm::mat4(1.0f);
 	for (Entity e : registry.texts.entities) {
 		if (!registry.texts.has(e)) {

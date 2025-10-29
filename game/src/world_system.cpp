@@ -24,8 +24,11 @@ WorldSystem::~WorldSystem()
 {
 
 	// destroy music components
-	if (background_music != nullptr)
-		Mix_FreeMusic(background_music);
+	if (calm_music != nullptr)
+		Mix_FreeMusic(calm_music);
+
+	if (level_music != nullptr)
+		Mix_FreeMusic(level_music);
 
 	Mix_CloseAudio();
 
@@ -103,11 +106,19 @@ GLFWwindow *WorldSystem::create_window()
 		return nullptr;
 	}
 
-	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
+	calm_music = Mix_LoadMUS(audio_path("Chiptune Fantasy.wav").c_str());
 
-	if (background_music == nullptr)
+	if (calm_music == nullptr)
 	{
-		fprintf(stderr, "Failed to load sounds");
+		fprintf(stderr, "Failed to load music 1");
+		return nullptr;
+	}
+
+	level_music = Mix_LoadMUS(audio_path("the-return-of-the-8-bit-era.wav").c_str());
+
+	if (level_music == nullptr)
+	{
+		fprintf(stderr, "Failed to load music 2");
 		return nullptr;
 	}
 
@@ -118,13 +129,33 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 {
 	this->renderer = renderer_arg;
 	// Playing background music indefinitely
-	Mix_PlayMusic(background_music, -1);
-	fprintf(stderr, "Loaded music\n");
+	//fprintf(stderr, "Loaded music\n");
 
 	// Set all states to default
 	restart_game();
 
 	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
+	fps_text = createText("FPS: 0", 1.0f, glm::vec2(5.0f, window_height_px - 25.0f), glm::vec3(0.0f, 1.0f, 0.3f));
+
+}
+
+enum MUSIC {
+	hallway,
+	level
+};
+
+void WorldSystem::playMusic(int id) {
+	if (id == hallway) {
+		Mix_PlayMusic(calm_music, -1);
+	}
+	else if (id == level) {
+		Mix_PlayMusic(level_music, -1);
+	}
+}
+
+// Volume from 0-128
+void setVolume(int volume) {
+	Mix_VolumeMusic(volume);
 }
 
 // Update our game world
@@ -160,7 +191,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	// std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
     stepDoors(elapsed_ms_since_last_update);
-
+    stepRockets(elapsed_ms_since_last_update);
 
 	for (Entity entity : registry.deathtimers.entities)
 	{
@@ -265,14 +296,60 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		background.position.y = player_space.position.y * parallax_factor;
 	}
 
+	for (Entity e : registry.levelDoors.entities) {
+		LevelDoor& ld = registry.levelDoors.get(e);
+
+		if (ld.open) {
+			ld.wait -= elapsed_ms_since_last_update;
+
+			if (ld.wait <= 0.0f) {
+				switch_level(ld.next_level);
+				break;
+			}
+		}
+
+	}
+
 	return true;
 }
 
+void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
+	for (Entity entity : registry.rockets.entities) {
+		Rocket& rocket = registry.rockets.get(entity);
+		InSpace& inspace = registry.inspaces.get(entity);
+		Motion& motion = registry.motions.get(entity);
+
+		if (!rocket.moving) {
+			motion.velocity.y = 0;
+		}
+
+		// std::cout << "START " << inspace.position.y << "a " << rocket.acceleration * (elapsed_ms_since_last_update / 1000.f) << std::endl;
+		if (motion.velocity.y < 0 && rocket.moving) {
+			if (inspace.position.y <= rocket.end_y) {
+				Entity& player_entity = registry.players.entities[0];
+				Player& player = registry.players.get(player_entity);
+				InSpace& player_inspace = registry.inspaces.get(player_entity);
+				if (player.is_rocket_platform) {
+					Motion& player_motion = registry.motions.get(player_entity);
+					player_motion.velocity.y = rocket.final_speed;
+				}
+				inspace.position.y = rocket.end_y;
+				motion.velocity.y = rocket.down_speed;
+			}
+			else {
+				motion.velocity.y -= rocket.acceleration * (elapsed_ms_since_last_update / 1000.f);
+			}
+		}
+		else if (motion.velocity.y > 0 && inspace.position.y >= rocket.start_y && rocket.moving) {
+			rocket.moving = false;
+			inspace.position.y = rocket.start_y;
+		}
+	}
+}
 
 void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
     for (Entity entity : registry.buttons.entities) {
         ButtonComponent &button = registry.buttons.get(entity);
-		//std::cout << "test4" << std::endl;
         for (Entity entityD : registry.doors.entities) {
 
             if (registry.doors.get(entityD).button_id == button.id) {
@@ -281,11 +358,6 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
 
                 Terrain& terrain = registry.terrains.get(entityD);
 
-				//Terrain terrain;
-				//terrain.bottomRight = { 1, 1 };
-				//terrain.upLeft = { 0, 0 };
-
-				//std::cout << "test4.5" << std::endl;
                 if (button.is_pressed) {
                     if ((terrain.bottomRight.y - terrain.upLeft.y) > 0) {
                         InSpace& inspace = registry.inspaces.get(entityD);
@@ -302,18 +374,21 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
                             }
                             terrain.upLeft.y += door_remove;
                             inspace.scale.y -= door_remove;
-                            inspace.position.y += door_remove / 2;
+                            inspace.position.y += door_remove / 2.0f;
                         }
                     }
                 } else {
                     if ((terrain.upLeft.y - door.offset) > 0) {
                         InSpace& inspace = registry.inspaces.get(entityD);
                          float door_remove = door.close_speed * (elapsed_ms_since_last_update / 1000.f);
-                        if (((terrain.upLeft.y - door.offset) - door_remove) <= 0) {
-                            terrain.upLeft.y = door.offset;
-                            registry.motions.remove(entityD);
-                            inspace.scale.y = door.length;
-                            inspace.position.y = door.midY;
+						 if (((terrain.upLeft.y - door.offset) - door_remove) <= 0) {
+							 terrain.upLeft.y = door.offset;
+							 registry.motions.remove(entityD);
+							 inspace.scale.y = door.length;
+							 inspace.position.y = door.midY;
+							 if (registry.renderRequests.has(entity)) {
+								 registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::BUTTON_UP;
+							 }
                         } else {
                             if (!registry.motions.has(entityD)) {
                                 Motion& motion = registry.motions.emplace(entityD);
@@ -321,7 +396,7 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
                             }
                             terrain.upLeft.y -= door_remove;
                             inspace.scale.y += door_remove;
-                            inspace.position.y -= door_remove / 2;
+                            inspace.position.y -= door_remove / 2.0f;
                         }
                     }
                 }
@@ -330,7 +405,6 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
             }
         }
     }
-	//std::cout << "test5" << std::endl;
 }
 // Reset the world state to its initial state
 /*
@@ -345,6 +419,9 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	//Hard-coded basic level
+
+	setVolume(32);
+	playMusic(hallway);
 
 	// Background
 	createBackground(renderer, 0.75, 1.0, window_height_px * 2.5, window_width_px);
@@ -371,33 +448,36 @@ void WorldSystem::restart_game() {
 
 	// Crab Pen
 	//createTerrain(renderer, { 200, 570 }, { 250, 670 });
-	//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-	createAggroCrab(renderer, vec2(600, 635));
-  	createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
+	//createTerrain(renderer, { 800 , 570 }, { 850, 670 })
+	//createAggroCrab(renderer, vec2(600, 635));
+    //createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
 
   // Locked gate and key
 	//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
 	//createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
 	createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
+	createRocket(renderer, { 400, 600 }, 300, 65, 50, 35);
 
 	// Platforming section
 	createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
 	createTerrain(renderer, { 800, 200 }, { 1025, 225 });
-	createTerrain(renderer, { 425, 200 }, { 575, 225 });
+	//createTerrain(renderer, { 425, 200 }, { 575, 225 });
 	createTerrain(renderer, { 50, 200 }, { 200, 225 });
 
 
 	// Level Door
-	createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
-	createLevelDoor(renderer, vec2(1000, 600), vec3(0.f, 0.f, 0.f), 1, 4);
+	createLevelDoor(renderer, vec2(900, 160), vec3(1.0f, 1.0f, 1.0f), 2, 2);
+	createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 1, 4);
     // Button and Door
-	createButton(renderer, vec2(250, 657), 1, vec3(0.f, 0.84f, 0.f));
+	createButton(renderer, vec2(250, 665), 1, vec3(0.f, 0.84f, 0.f));
 	createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
 	createTerrain(renderer, { 750, 400 }, { 775, 670 });
 
 	registry.list_all_components();
 
-	//createKillerBrick(renderer, { 800, 600 }, { 850, 650 });
+	//createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
+	createKillerBrick(renderer, { 900, 500 }, { 950, 650 });
+
 	createCoin(renderer, vec2(1100, 650));
 	createCoin(renderer, vec2(980, 250));
 	createCoin(renderer, vec2(500, 180));
@@ -444,7 +524,7 @@ void WorldSystem::switch_level(int level_number) {
 		// Crab Pen
 		//createTerrain(renderer, { 200, 570 }, { 250, 670 });
 		//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-		 createAggroCrab(renderer, vec2(600, 645));
+		createAggroCrab(renderer, vec2(600, 645));
 
 		std::cout << "Created aggro crab" << std::endl;
 		// Locked gate and key
@@ -474,6 +554,8 @@ void WorldSystem::switch_level(int level_number) {
 		registry.list_all_components();
 		break;
 		case 2:
+
+      playMusic(level);
 			loadLevel(renderer, 2, levels_path("level_1.json"));
 			//createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
 			//createTerrain(renderer, { 0, -100 }, { 50, 670 });
@@ -492,6 +574,7 @@ void WorldSystem::handle_collisions()
 		player.on_door = false;
 		player.door_id = -1;
 	}
+    
   
   std::unordered_map<int, Entity> pressed_buttons;
   for (Entity entity : registry.buttons.entities) {
@@ -515,6 +598,9 @@ void WorldSystem::handle_collisions()
         ) {
             if (!pressed_buttons.count(entity)) {
                 registry.buttons.get(entity).is_pressed = true;
+				if (registry.renderRequests.has(entity)) {
+					registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::BUTTON_DOWN;
+				}
             }
             pressed_buttons.erase(entity);
         }
@@ -523,6 +609,13 @@ void WorldSystem::handle_collisions()
             if (registry.motions.has(entity) && registry.players.has(entity_other) && PhysicsSystem::collideOnTop(entity_other, entity))
 			{
 				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
+                if (registry.rockets.has(entity)) {
+                    registry.players.get(entity_other).is_rocket_platform = true;
+					registry.rockets.get(entity).moving = true;
+					if (registry.motions.get(entity).velocity.y == 0) {
+						registry.motions.get(entity).velocity.y = registry.rockets.get(entity).up_speed;
+					}
+                }
 			}
 
 			if (registry.motions.has(entity_other))
@@ -795,13 +888,19 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		//std::cout<<doorRegistry.components.size()<<std::endl;
 		for (uint i = 0; i < doorRegistry.components.size(); i++) {
 			LevelDoor &tempLevelDoor = registry.levelDoors.components[i];
-
 			if (tempLevelDoor.id == p.door_id) { // if this door IS the colliding door with player, then change level
-				std::cout << "Door to level " << tempLevelDoor.next_level << "!\n";
-				registry.list_all_components();
-				switch_level(tempLevelDoor.next_level);
 
-				std::cout << "test3" << std::endl;
+				//registry.renderRequests.get(registry.levelDoors.entities[i]).used_texture = TEXTURE_ASSET_ID::DOOR_OPEN;
+
+				std::cout << "Door to level " << tempLevelDoor.next_level << "!\n";
+				
+				tempLevelDoor.open = true;
+
+				registry.renderRequests.get(registry.levelDoors.entities[i]).used_texture = TEXTURE_ASSET_ID::DOOR_OPEN;
+
+				registry.list_all_components();
+				//switch_level(tempLevelDoor.next_level);
+
 			}
 		}
 	}

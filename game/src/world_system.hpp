@@ -45,6 +45,7 @@ private:
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_move(vec2 pos);
     void stepDoors(float elapsed_ms_since_last_update);
+    void stepRockets(float elapsed_ms_since_last_update);
 	// camera update
 	void update_camera();
 
@@ -52,6 +53,8 @@ private:
 	void restart_game();
 
 	void switch_level(int level_number);
+
+	void playMusic(int id);
 
 	// OpenGL window handle
 	GLFWwindow *window;
@@ -63,9 +66,11 @@ private:
 
 	// text
 	Entity score_text;
+	Entity fps_text;
 
 	// music references
-	Mix_Music *background_music;
+	Mix_Music* calm_music;
+	Mix_Music* level_music;
 
 	// C++ random number generator
 	std::default_random_engine rng;

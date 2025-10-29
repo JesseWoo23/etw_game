@@ -50,31 +50,37 @@ std::vector<Triangle> loadMesh(std::string obj_path) {
 	return triangles;
 }
 
-Entity createFish(RenderSystem *renderer, vec2 position)
+Entity createRocket(RenderSystem *renderer, vec2 start, float end, float acceleration, float up_speed, float down_speed)
 {
 	// Reserve en entity
 	auto entity = Entity();
 
-	// Store a reference to the potentially re-used mesh object
 	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
-	// Initialize the position, scale, and physics components
 	auto &motion = registry.motions.emplace(entity);
-	motion.velocity = {0, 1};
+	motion.velocity = {0, -up_speed};
 
 	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
-	inspace.position = position;
-	inspace.angle = 0.f;
-	motion.velocity = {0, 0};
+	inspace.position = {start.x + ROCKET_WIDTH / 2, start.y + ROCKET_HEIGHT / 2};
+	inspace.scale = vec2({-ROCKET_WIDTH, ROCKET_HEIGHT});
 
-	// Setting initial values, scale is negative to make it face the opposite way
-	inspace.scale = vec2({-FISH_BB_WIDTH, FISH_BB_HEIGHT});
+	auto &terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = {start.x + ROCKET_WIDTH, start.y + ROCKET_HEIGHT};
+	terrain.upLeft = {start.x, start.y};
+
+	auto &rocket = registry.rockets.emplace(entity);
+    rocket.start_y = start.y;
+    rocket.end_y = end;
+    rocket.acceleration = acceleration;
+    rocket.up_speed = -up_speed;
+    rocket.down_speed = down_speed;
+    rocket.final_speed = -(((start.y - end) * acceleration) + up_speed) / 40;
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::FISH,
+		{TEXTURE_ASSET_ID::ROCKET,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
 
@@ -110,9 +116,18 @@ Entity createKillerBrick(RenderSystem *renderer, vec2 ul, vec2 br)
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::TERRAIN});
+		{TEXTURE_ASSET_ID::HAZARD_1,
+		 EFFECT_ASSET_ID::WALL_TEXTURE,
+		 GEOMETRY_BUFFER_ID::SPRITE});
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::HAZARD_1,
+					TEXTURE_ASSET_ID::HAZARD_2,
+					TEXTURE_ASSET_ID::HAZARD_3 };
+	anim.frame_duration_ms = 300.0f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
 
 	return entity;
 }
@@ -157,7 +172,7 @@ Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int ne
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	auto &c = registry.colors.emplace(entity);
@@ -176,9 +191,9 @@ Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int ne
 	inspace.scale = vec2({DOOR_WIDTH, DOOR_HEIGHT});
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::TERRAIN});
+		{TEXTURE_ASSET_ID::DOOR_CLOSED,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
 }
@@ -189,12 +204,12 @@ Entity createCrab(RenderSystem *renderer, vec2 position)
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
-	auto &c = registry.colors.emplace(entity);
-	c.r = 1.0f;
-	c.g = 0;
-	c.b = 0;
+	//auto &c = registry.colors.emplace(entity);
+	//c.r = 1.0f;
+	//c.g = 0;
+	//c.b = 0;
 
 	// Initialize the position, scale, and physics components
 	auto &motion = registry.motions.emplace(entity);
@@ -214,9 +229,17 @@ Entity createCrab(RenderSystem *renderer, vec2 position)
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::TERRAIN});
+		{ TEXTURE_ASSET_ID::CRAB_1,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::CRAB_1,
+					TEXTURE_ASSET_ID::CRAB_2 };
+	anim.frame_duration_ms = 150.f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
 
 	CMesh& cm = registry.meshes.emplace(entity);
 
@@ -257,13 +280,13 @@ Entity createAggroCrab(RenderSystem* renderer, vec2 position)
 
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::CRAB_1,
+		{ TEXTURE_ASSET_ID::ACRAB_1,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE });
 
 	auto& anim = registry.animations.emplace(entity);
-	anim.frames = { TEXTURE_ASSET_ID::CRAB_1,
-					TEXTURE_ASSET_ID::CRAB_2 };
+	anim.frames = { TEXTURE_ASSET_ID::ACRAB_1,
+					TEXTURE_ASSET_ID::ACRAB_2 };
 	anim.frame_duration_ms = 150.f;
 	anim.timer_ms = 0.f;
 	anim.current_frame = 0;
@@ -367,7 +390,7 @@ Entity createButton(RenderSystem *renderer, vec2 position, int id, vec3 color)
 	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
 	inspace.position = position;
-	inspace.scale = vec2({100.f, 25.f});
+	inspace.scale = vec2({BUTTON_WIDTH, BUTTON_HEIGHT});
 
 	auto &button = registry.buttons.emplace(entity);
 	button.color = color;
@@ -377,7 +400,7 @@ Entity createButton(RenderSystem *renderer, vec2 position, int id, vec3 color)
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::BUTTON,
+		{TEXTURE_ASSET_ID::BUTTON_UP,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
 
