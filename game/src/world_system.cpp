@@ -24,8 +24,11 @@ WorldSystem::~WorldSystem()
 {
 
 	// destroy music components
-	if (background_music != nullptr)
-		Mix_FreeMusic(background_music);
+	if (calm_music != nullptr)
+		Mix_FreeMusic(calm_music);
+
+	if (level_music != nullptr)
+		Mix_FreeMusic(level_music);
 
 	Mix_CloseAudio();
 
@@ -103,11 +106,19 @@ GLFWwindow *WorldSystem::create_window()
 		return nullptr;
 	}
 
-	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
+	calm_music = Mix_LoadMUS(audio_path("Chiptune Fantasy.wav").c_str());
 
-	if (background_music == nullptr)
+	if (calm_music == nullptr)
 	{
-		fprintf(stderr, "Failed to load sounds");
+		fprintf(stderr, "Failed to load music 1");
+		return nullptr;
+	}
+
+	level_music = Mix_LoadMUS(audio_path("the-return-of-the-8-bit-era.wav").c_str());
+
+	if (level_music == nullptr)
+	{
+		fprintf(stderr, "Failed to load music 2");
 		return nullptr;
 	}
 
@@ -118,8 +129,7 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 {
 	this->renderer = renderer_arg;
 	// Playing background music indefinitely
-	Mix_PlayMusic(background_music, -1);
-	fprintf(stderr, "Loaded music\n");
+	//fprintf(stderr, "Loaded music\n");
 
 	// Set all states to default
 	restart_game();
@@ -127,6 +137,25 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
 	fps_text = createText("FPS: 0", 1.0f, glm::vec2(5.0f, window_height_px - 25.0f), glm::vec3(0.0f, 1.0f, 0.3f));
 
+}
+
+enum MUSIC {
+	hallway,
+	level
+};
+
+void WorldSystem::playMusic(int id) {
+	if (id == hallway) {
+		Mix_PlayMusic(calm_music, -1);
+	}
+	else if (id == level) {
+		Mix_PlayMusic(level_music, -1);
+	}
+}
+
+// Volume from 0-128
+void setVolume(int volume) {
+	Mix_VolumeMusic(volume);
 }
 
 // Update our game world
@@ -381,6 +410,9 @@ void WorldSystem::restart_game() {
 
 	//Hard-coded basic level
 
+	setVolume(32);
+	playMusic(hallway);
+
 	// Background
 	createBackground(renderer, 0.75, 1.0, window_height_px * 2, window_width_px);
 	//createBackground(renderer, 0.5, 0.9, window_height_px, window_width_px / 5.0f);
@@ -430,7 +462,9 @@ void WorldSystem::restart_game() {
 
 	registry.list_all_components();
 
-	//createKillerBrick(renderer, { 800, 600 }, { 850, 650 });
+	createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
+	createKillerBrick(renderer, { 900, 500 }, { 950, 650 });
+
 	createCoin(renderer, vec2(1100, 650));
 	createCoin(renderer, vec2(980, 250));
 	createCoin(renderer, vec2(500, 180));
@@ -507,6 +541,7 @@ void WorldSystem::switch_level(int level_number) {
 		registry.list_all_components();
 		break;
 		case 2:
+			playMusic(level);
 			loadLevel(renderer, 2, levels_path("test.json"));
 			//createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
 			//createTerrain(renderer, { 0, -100 }, { 50, 670 });

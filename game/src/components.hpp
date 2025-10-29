@@ -52,7 +52,10 @@ enum class TEXTURE_ASSET_ID
 	ACRAB_1 = 19,
 	ACRAB_2 = 20,
 	ROCKET = 21,
-	TEXTURE_COUNT = ROCKET + 1
+	HAZARD_1 = 22,
+	HAZARD_2 = 23,
+	HAZARD_3 = 24,
+	TEXTURE_COUNT = HAZARD_3 + 1
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
