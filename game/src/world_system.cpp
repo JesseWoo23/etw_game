@@ -378,6 +378,7 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
                             registry.motions.remove(entityD);
                             inspace.scale.y = door.length;
                             inspace.position.y = door.midY;
+							registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::BUTTON_UP;
                         } else {
                             if (!registry.motions.has(entityD)) {
                                 Motion& motion = registry.motions.emplace(entityD);
@@ -456,7 +457,7 @@ void WorldSystem::restart_game() {
 	createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
 	createLevelDoor(renderer, vec2(1000, 600), vec3(0.f, 0.f, 0.f), 1, 4);
     // Button and Door
-	createButton(renderer, vec2(250, 657), 1, vec3(0.f, 0.84f, 0.f));
+	createButton(renderer, vec2(250, 665), 1, vec3(0.f, 0.84f, 0.f));
 	createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
 	createTerrain(renderer, { 750, 400 }, { 775, 670 });
 
@@ -584,6 +585,7 @@ void WorldSystem::handle_collisions()
         ) {
             if (!pressed_buttons.count(entity)) {
                 registry.buttons.get(entity).is_pressed = true;
+				registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::BUTTON_DOWN;
             }
             pressed_buttons.erase(entity);
         }
