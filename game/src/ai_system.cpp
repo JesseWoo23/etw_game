@@ -102,9 +102,9 @@ void aggrosVisionCheck() {
 		}
 
 		// Optional - check performance with and without this
-		std::sort(terrains.begin(), terrains.end(), [](const InSpace& a, const InSpace& b) {
-			return a.position.y > b.position.y;
-			});
+		//std::sort(terrains.begin(), terrains.end(), [](const InSpace& a, const InSpace& b) {
+		//	return a.position.y > b.position.y;
+		//	});
 
 		for (Entity e : registry.aggros.entities) {
 			InSpace& enemyIs = registry.inspaces.get(e);
@@ -115,13 +115,17 @@ void aggrosVisionCheck() {
 				if (!wallBlock(playerIs, enemyIs, terrains)) {
 					if (playerIs.position.x > enemyIs.position.x) {
 						registry.aggros.get(e).seeRight = true;
-						//std::cout << "Player right" << std::endl;
+						std::cout << "Player right" << std::endl;
 					}
 					else {
 						registry.aggros.get(e).seeLeft = true;
 						//std::cout << "Player left" << std::endl;
 					}
 					
+				}
+				else {
+					registry.aggros.get(e).seeRight = false;
+					registry.aggros.get(e).seeLeft = false;
 				}
 			}
 			else {

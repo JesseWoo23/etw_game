@@ -85,6 +85,7 @@ public:
 
 		crabs.clear();
 		doors.clear();
+		buttons.clear();
 		/* motions.clear();
 		collisions.clear();
 		players.clear();

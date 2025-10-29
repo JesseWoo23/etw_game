@@ -15,8 +15,8 @@ const float CRAB_WIDTH = 120.0f;
 const float CRAB_HEIGHT = 60.0f;
 const float ROCKET_WIDTH = 120.0f;
 const float ROCKET_HEIGHT = 30.0f;
-const float DOOR_WIDTH = 100.0f;
-const float DOOR_HEIGHT = 100.0f;
+const float DOOR_WIDTH = 80.0f;
+const float DOOR_HEIGHT = 80.0f;
 const float BUTTON_WIDTH = 50.0f;
 const float BUTTON_HEIGHT = 20.0f;
 

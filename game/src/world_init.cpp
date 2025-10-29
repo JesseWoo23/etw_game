@@ -172,7 +172,7 @@ Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int ne
 	auto entity = Entity();
 
 	// Store a reference to the potentially re-used mesh object
-	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	auto &c = registry.colors.emplace(entity);
@@ -191,9 +191,9 @@ Entity createLevelDoor(RenderSystem *renderer, vec2 position, vec3 color, int ne
 	inspace.scale = vec2({DOOR_WIDTH, DOOR_HEIGHT});
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::TERRAIN});
+		{TEXTURE_ASSET_ID::DOOR_CLOSED,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
 }
