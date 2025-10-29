@@ -307,23 +307,6 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 			t.upLeft += move;
 		}
 		
-		bool willHit = false;
-
-		/*
-		for (auto& entity : registry.terrains.entities) {
-			InSpace& is = registry.inspaces.get(entity);
-			InSpace temp;
-			temp.position = inspace.position + move;
-			if (rectCollides(temp, is)) {
-				willHit = true;
-				break;
-			}
-		}
-
-		if (!willHit) {
-			inspace.position += move;
-		}
-		*/
 		inspace.position += move;
 
 		motion.blockLeft = false;

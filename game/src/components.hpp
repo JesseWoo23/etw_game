@@ -207,7 +207,7 @@ struct Crab
 
 struct Rocket
 {
-
+	bool moving = false;
     float start_y;
     float end_y;
     float acceleration;

@@ -271,31 +271,37 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 }
 
 void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
+	for (Entity entity : registry.rockets.entities) {
+		Rocket& rocket = registry.rockets.get(entity);
+		InSpace& inspace = registry.inspaces.get(entity);
+		Motion& motion = registry.motions.get(entity);
 
-    for (Entity entity : registry.rockets.entities) {
-        Rocket &rocket = registry.rockets.get(entity);
-        InSpace &inspace = registry.inspaces.get(entity);
-        Motion &motion = registry.motions.get(entity);
-        // std::cout << "START " << inspace.position.y << "a " << rocket.acceleration * (elapsed_ms_since_last_update / 1000.f) << std::endl;
-        if (motion.velocity.y < 0) {
-            if (inspace.position.y <= rocket.end_y) {
-                Entity& player_entity = registry.players.entities[0];
-                Player& player = registry.players.get(player_entity);
-                InSpace& player_inspace = registry.inspaces.get(player_entity);
-                if (player.is_rocket_platform) {
-                    Motion& player_motion = registry.motions.get(player_entity);
-                    player_motion.velocity.y = rocket.final_speed;
-                }
-                inspace.position.y = rocket.end_y;
-                motion.velocity.y = rocket.down_speed;
-            } else {
-                motion.velocity.y -= rocket.acceleration * (elapsed_ms_since_last_update / 1000.f);
-            }
-        } else if (motion.velocity.y > 0 && inspace.position.y >= rocket.start_y) {
-            inspace.position.y = rocket.start_y;
-            motion.velocity.y = rocket.up_speed;
-        }
-    }
+		if (!rocket.moving) {
+			motion.velocity.y = 0;
+		}
+
+		// std::cout << "START " << inspace.position.y << "a " << rocket.acceleration * (elapsed_ms_since_last_update / 1000.f) << std::endl;
+		if (motion.velocity.y < 0 && rocket.moving) {
+			if (inspace.position.y <= rocket.end_y) {
+				Entity& player_entity = registry.players.entities[0];
+				Player& player = registry.players.get(player_entity);
+				InSpace& player_inspace = registry.inspaces.get(player_entity);
+				if (player.is_rocket_platform) {
+					Motion& player_motion = registry.motions.get(player_entity);
+					player_motion.velocity.y = rocket.final_speed;
+				}
+				inspace.position.y = rocket.end_y;
+				motion.velocity.y = rocket.down_speed;
+			}
+			else {
+				motion.velocity.y -= rocket.acceleration * (elapsed_ms_since_last_update / 1000.f);
+			}
+		}
+		else if (motion.velocity.y > 0 && inspace.position.y >= rocket.start_y && rocket.moving) {
+			rocket.moving = false;
+			inspace.position.y = rocket.start_y;
+		}
+	}
 }
 
 void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
@@ -553,6 +559,10 @@ void WorldSystem::handle_collisions()
 				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
                 if (registry.rockets.has(entity)) {
                     registry.players.get(entity_other).is_rocket_platform = true;
+					registry.rockets.get(entity).moving = true;
+					if (registry.motions.get(entity).velocity.y == 0) {
+						registry.motions.get(entity).velocity.y = registry.rockets.get(entity).up_speed;
+					}
                 }
 			}
 
