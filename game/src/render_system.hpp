@@ -79,6 +79,8 @@ class RenderSystem {
 		textures_path("hazard3.png"),
 		textures_path("button_up.png"),
 		textures_path("button_down.png"),
+		textures_path("door_open.png"),
+		textures_path("door_closed.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

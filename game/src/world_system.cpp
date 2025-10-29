@@ -873,8 +873,10 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		//std::cout<<doorRegistry.components.size()<<std::endl;
 		for (uint i = 0; i < doorRegistry.components.size(); i++) {
 			LevelDoor &tempLevelDoor = registry.levelDoors.components[i];
-
 			if (tempLevelDoor.id == p.door_id) { // if this door IS the colliding door with player, then change level
+
+				//registry.renderRequests.get(registry.levelDoors.entities[i]).used_texture = TEXTURE_ASSET_ID::DOOR_OPEN;
+
 				std::cout << "Door to level " << tempLevelDoor.next_level << "!\n";
 				registry.list_all_components();
 				switch_level(tempLevelDoor.next_level);
