@@ -792,7 +792,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		// when they release D, let go of the wall and stop wall sliding/disable wall jump
 		if (p.is_wall_sliding)
 		{
-			p.is_wall_sliding = false;
+			p.slide_timer = 100.0f;
 		}
 	}
 
@@ -806,7 +806,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		p.is_moving_left = false;
 		if (p.is_wall_sliding)
 		{
-			p.is_wall_sliding = false;
+			p.slide_timer = 100.0f;
 		}
 	}
 
@@ -855,13 +855,13 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			p.is_wall_jumping = true;
 			p.is_wall_sliding = false;
 
-			if (p.is_moving_left)
+			if (p.is_moving_left || (m.blockLeft && p.slide_timer > 0))
 			{
-				m.velocity.x = 400;
+				m.velocity.x = 350;
 			}
-			else if (p.is_moving_right)
+			else if (p.is_moving_right || (m.blockRight && p.slide_timer > 0))
 			{
-				m.velocity.x = -400;
+				m.velocity.x = -350;
 			}
 
 			m.velocity.y = -250;
