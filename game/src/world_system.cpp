@@ -296,6 +296,20 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		background.position.y = player_space.position.y * parallax_factor;
 	}
 
+	for (Entity e : registry.levelDoors.entities) {
+		LevelDoor& ld = registry.levelDoors.get(e);
+
+		if (ld.open) {
+			ld.wait -= elapsed_ms_since_last_update;
+
+			if (ld.wait <= 0.0f) {
+				switch_level(ld.next_level);
+				break;
+			}
+		}
+
+	}
+
 	return true;
 }
 
@@ -336,7 +350,6 @@ void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
 void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
     for (Entity entity : registry.buttons.entities) {
         ButtonComponent &button = registry.buttons.get(entity);
-		//std::cout << "test4" << std::endl;
         for (Entity entityD : registry.doors.entities) {
 
             if (registry.doors.get(entityD).button_id == button.id) {
@@ -345,11 +358,6 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
 
                 Terrain& terrain = registry.terrains.get(entityD);
 
-				//Terrain terrain;
-				//terrain.bottomRight = { 1, 1 };
-				//terrain.upLeft = { 0, 0 };
-
-				//std::cout << "test4.5" << std::endl;
                 if (button.is_pressed) {
                     if ((terrain.bottomRight.y - terrain.upLeft.y) > 0) {
                         InSpace& inspace = registry.inspaces.get(entityD);
@@ -366,19 +374,21 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
                             }
                             terrain.upLeft.y += door_remove;
                             inspace.scale.y -= door_remove;
-                            inspace.position.y += door_remove / 2;
+                            inspace.position.y += door_remove / 2.0f;
                         }
                     }
                 } else {
                     if ((terrain.upLeft.y - door.offset) > 0) {
                         InSpace& inspace = registry.inspaces.get(entityD);
                          float door_remove = door.close_speed * (elapsed_ms_since_last_update / 1000.f);
-                        if (((terrain.upLeft.y - door.offset) - door_remove) <= 0) {
-                            terrain.upLeft.y = door.offset;
-                            registry.motions.remove(entityD);
-                            inspace.scale.y = door.length;
-                            inspace.position.y = door.midY;
-							registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::BUTTON_UP;
+						 if (((terrain.upLeft.y - door.offset) - door_remove) <= 0) {
+							 terrain.upLeft.y = door.offset;
+							 registry.motions.remove(entityD);
+							 inspace.scale.y = door.length;
+							 inspace.position.y = door.midY;
+							 if (registry.renderRequests.has(entity)) {
+								 registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::BUTTON_UP;
+							 }
                         } else {
                             if (!registry.motions.has(entityD)) {
                                 Motion& motion = registry.motions.emplace(entityD);
@@ -386,7 +396,7 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
                             }
                             terrain.upLeft.y -= door_remove;
                             inspace.scale.y += door_remove;
-                            inspace.position.y -= door_remove / 2;
+                            inspace.position.y -= door_remove / 2.0f;
                         }
                     }
                 }
@@ -395,7 +405,6 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
             }
         }
     }
-	//std::cout << "test5" << std::endl;
 }
 // Reset the world state to its initial state
 /*
@@ -454,8 +463,8 @@ void WorldSystem::restart_game() {
 
 
 	// Level Door
-	createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
-	createLevelDoor(renderer, vec2(1000, 600), vec3(0.f, 0.f, 0.f), 1, 4);
+	createLevelDoor(renderer, vec2(900, 160), vec3(1.0f, 1.0f, 1.0f), 2, 2);
+	createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 1, 4);
     // Button and Door
 	createButton(renderer, vec2(250, 665), 1, vec3(0.f, 0.84f, 0.f));
 	createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
@@ -463,7 +472,7 @@ void WorldSystem::restart_game() {
 
 	registry.list_all_components();
 
-	createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
+	//createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
 	createKillerBrick(renderer, { 900, 500 }, { 950, 650 });
 
 	createCoin(renderer, vec2(1100, 650));
@@ -512,7 +521,7 @@ void WorldSystem::switch_level(int level_number) {
 		// Crab Pen
 		//createTerrain(renderer, { 200, 570 }, { 250, 670 });
 		//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-		 createAggroCrab(renderer, vec2(600, 645));
+		createAggroCrab(renderer, vec2(600, 645));
 
 		std::cout << "Created aggro crab" << std::endl;
 		// Locked gate and key
@@ -585,7 +594,9 @@ void WorldSystem::handle_collisions()
         ) {
             if (!pressed_buttons.count(entity)) {
                 registry.buttons.get(entity).is_pressed = true;
-				registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::BUTTON_DOWN;
+				if (registry.renderRequests.has(entity)) {
+					registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::BUTTON_DOWN;
+				}
             }
             pressed_buttons.erase(entity);
         }
@@ -878,10 +889,14 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				//registry.renderRequests.get(registry.levelDoors.entities[i]).used_texture = TEXTURE_ASSET_ID::DOOR_OPEN;
 
 				std::cout << "Door to level " << tempLevelDoor.next_level << "!\n";
-				registry.list_all_components();
-				switch_level(tempLevelDoor.next_level);
+				
+				tempLevelDoor.open = true;
 
-				std::cout << "test3" << std::endl;
+				registry.renderRequests.get(registry.levelDoors.entities[i]).used_texture = TEXTURE_ASSET_ID::DOOR_OPEN;
+
+				registry.list_all_components();
+				//switch_level(tempLevelDoor.next_level);
+
 			}
 		}
 	}

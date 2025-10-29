@@ -145,6 +145,8 @@ struct LevelDoor
 {
 	int id = 0;
 	int next_level = 0;
+	float wait = 500.0f;
+	bool open = false;
 };
 
 // anything that is deadly to the player
