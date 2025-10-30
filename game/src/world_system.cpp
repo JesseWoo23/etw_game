@@ -562,8 +562,26 @@ void WorldSystem::switch_level(int level_number) {
 			break;
 		case -1:
             playMusic(level);
-    
-            createBakedText("Grade:  A", 5.0, { 100, 500 }, { 1.0, 1.0, 1.0 });
+            int score = registry.players.get(player).score / coins;
+            char grade;
+            if (score == 1.0) {
+                grade = 'A';
+            }
+            else if (score >= 0.8) {
+                grade = 'B';
+            }
+            else if (score >= 0.6) {
+                grade = 'C';
+            }
+            else if (score >= 0.4) {
+                grade = 'D';
+            }
+            else {
+                grade = 'F';
+            }
+            std::stringstream score_text;
+            score_text << "Grade: " << grade;
+            createBakedText(score_text.str(), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
             createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
             createTerrain(renderer, { 0, -100 }, { 50, 670 });
             createTerrain(renderer, { 1230, -100 }, { 1280, 670 });

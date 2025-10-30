@@ -1,4 +1,5 @@
 // internal
+#include "world_system.hpp"
 #include "render_system.hpp"
 #include <SDL.h>
 
@@ -297,17 +298,29 @@ void RenderSystem::renderBakedText(std::string text, float x, float y, float sca
     glUniform3f(textColor_location, color.x, color.y, color.z);
 
     glm::mat4 projection = glm::mat4(
-            (*projection_2D)[0][0], (*projection_2D)[0][1], 0.0f, (*projection_2D)[0][2],
-            (*projection_2D)[1][0], (*projection_2D)[1][1], 0.0f, (*projection_2D)[1][2],
-            0.0f, 0.0f, 1.0f, 0.0f,
-            (*projection_2D)[2][0], (*projection_2D)[2][1], 0.0f, (*projection_2D)[2][2]
-        );
+        (*projection_2D)[0][0], (*projection_2D)[0][1], 0.0f, (*projection_2D)[0][2],
+        (*projection_2D)[1][0], (*projection_2D)[1][1], 0.0f, (*projection_2D)[1][2],
+        0.0f, 0.0f, 1.0f, 0.0f,
+        (*projection_2D)[2][0], (*projection_2D)[2][1], 0.0f, (*projection_2D)[2][2]
+    );
+float H = float(720); // e.g. window height
+
+// translate down by H, flip Y, translate back
+glm::mat4 translateDown = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, H, 0.0f));
+glm::mat4 translateUp   = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, -H, 0.0f));
+glm::mat4 flipY = glm::scale(glm::mat4(1.0f), glm::vec3(1.0f, -1.0f, 1.0f));
+
+// Flip about the horizontal line y = H/2 or about bottom (use H as shown)
+glm::mat4 flipAboutBottom = translateDown * flipY * translateUp;
+
+// Combine with your transform (apply flip in world space)
+glm::mat4 finalTransform = flipAboutBottom * trans;
     // Set BOTH uniforms
     GLint projection_location = glGetUniformLocation(m_font_shaderProgram, "projection");
     glUniformMatrix4fv(projection_location, 1, GL_FALSE, glm::value_ptr(projection));
     
     GLint transform_location = glGetUniformLocation(m_font_shaderProgram, "transform");
-    glUniformMatrix4fv(transform_location, 1, GL_FALSE, glm::value_ptr(trans));
+    glUniformMatrix4fv(transform_location, 1, GL_FALSE, glm::value_ptr(finalTransform));
 
     glActiveTexture(GL_TEXTURE0);
     glBindVertexArray(m_font_VAO);
