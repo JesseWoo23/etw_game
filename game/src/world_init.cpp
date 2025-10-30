@@ -677,14 +677,13 @@ Entity createBakedText(const std::string& content, float scale, vec2 position, v
 	return entity;
 }
 
-Entity createDeathPit(RenderSystem *renderer, float y, float speed)
+Entity createDeathPit(RenderSystem *renderer, float y)
 {
 	auto entity = Entity();
 	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
 	registry.meshPtrs.emplace(entity, &mesh);
 	auto &inspace = registry.inspaces.emplace(entity);
 	auto &deathpit = registry.deathPits.emplace(entity);
-	deathpit.speed = speed;
 	auto &motion = registry.motions.emplace(entity);
 	motion.velocity = {0, deathpit.speed};
 

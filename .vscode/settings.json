@@ -8,7 +8,8 @@
 		"unordered_map": "cpp",
 		"vector": "cpp",
 		"optional": "cpp",
-		"variant": "cpp"
+		"variant": "cpp",
+		"ostream": "cpp"
 	},
 	"editor.formatOnSave": false
 }

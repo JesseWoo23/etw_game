@@ -130,6 +130,8 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
             continue;
         }
 
+
+
 		InSpace& inspace = registry.inspaces.get(entity);
 		// move?
 
@@ -197,6 +199,11 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 		// Wall hitting and moving platform for player
 		if (registry.players.has(entity)) {
 			Player& p = registry.players.get(entity);
+
+			if (p.is_dead)
+			{
+				continue;
+			}
       
 			if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
 				motion.velocity.x = 0;

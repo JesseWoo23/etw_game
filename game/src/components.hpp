@@ -112,6 +112,8 @@ struct Motion
 // Player component
 struct Player
 {
+	bool is_dead = false;
+	bool is_major_dead = false;
 	bool is_jumping = false;
 	bool is_moving_right = false;
 	bool is_moving_left = false;
@@ -125,6 +127,8 @@ struct Player
 	int door_id = -1;
 	int score = 0;
 	float slide_timer = 100.0f;
+	bool is_invincible = false; // i-frames after taking damage
+	float invincibility_timer_ms = 0.0f;
 };
 
 struct Animation
@@ -296,7 +300,7 @@ struct DebugComponent
 // A timer that will be associated to dying salmon
 struct DeathTimer
 {
-	float counter_ms = 500.0f;
+	float counter_ms = 1000.0f;
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & salmon.vs.glsl)
@@ -364,5 +368,5 @@ struct BakedText
 
 struct DeathPit
 {
-	float speed = -10.f; // rise rate
+	float speed = -20.f; // rise rate
 };

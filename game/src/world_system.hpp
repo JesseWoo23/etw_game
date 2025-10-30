@@ -43,11 +43,13 @@ public:
 private:
 	Entity pause_screen;
 	// Input callback functions
-    void kill_player(Entity entity);
+    void minor_death(Entity entity);
+	void major_death(Entity entity);
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_move(vec2 pos);
     void stepDoors(float elapsed_ms_since_last_update);
     void stepRockets(float elapsed_ms_since_last_update);
+	void stepIframes(float elapsed_ms_since_last_update);
 	// camera update
 	void update_camera(float elapsed_ms_since_last_update);
 
