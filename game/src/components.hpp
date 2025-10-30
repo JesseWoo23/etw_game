@@ -119,6 +119,7 @@ struct Player
 	bool on_door = false;
 	int door_id = -1;
 	int score = 0;
+	float slide_timer = 100.0f;
 };
 
 struct Animation
