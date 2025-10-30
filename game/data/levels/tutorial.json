@@ -2,18 +2,18 @@
     {
         "Terrain": {
             "upLeft": [0, 770],
-            "bottomRight": [1280, 1000]
+            "bottomRight": [1280, 1300]
         }
     },
     {
         "Terrain": {
-            "upLeft": [0, -4000],
+            "upLeft": [0, -400],
             "bottomRight": [50, 770]
         }
     },
     {
         "Terrain": {
-            "upLeft": [1230, -4000],
+            "upLeft": [1230, -400],
             "bottomRight": [1280, 770]
         }
     },

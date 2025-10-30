@@ -41,13 +41,14 @@ class RenderSystem {
 		  // specify meshes of other assets here
 	};
 
-	const std::array<std::string, 6> wall_paths = {
+	const std::array<std::string, 7> wall_paths = {
 		textures_path("dungeon_wall.png"),
 		textures_path("door.png"),
 		textures_path("dungeon_backwall.png"),
 		textures_path("hazard1.png"),
 		textures_path("hazard2.png"),
 		textures_path("hazard3.png"),
+		textures_path("key_door.png"),
 	};
 
 	// Make sure these paths remain in sync with the associated enumerators.
@@ -84,6 +85,7 @@ class RenderSystem {
 		textures_path("golem_walk1.png"),
 		textures_path("golem_walk2.png"),
 		textures_path("golem_rest.png"),
+		textures_path("key_door.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

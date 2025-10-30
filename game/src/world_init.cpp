@@ -451,7 +451,7 @@ Entity createGate(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 col
 {
 	auto entity = Entity();
 
-	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	float midX = (ul.x + br.x) / 2;
@@ -475,9 +475,9 @@ Entity createGate(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 col
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::TERRAIN});
+		{TEXTURE_ASSET_ID::KEY_DOOR,
+		 EFFECT_ASSET_ID::WALL_TEXTURE,
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
 }
