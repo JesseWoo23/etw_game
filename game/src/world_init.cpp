@@ -363,7 +363,7 @@ Entity createKey(RenderSystem *renderer, vec2 position, int id, vec3 color)
 	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
 	inspace.position = position;
-	inspace.scale = vec2({100.f, 100.f});
+	inspace.scale = vec2({45.f, 20.f});
 
 	auto &key = registry.keys.emplace(entity);
 	key.color = color;
@@ -451,7 +451,7 @@ Entity createGate(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 col
 {
 	auto entity = Entity();
 
-	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
 
 	float midX = (ul.x + br.x) / 2;
@@ -475,9 +475,9 @@ Entity createGate(RenderSystem *renderer, vec2 ul, vec2 br, int key_id, vec3 col
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::TEXTURE_COUNT,
-		 EFFECT_ASSET_ID::COLOURED,
-		 GEOMETRY_BUFFER_ID::TERRAIN});
+		{TEXTURE_ASSET_ID::KEY_DOOR,
+		 EFFECT_ASSET_ID::WALL_TEXTURE,
+		 GEOMETRY_BUFFER_ID::SPRITE});
 
 	return entity;
 }
@@ -612,6 +612,53 @@ Entity createText(const std::string& content, float scale, vec2 position, vec3 c
 	text.scale = scale;
 	text.position = position;
 	text.color = color;
+
+	return entity;
+}
+
+Entity createGolem(RenderSystem* renderer, vec2 position)
+{
+	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+	auto& c = registry.colors.emplace(entity);
+	c.r = 1.0f;
+	c.g = 1.0f;
+	c.b = 1.0f;
+
+	// Initialize the position, scale, and physics components
+	auto& motion = registry.motions.emplace(entity);
+	auto& is = registry.inspaces.emplace(entity);
+	is.angle = 0.f;
+	motion.velocity = { -40, 0 };
+	is.position = position;
+
+	auto& terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = { position.x + (std::abs(GOLEM_WIDTH) / 2), position.y + (std::abs(GOLEM_HEIGHT) / 2) };
+	terrain.upLeft = { position.x - (std::abs(GOLEM_WIDTH) / 2), position.y - (std::abs(GOLEM_HEIGHT) / 2) };
+
+	registry.aggros.emplace(entity);
+	registry.golems.emplace(entity);
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	is.scale = vec2({ GOLEM_WIDTH, GOLEM_HEIGHT });
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::GOLEM_WALK1,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::GOLEM_WALK1,
+					TEXTURE_ASSET_ID::GOLEM_WALK2 };
+	anim.frame_duration_ms = 150.f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
 
 	return entity;
 }

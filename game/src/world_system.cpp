@@ -302,6 +302,22 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		if (ld.open) {
 			ld.wait -= elapsed_ms_since_last_update;
 
+			if (registry.players.entities.size() > 0) {
+				Player& p = registry.players.components[0];
+				p.is_moving_left = false;
+				p.is_moving_right = false;
+
+				InSpace& is = registry.inspaces.get(registry.players.entities[0]);
+				InSpace& dis = registry.inspaces.get(e);
+
+				if (is.position.x > dis.position.x) {
+					is.position.x -= 0.25;
+				}
+				if (is.position.x < dis.position.x) {
+					is.position.x += 0.25;
+				}
+			}
+
 			if (ld.wait <= 0.0f) {
 				switch_level(ld.next_level);
 				break;
@@ -464,6 +480,7 @@ void WorldSystem::restart_game() {
 	//createTerrain(renderer, { 425, 200 }, { 575, 225 });
 	createTerrain(renderer, { 50, 200 }, { 200, 225 });
 
+	createGolem(renderer, { 300, 600 });
 
 	// Level Door
 	createLevelDoor(renderer, vec2(900, 160), vec3(1.0f, 1.0f, 1.0f), 2, 2);
@@ -525,7 +542,7 @@ void WorldSystem::switch_level(int level_number) {
 	camera = createCamera(vec2(640, 350), 1.f); */
 
 	//Player
-	createBackground(renderer, 0.5, 1, window_height_px * 2, window_width_px);
+	createBackground(renderer, 0.5, 1, window_height_px * 8, window_width_px);
 	player = createPlayer(renderer, vec2(100, 610));
 	//camera = createCamera(vec2(640, 350), 1.f);
 	pause_screen = createPauseScreen(renderer,
@@ -583,9 +600,10 @@ void WorldSystem::switch_level(int level_number) {
             playMusic(level);
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
             start = vec2(640, -1600);
+			score = 0;
 			break;
 		case 0:
-			playMusic(level);
+			playMusic(hallway);
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
             start = vec2(640, 100);
 			break;
@@ -615,48 +633,54 @@ void WorldSystem::switch_level(int level_number) {
             createBakedText(score_text.str(), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
             
             // level geometry / UI
+			createTerrain(renderer, { 0, 0 }, { 1280, 250 });
             createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
             createTerrain(renderer, { 0, -100 }, { 50, 670 });
             createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
             createTerrain(renderer, { 0, -500 }, { 1280, -100 });
-            createLevelDoor(renderer, vec2(200, 600), vec3(1.0f, 1.0f, 1.0f), -2, 4);
-            createLevelDoor(renderer, vec2(1050, 600), vec3(1.0f, 1.0f, 1.0f), 2, 5); // next level, it's two for now
+			createText("Try Again?", 1, { 200, 550 }, { 1, 1, 1 });
+			createText("Tech demo room", 1, { 1050, 550 }, { 1, 1, 1 });
+            createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), 2, 4);
+            createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), -2, 5); // next level, it's two for now
 
             break;
         }
 		case -2: // mechanic room
+			playMusic(hallway);
             createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
             createTerrain(renderer, { 0, -100 }, { 50, 670 });
             createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
             createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 
             // Crab Pen
-            createTerrain(renderer, { 200, 570 }, { 250, 670 });
-            createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-            createAggroCrab(renderer, vec2(600, 635));
-            createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
+            createTerrain(renderer, { 200, 570 }, { 225, 670 });
+            createTerrain(renderer, { 575 , 570 }, { 600, 670 });
+            createAggroCrab(renderer, vec2(350, 635));
 
-            createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
-            createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
-            createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
-            createRocket(renderer, { 400, 600 }, 300, 65, 50, 35);
+            //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
+            //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
+            //createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
+            createRocket(renderer, { 1050, 600 }, 300, 65, 50, 35);
 
             // Platforming section
-            createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
-            createTerrain(renderer, { 800, 200 }, { 1025, 225 });
-            //createTerrain(renderer, { 425, 200 }, { 575, 225 });
-            createTerrain(renderer, { 50, 200 }, { 200, 225 });
+            createTerrain(renderer, { 50, 200 }, { 450, 225 });
+            createTerrain(renderer, { 850, 200 }, { 1025, 225 });
 
+			createTerrain(renderer, { 225, 110 }, { 250, 225 });
+			createTerrain(renderer, { 425, 110 }, { 450, 225 });
+			createGolem(renderer, { 375, 160 });
+
+			createBat(renderer, vec2(550, 200), vec2(750, 200), vec2(650, 250));
+            //createTerrain(renderer, { 425, 200 }, { 575, 225 });
+            //createTerrain(renderer, { 50, 200 }, { 200, 225 });
 
             // Level Door
-            createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 0, 4); // back to tutorial
+            createLevelDoor(renderer, vec2(100, 630), vec3(1.0f, 1.0f, 1.0f), 0, 4); // back to tutorial
             // Button and Door
-            createButton(renderer, vec2(250, 665), 1, vec3(0.f, 0.84f, 0.f));
-            createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
-            createTerrain(renderer, { 750, 400 }, { 775, 670 });
-
-
-            createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
+            createButton(renderer, vec2(300, 190), 1, vec3(0.f, 0.84f, 0.f));
+            createDoor(renderer, vec2(125, -100), vec2(135, 200), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
+            //createTerrain(renderer, { 750, 400 }, { 775, 670 });
+            //createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
             start = vec2(640, -100);
 			break;
 	}
@@ -699,7 +723,7 @@ void WorldSystem::handle_collisions()
 
         if (
             registry.buttons.has(entity) &&
-            (registry.players.has(entity_other) || registry.crabs.has(entity_other))
+            (registry.players.has(entity_other) || registry.crabs.has(entity_other) || registry.golems.has(entity_other))
         ) {
             if (!pressed_buttons.count(entity)) {
                 registry.buttons.get(entity).is_pressed = true;
@@ -714,6 +738,7 @@ void WorldSystem::handle_collisions()
             if (registry.motions.has(entity) && registry.players.has(entity_other) && PhysicsSystem::collideOnTop(entity_other, entity))
 			{
 				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
+
                 if (registry.rockets.has(entity)) {
                     registry.players.get(entity_other).is_rocket_platform = true;
 					registry.rockets.get(entity).moving = true;
@@ -763,21 +788,25 @@ void WorldSystem::handle_collisions()
 					/* std::cout << "down" << std::endl; */
 				}
 			}
+		}
 
-			if ((registry.crabs.has(entity) || registry.bats.has(entity)) && registry.players.has(entity_other)) {
-				InSpace& is1 = registry.inspaces.get(entity);
-				InSpace& is2 = registry.inspaces.get(entity_other);
+		if ((registry.crabs.has(entity) || registry.bats.has(entity)) && registry.players.has(entity_other)) {
+			InSpace& is1 = registry.inspaces.get(entity);
+			InSpace& is2 = registry.inspaces.get(entity_other);
 
-				if (is2.position.y < is1.position.y && is2.position.x < is1.position.x + abs(is1.scale.x) / 2 - 35
-					&& is2.position.x > is1.position.x - abs(is1.scale.x) / 2 + 35) {
-					//std::cout << "safe hit" << std::endl;
-					registry.players.get(entity_other).moving_platform = &registry.motions.get(entity); 
-				}
-				else {
-					//std::cout << "hit" << std::endl;
-					kill_player(entity_other);
-				}
+			if (is2.position.y < is1.position.y && is2.position.x < is1.position.x + abs(is1.scale.x) / 2 - 35
+				&& is2.position.x > is1.position.x - abs(is1.scale.x) / 2 + 35) {
+				//std::cout << "safe hit" << std::endl;
+				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
 			}
+			else {
+				//std::cout << "hit" << std::endl;
+				kill_player(entity_other);
+			}
+		}
+
+		if (registry.golems.has(entity) && registry.players.has(entity_other) && !PhysicsSystem::collideOnTop(entity_other, entity)) {
+			kill_player(entity_other);
 		}
 
 		if (registry.players.has(entity))
