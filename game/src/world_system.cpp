@@ -975,21 +975,12 @@ void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
 {
 	cam.pan_timer_ms += elapsed_ms_since_last_update;
 
-	// Smooth easing using cubic ease-in-out for smoother acceleration/deceleration
-	float t = cam.pan_timer_ms / cam.pan_duration_ms;
-
-	// Clamp t to [0, 1] range
-	if (t > 1.f) {
-		t = 1.f;
-	}
-
+	float t = min(1.f, cam.pan_timer_ms / cam.pan_duration_ms);
 	float eased_t = (t < 0.5f) ? 2.f * t * t : 1.f - 2.f * (1.f - t) * (1.f - t);
 
-	// Interpolate camera position
 	cam.position.x = cam.pan_start_position.x + (cam.pan_target_position.x - cam.pan_start_position.x) * eased_t;
 	cam.position.y = cam.pan_start_position.y + (cam.pan_target_position.y - cam.pan_start_position.y) * eased_t;
 
-	// Only mark as complete AFTER applying the final position
 	if (cam.pan_timer_ms >= cam.pan_duration_ms)
 	{
 		cam.is_panning = false;
