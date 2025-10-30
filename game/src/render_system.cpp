@@ -172,6 +172,10 @@ void RenderSystem::renderText(std::string text, float x, float y, float scale, c
 	GLint textColor_location = glGetUniformLocation(m_font_shaderProgram, "textColor");
 	glUniform3f(textColor_location, color.x, color.y, color.z);
 
+	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(window_width_px), 0.0f, static_cast<float>(window_height_px));
+    GLint projection_location = glGetUniformLocation(m_font_shaderProgram, "projection");
+    glUniformMatrix4fv(projection_location, 1, GL_FALSE, glm::value_ptr(projection));
+
 	GLint transform_location = glGetUniformLocation(m_font_shaderProgram, "transform");
 	glUniformMatrix4fv(transform_location, 1, GL_FALSE, glm::value_ptr(trans));
 
