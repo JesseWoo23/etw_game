@@ -585,8 +585,8 @@ void WorldSystem::switch_level(int level_number) {
             createTerrain(renderer, { 0, -100 }, { 50, 670 });
             createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
             createTerrain(renderer, { 0, -500 }, { 1280, -100 });
-            createLevelDoor(renderer, vec2(200, 600), vec3(1.0f, 1.0f, 1.0f), 2, 4);
-            createLevelDoor(renderer, vec2(1050, 600), vec3(1.0f, 1.0f, 1.0f), 2, 5);
+            createLevelDoor(renderer, vec2(200, 600), vec3(1.0f, 1.0f, 1.0f), 0, 4);
+            createLevelDoor(renderer, vec2(1050, 600), vec3(1.0f, 1.0f, 1.0f), 2, 5); // next level, it's two for now
 			break;
 	}
 }
