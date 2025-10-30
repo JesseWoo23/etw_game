@@ -1,0 +1,14 @@
+{
+	"cmake.sourceDirectory": "/home/tsumuri/Documents/School/UBC/CPSC427/Project/team04/game",
+	"C_Cpp.default.compilerPath": "/usr/bin/g++",
+	"files.associations": {
+		"any": "cpp",
+		"deque": "cpp",
+		"list": "cpp",
+		"unordered_map": "cpp",
+		"vector": "cpp",
+		"optional": "cpp",
+		"variant": "cpp"
+	},
+	"editor.formatOnSave": false
+}

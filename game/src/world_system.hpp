@@ -69,6 +69,7 @@ private:
 	RenderSystem *renderer;
 	Entity player;
 	Entity camera;
+	vec2 respawn_point = {100.f, 610.f};
 
 	// text
 	Entity score_text;

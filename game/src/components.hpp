@@ -63,7 +63,8 @@ enum class TEXTURE_ASSET_ID
 	GOLEM_WALK2 = 30,
 	GOLEM_REST = 31,
 	KEY_DOOR = 32,
-	TEXTURE_COUNT = KEY_DOOR + 1,
+	DEATHPIT = 33,
+	TEXTURE_COUNT = DEATHPIT + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -359,4 +360,9 @@ struct BakedText
 	float scale;
 	glm::vec2 position;
 	glm::vec3 color;
+};
+
+struct DeathPit
+{
+	float speed = -10.f; // rise rate
 };

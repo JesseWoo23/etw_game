@@ -244,7 +244,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 				Camera &cam = registry.camera.get(camera);
 
 				// Hard-coded respawn point for now
-				is.position = { 100, 610 };
+				is.position = respawn_point;
 				registry.deathtimers.remove(e);
 				vec3 &color = registry.colors.get(entity);
 				color = {1.0f, 1.0f, 1.0f};
@@ -544,6 +544,7 @@ void WorldSystem::switch_level(int level_number) {
 	//Player
 	createBackground(renderer, 0.5, 1, window_height_px * 8, window_width_px);
 	player = createPlayer(renderer, vec2(100, 610));
+	float pit_y = 610 + 2 * window_height_px;
 	//camera = createCamera(vec2(640, 350), 1.f);
 	pause_screen = createPauseScreen(renderer,
 			vec2(window_width_px / 2, window_height_px / 2));
@@ -599,6 +600,7 @@ void WorldSystem::switch_level(int level_number) {
 		case 2:
             playMusic(level);
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
+			createDeathPit(renderer, pit_y, -10.f);
             start = vec2(640, -1600);
 			score = 0;
 			break;
@@ -884,6 +886,51 @@ void WorldSystem::kill_player(Entity entity_other) {
         Motion &m = registry.motions.get(entity_other);
         InSpace &is = registry.inspaces.get(entity_other);
 
+		if (registry.players.has(entity_other) && registry.camera.size() > 0) 
+		{
+            Camera &cam = registry.camera.get(camera);
+
+            // Visible vertical range of the camera
+            float view_top = cam.position.y - (window_height_px / 2.0f);
+            float view_bottom = cam.position.y + (window_height_px / 2.0f);
+
+            bool found_platform = false;
+            float best_platform_top = -std::numeric_limits<float>::infinity();
+            vec2 candidate = respawn_point; // fallback to current/default
+
+            for (Entity t_ent : registry.terrains.entities) 
+			{
+                Terrain &t = registry.terrains.get(t_ent);
+
+                float plat_top = t.upLeft.y;
+                float plat_bottom = t.bottomRight.y;
+
+                // If any part of the platform is inside camera vertical view
+                if (plat_top <= view_bottom && plat_bottom >= view_top) 
+				{
+                    // choose the lowest visible platform (largest top y)
+                    if (plat_top > best_platform_top) 
+					{
+                        best_platform_top = plat_top;
+                        found_platform = true;
+                        candidate.x = (t.upLeft.x + t.bottomRight.x) / 2.0f;
+                        // place the player slightly above the platform top
+                        candidate.y = plat_top - (std::abs(is.scale.y) / 2.0f) - 1.0f;
+                    }
+                }
+            }
+
+            if (found_platform) 
+			{
+                respawn_point = candidate;
+            } 
+			else 
+			{
+                // fallback to a safe default
+                respawn_point = {100.f, 610.f};
+            }
+        }
+
         if (m.blockLeft)
         {
             is.position = {is.position.x, is.position.y - 2};
@@ -895,6 +942,7 @@ void WorldSystem::kill_player(Entity entity_other) {
             m.velocity = {-150, -150};
         }
     }
+	printf("Player killed!\n");
 }
 // Should the game be over ?
 bool WorldSystem::is_over() const
