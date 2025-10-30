@@ -128,7 +128,9 @@ public:
 	void draw();
 
 	mat3 createProjectionMatrix();
-
+    void renderBakedText(std::string text, float x, float y, float scale, 
+                                const glm::vec3& color, const glm::mat4& trans, 
+                                const mat3* projection_2D);
 	void renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
 
 private:

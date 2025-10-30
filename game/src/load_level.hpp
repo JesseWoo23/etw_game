@@ -6,7 +6,7 @@
 #include <iostream>
 #include <iomanip>
 
-void loadLevel(RenderSystem *renderer, int level_id, std::string level_path);
+void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::string level_path);
 
 enum class LEVEL_ID
 {

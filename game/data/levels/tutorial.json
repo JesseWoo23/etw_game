@@ -1,0 +1,97 @@
+[
+    {
+        "Terrain": {
+            "upLeft": [0, 770],
+            "bottomRight": [1280, 1000]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [0, -4000],
+            "bottomRight": [50, 770]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1230, -4000],
+            "bottomRight": [1280, 770]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [50, 450],
+            "bottomRight": [250, 475]
+        }
+    },
+    {
+        "LevelDoor": {
+            "position": [125, 410],
+            "color": [1, 1, 1],
+            "next_level": 2,
+            "door_id": 4
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1030, 670],
+            "bottomRight": [1230, 770]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [572, 600],
+            "bottomRight": [700, 625]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [550, 575],
+            "bottomRight": [572, 625]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [700, 575],
+            "bottomRight": [725, 625]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [780, 450],
+            "bottomRight": [1050, 475]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [300, 525],
+            "bottomRight": [475, 550]
+        }
+    },
+    {
+        "Crab": {
+            "position": [625, 550]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [50, -200],
+            "bottomRight": [1230, 250]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [550, 250],
+            "bottomRight": [625, 400]
+        }
+    },
+    {
+        "Coin": {
+            "position": [350, 500]
+        }
+    },
+    {
+        "Coin": {
+            "position": [400, 500]
+        }
+    }
+]

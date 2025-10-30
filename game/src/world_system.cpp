@@ -284,7 +284,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		}
 	}
 
-	update_camera();
+	update_camera(elapsed_ms_since_last_update);
 
 	// Backgrounds
 	for (Entity e : registry.backgrounds.entities) {
@@ -457,7 +457,7 @@ void WorldSystem::restart_game() {
 	/* loadLevel(renderer, 1, levels_path("level_1.json")); */
 
 	// Level box
-	createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+	/* createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
 	createTerrain(renderer, { 0, -100 }, { 50, 670 });
 	createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
 	createTerrain(renderer, { 0, -500 }, { 1280, -100 });
@@ -484,7 +484,7 @@ void WorldSystem::restart_game() {
 
 	// Level Door
 	createLevelDoor(renderer, vec2(900, 160), vec3(1.0f, 1.0f, 1.0f), 2, 2);
-	createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 1, 4);
+	createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 0, 4);
     // Button and Door
 	createButton(renderer, vec2(250, 665), 1, vec3(0.f, 0.84f, 0.f));
 	createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
@@ -493,12 +493,33 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	//createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
-	createKillerBrick(renderer, { 900, 500 }, { 950, 650 });
+	//createKillerBrick(renderer, { 900, 500 }, { 950, 650 });
 
 	createCoin(renderer, vec2(1100, 650));
 	createCoin(renderer, vec2(980, 250));
 	createCoin(renderer, vec2(500, 180));
-	createCoin(renderer, vec2(100, 180));
+	createCoin(renderer, vec2(100, 180)); */
+
+	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+
+	// Mark level 0 as visited and trigger camera pan on first game start
+	bool is_first_visit = (visited_levels.find(0) == visited_levels.end());
+	if (is_first_visit) {
+		visited_levels.insert(0);
+
+		if (registry.inspaces.has(player)) {
+			InSpace& player_space = registry.inspaces.get(player);
+
+			// Calculate camera target position (where it normally follows the player)
+			vec2 target_camera_pos = vec2(640, player_space.position.y - (window_height_px / 8));
+
+			// Start camera at the top of the level
+			vec2 start_camera_pos = vec2(640, 100); // Top of level (above visible area)
+
+			// Trigger the pan animation
+			start_camera_pan(start_camera_pos, target_camera_pos, 3000.f);
+		}
+	}
 }
 
 void WorldSystem::switch_level(int level_number) {
@@ -527,58 +548,142 @@ void WorldSystem::switch_level(int level_number) {
 	pause_screen = createPauseScreen(renderer,
 			vec2(window_width_px / 2, window_height_px / 2));
 
+	// Check if this is the first visit to this level
+	vec2 start, target;
+	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
+	visited_levels.insert(level_number);
+
 	switch (level_number) {
 		case 1:
-		createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-		createTerrain(renderer, { 0, -100 }, { 50, 670 });
-		createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-		createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+            createTerrain(renderer, { 0, -100 }, { 50, 670 });
+            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 
-		std::cout << "Created terrain" << std::endl;
-	
-		
+            std::cout << "Created terrain" << std::endl;
+        
+            // Crab Pen
+            //createTerrain(renderer, { 200, 570 }, { 250, 670 });
+            //createTerrain(renderer, { 800 , 570 }, { 850, 670 });
+            createAggroCrab(renderer, vec2(600, 645));
 
-		// Crab Pen
-		//createTerrain(renderer, { 200, 570 }, { 250, 670 });
-		//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-		createAggroCrab(renderer, vec2(600, 645));
+            std::cout << "Created aggro crab" << std::endl;
+            // Locked gate and key
+            //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
+            //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
+            createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
 
-		std::cout << "Created aggro crab" << std::endl;
-		// Locked gate and key
-		//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
-		//createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
-		createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
+            std::cout << "Created terrain" << std::endl;
+            // Platforming section
+            createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
+            createTerrain(renderer, { 800, 200 }, { 1025, 225 });
+            createTerrain(renderer, { 425, 200 }, { 575, 225 });
+            createTerrain(renderer, { 50, 200 }, { 200, 225 });
 
-		std::cout << "Created terrain" << std::endl;
-		// Platforming section
-		createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
-		createTerrain(renderer, { 800, 200 }, { 1025, 225 });
-		createTerrain(renderer, { 425, 200 }, { 575, 225 });
-		createTerrain(renderer, { 50, 200 }, { 200, 225 });
+            std::cout << "Created terrain" << std::endl;
+            // Level Door
+            createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
+            createLevelDoor(renderer, vec2(1000, 600), vec3(0.f, 0.f, 0.f), 1, 4);
 
-		std::cout << "Created terrain" << std::endl;
-		// Level Door
-		createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
-		createLevelDoor(renderer, vec2(1000, 600), vec3(0.f, 0.f, 0.f), 1, 4);
+            std::cout << "Created level door" << std::endl;
+            // Button and Door
+            createButton(renderer, vec2(250, 657), 1, vec3(0.f, 0.84f, 0.f));
+            createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
+            createTerrain(renderer, { 750, 400 }, { 775, 670 });
 
-		std::cout << "Created level door" << std::endl;
-		// Button and Door
-		createButton(renderer, vec2(250, 657), 1, vec3(0.f, 0.84f, 0.f));
-		createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
-		createTerrain(renderer, { 750, 400 }, { 775, 670 });
+            std::cout << "Created terrain" << std::endl;
+            registry.list_all_components();
 
-		std::cout << "Created terrain" << std::endl;
-		registry.list_all_components();
-		break;
+            start = vec2(640, -100);
+            break;
 		case 2:
-
-      playMusic(level);
-			loadLevel(renderer, 2, levels_path("level_1.json"));
-			//createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-			//createTerrain(renderer, { 0, -100 }, { 50, 670 });
-			//createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-			//createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+            playMusic(level);
+			loadLevel(this, renderer, 2, levels_path("level_1.json"));
+            start = vec2(640, -1600);
 			break;
+		case 0:
+			playMusic(level);
+			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+            start = vec2(640, 100);
+			break;
+        case -1: {
+            // guard: prevent divide-by-zero
+            float scoreFraction = 0.0f;
+            if (coins != 0) {
+                scoreFraction = float(score) / float(coins);
+            }
+
+            start = vec2(640, -100);
+            char grade;
+            if (scoreFraction >= 1.0f) {
+                grade = 'A';
+            } else if (scoreFraction >= 0.8f) {
+                grade = 'B';
+            } else if (scoreFraction >= 0.6f) {
+                grade = 'C';
+            } else if (scoreFraction >= 0.4f) {
+                grade = 'D';
+            } else {
+                grade = 'F';
+            }
+
+            std::stringstream score_text;
+            score_text << "Grade: " << grade;
+            createBakedText(score_text.str(), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
+            
+            // level geometry / UI
+            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+            createTerrain(renderer, { 0, -100 }, { 50, 670 });
+            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+            createLevelDoor(renderer, vec2(200, 600), vec3(1.0f, 1.0f, 1.0f), -2, 4);
+            createLevelDoor(renderer, vec2(1050, 600), vec3(1.0f, 1.0f, 1.0f), 2, 5); // next level, it's two for now
+
+            break;
+        }
+		case -2: // mechanic room
+            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+            createTerrain(renderer, { 0, -100 }, { 50, 670 });
+            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+
+            // Crab Pen
+            createTerrain(renderer, { 200, 570 }, { 250, 670 });
+            createTerrain(renderer, { 800 , 570 }, { 850, 670 });
+            createAggroCrab(renderer, vec2(600, 635));
+            createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
+
+            createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
+            createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
+            createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
+            createRocket(renderer, { 400, 600 }, 300, 65, 50, 35);
+
+            // Platforming section
+            createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
+            createTerrain(renderer, { 800, 200 }, { 1025, 225 });
+            //createTerrain(renderer, { 425, 200 }, { 575, 225 });
+            createTerrain(renderer, { 50, 200 }, { 200, 225 });
+
+
+            // Level Door
+            createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 0, 4); // back to tutorial
+            // Button and Door
+            createButton(renderer, vec2(250, 665), 1, vec3(0.f, 0.84f, 0.f));
+            createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
+            createTerrain(renderer, { 750, 400 }, { 775, 670 });
+
+
+            createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
+            start = vec2(640, -100);
+			break;
+	}
+
+	// Start camera pan-down animation on first visit
+	if (is_first_visit && registry.inspaces.has(player)) {
+		InSpace &player_space = registry.inspaces.get(player);
+		target = vec2(640, player_space.position.y - (window_height_px / 8));
+		start_camera_pan(start, target, 3000.f);
+		std::cout << "Starting camera pan-down animation for level " << level_number << std::endl;
 	}
 }
 
@@ -750,6 +855,7 @@ void WorldSystem::handle_collisions()
 			{
 				registry.remove_all_components_of(entity_other);
 				player.score++;
+                score++;
 				Text& text = registry.texts.get(score_text);
 				text.content = "Score: " + std::to_string(player.score);
 			}
@@ -933,14 +1039,20 @@ void WorldSystem::on_mouse_move(vec2 mouse_position)
 	//  std::cout << registry.motions.get(player).velocity.y << std::endl;
 }
 
-void WorldSystem::update_camera()
+void WorldSystem::update_camera(float elapsed_ms_since_last_update)
 {
 	if (registry.camera.has(camera) && registry.inspaces.has(player))
 	{
 		Camera& cam = registry.camera.get(camera);
 		InSpace& player_space = registry.inspaces.get(player);
 
-		// adding a little vertical offset so the view is a little higher than the player
+		if (cam.is_panning) {
+			// Update pan target to track player movement during pan
+			cam.pan_target_position.y = player_space.position.y - (window_height_px / 8);
+			do_camera_pan(cam, elapsed_ms_since_last_update);
+			return;
+		}
+
 		cam.position.y = player_space.position.y - (window_height_px / 8);
 
 		if (registry.pauseScreens.components.size() > 0) {
@@ -950,5 +1062,36 @@ void WorldSystem::update_camera()
 			is.position.y = cam.position.y;
 		}
 
+	}
+}
+
+void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
+{
+	cam.pan_timer_ms += elapsed_ms_since_last_update;
+
+	float t = min(1.f, cam.pan_timer_ms / cam.pan_duration_ms);
+	float eased_t = (t < 0.5f) ? 2.f * t * t : 1.f - 2.f * (1.f - t) * (1.f - t);
+
+	cam.position.x = cam.pan_start_position.x + (cam.pan_target_position.x - cam.pan_start_position.x) * eased_t;
+	cam.position.y = cam.pan_start_position.y + (cam.pan_target_position.y - cam.pan_start_position.y) * eased_t;
+
+	if (cam.pan_timer_ms >= cam.pan_duration_ms)
+	{
+		cam.is_panning = false;
+		cam.pan_timer_ms = 0.f;
+	}
+}
+
+void WorldSystem::start_camera_pan(vec2 start_pos, vec2 target_pos, float duration_ms)
+{
+	if (registry.camera.has(camera))
+	{
+		Camera& cam = registry.camera.get(camera);
+		cam.is_panning = true;
+		cam.pan_timer_ms = 0.f;
+		cam.pan_duration_ms = duration_ms;
+		cam.pan_start_position = start_pos;
+		cam.pan_target_position = target_pos;
+		cam.position = start_pos; // Set camera to start position immediately
 	}
 }
