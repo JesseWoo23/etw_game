@@ -11,6 +11,7 @@
 #include "physics_system.hpp"
 #include "load_level.hpp"
 bool isPaused = false;
+bool showFPS = false;
 
 
 // create the underwater world
@@ -372,9 +373,9 @@ void WorldSystem::restart_game() {
 	//createTerrain(renderer, { 200, 570 }, { 250, 670 });
 	//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
 	createAggroCrab(renderer, vec2(600, 635));
-  createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
+  	createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
 
-  // Locked gate and key
+  	// Locked gate and key
 	//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
 	//createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
 	createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
@@ -722,7 +723,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 		if (isPaused)
 		{
-			// Show black screen
+			// Show pause
 			if (!registry.renderRequests.has(pause_screen))
 			{
 				registry.renderRequests.insert(
@@ -734,12 +735,22 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		}
 		else
 		{
-			// Hide black screen
+			// Hide pause
 			if (registry.renderRequests.has(pause_screen))
 			{
 				registry.renderRequests.remove(pause_screen);
 			}
 		}
+	}
+
+	// FPS toggle
+	if (action == GLFW_PRESS && key == GLFW_KEY_SEMICOLON)
+	{
+		showFPS = !showFPS; 
+		if (showFPS)
+			std::cout << "FPS counter: ON\n";
+		else
+			std::cout << "FPS counter: OFF\n";
 	}
 
 	/* if (action == GLFW_PRESS && key == GLFW_KEY_R) {

@@ -74,3 +74,4 @@ private:
 };
 
 extern bool isPaused;
+extern bool showFPS;

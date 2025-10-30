@@ -4,7 +4,8 @@
 
 #include <iostream>
 #include "tiny_ecs_registry.hpp"
-extern bool isPaused;
+#include "world_system.hpp"
+
 
 void RenderSystem::drawTexturedMesh(Entity entity,
 									const mat3 &projection)
@@ -342,6 +343,11 @@ void RenderSystem::draw()
 			continue;
 		}
 		Text& text = registry.texts.get(e);
+		bool isFPS = text.content.find("FPS:") != std::string::npos;
+		if (isFPS && !showFPS){
+			continue;
+		}
+
 		renderText(text.content, text.position.x, text.position.y, text.scale, text.color, trans);
 	}
 
