@@ -498,9 +498,7 @@ void WorldSystem::restart_game() {
 			vec2 start_camera_pos = vec2(640, -100); // Top of level (above visible area)
 
 			// Trigger the pan animation
-			start_camera_pan(start_camera_pos, target_camera_pos, 2000.f);
-
-			std::cout << "Starting camera pan-down animation for initial level" << std::endl;
+			start_camera_pan(start_camera_pos, target_camera_pos, 3000.f);
 		}
 	}
 }
@@ -580,7 +578,6 @@ void WorldSystem::switch_level(int level_number) {
 		registry.list_all_components();
 
 		start = vec2(640, -100);
-		target = vec2(640, 670);
 		break;
 		case 2:
 			playMusic(level);
@@ -590,13 +587,14 @@ void WorldSystem::switch_level(int level_number) {
 			//createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
 			//createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 			start = vec2(640, -1600);
-			target = vec2(640, 670);
 			break;
 	}
 
 	// Start camera pan-down animation on first visit
 	if (is_first_visit && registry.inspaces.has(player)) {
-		start_camera_pan(start, target, 2000.f);
+		InSpace &player_space = registry.inspaces.get(player);
+		target = vec2(640, player_space.position.y - (window_height_px / 8));
+		start_camera_pan(start, target, 3000.f);
 		std::cout << "Starting camera pan-down animation for level " << level_number << std::endl;
 	}
 }
@@ -955,6 +953,8 @@ void WorldSystem::update_camera(float elapsed_ms_since_last_update)
 		InSpace& player_space = registry.inspaces.get(player);
 
 		if (cam.is_panning) {
+			// Update pan target to track player movement during pan
+			cam.pan_target_position.y = player_space.position.y - (window_height_px / 8);
 			do_camera_pan(cam, elapsed_ms_since_last_update);
 			return;
 		}
@@ -975,25 +975,26 @@ void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
 {
 	cam.pan_timer_ms += elapsed_ms_since_last_update;
 
+	// Smooth easing using cubic ease-in-out for smoother acceleration/deceleration
+	float t = cam.pan_timer_ms / cam.pan_duration_ms;
+
+	// Clamp t to [0, 1] range
+	if (t > 1.f) {
+		t = 1.f;
+	}
+
+	float eased_t = (t < 0.5f) ? 2.f * t * t : 1.f - 2.f * (1.f - t) * (1.f - t);
+
+	// Interpolate camera position
+	cam.position.x = cam.pan_start_position.x + (cam.pan_target_position.x - cam.pan_start_position.x) * eased_t;
+	cam.position.y = cam.pan_start_position.y + (cam.pan_target_position.y - cam.pan_start_position.y) * eased_t;
+
+	// Only mark as complete AFTER applying the final position
 	if (cam.pan_timer_ms >= cam.pan_duration_ms)
 	{
-		// Animation complete
 		cam.is_panning = false;
 		cam.pan_timer_ms = 0.f;
-		cam.position = cam.pan_target_position;
 	}
-	else
-	{
-		// Smooth easing using quadratic ease-in-out
-		float t = cam.pan_timer_ms / cam.pan_duration_ms;
-		float eased_t = (t < 0.5f) ? 2.f * t * t : 1.f - 2.f * (1.f - t) * (1.f - t);
-
-		// Interpolate camera position
-		cam.position.x = cam.pan_start_position.x + (cam.pan_target_position.x - cam.pan_start_position.x) * eased_t;
-		cam.position.y = cam.pan_start_position.y + (cam.pan_target_position.y - cam.pan_start_position.y) * eased_t;
-	}
-
-	return;
 }
 
 void WorldSystem::start_camera_pan(vec2 start_pos, vec2 target_pos, float duration_ms)
