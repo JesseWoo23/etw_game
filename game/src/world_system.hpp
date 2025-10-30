@@ -74,6 +74,7 @@ private:
 	Entity player;
 	Entity camera;
 	vec2 respawn_point = {100.f, 610.f};
+	int current_level = 0;
 
 	// text
 	Entity score_text;

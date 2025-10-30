@@ -344,8 +344,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 			if (p.is_major_dead)
 			{
 				p.is_major_dead = false;
-				visited_levels.erase(2);
-				switch_level(2);
+				visited_levels.erase(current_level);
+				switch_level(current_level);
 
 				return true;
 			}
@@ -639,6 +639,7 @@ void WorldSystem::restart_game() {
 	createCoin(renderer, vec2(100, 180)); */
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+	current_level = 0;
 
 	// Mark level 0 as visited and trigger camera pan on first game start
 	bool is_first_visit = (visited_levels.find(0) == visited_levels.end());
@@ -649,7 +650,7 @@ void WorldSystem::restart_game() {
 			InSpace& player_space = registry.inspaces.get(player);
 
 			// Calculate camera target position (where it normally follows the player)
-			vec2 target_camera_pos = vec2(640, player_space.position.y - (window_height_px / 8));
+			vec2 target_camera_pos = vec2(640, 750 - CAMERA_OFFSET);
 
 			// Start camera at the top of the level
 			vec2 start_camera_pos = vec2(640, 300); // Top of level (above visible area)
@@ -734,6 +735,7 @@ void WorldSystem::switch_level(int level_number) {
             registry.list_all_components();
 
             start = vec2(640, -100);
+			current_level = 1;
             break;
 		case 2:
             playMusic(level);
@@ -741,11 +743,13 @@ void WorldSystem::switch_level(int level_number) {
 			createDeathPit(renderer, pit_y);
             start = vec2(640, -1600);
 			score = 0;
+			current_level = 2;
 			break;
 		case 0:
 			playMusic(hallway);
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
             start = vec2(640, 100);
+			current_level = 0;
 			break;
         case -1: {
             // guard: prevent divide-by-zero
@@ -771,6 +775,8 @@ void WorldSystem::switch_level(int level_number) {
             std::stringstream score_text;
             score_text << "Grade: " << grade;
             createBakedText(score_text.str(), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
+
+			current_level = -1;
             
             // level geometry / UI
 			createTerrain(renderer, { 0, 0 }, { 1280, 250 });
@@ -822,13 +828,14 @@ void WorldSystem::switch_level(int level_number) {
             //createTerrain(renderer, { 750, 400 }, { 775, 670 });
             //createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
             start = vec2(640, -100);
+			current_level = -2;
 			break;
 	}
 
 	// Start camera pan-down animation on first visit
 	if (is_first_visit && registry.inspaces.has(player)) {
 		InSpace &player_space = registry.inspaces.get(player);
-		target = vec2(640, player_space.position.y - (window_height_px / 8));
+		target = vec2(640, player_space.position.y - CAMERA_OFFSET);
 		start_camera_pan(start, target, 3000.f);
 		std::cout << "Starting camera pan-down animation for level " << level_number << std::endl;
 	}
@@ -1151,6 +1158,13 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		return;
 	}
 
+	if (registry.camera.has(camera)) {
+        Camera &cam = registry.camera.get(camera);
+        if (cam.is_panning) {
+            return;
+        }
+    }
+
 	if (action == GLFW_PRESS && key == GLFW_KEY_D)
 	{
 		p.is_moving_right = true;
@@ -1292,8 +1306,11 @@ void WorldSystem::update_camera(float elapsed_ms_since_last_update)
 		InSpace& player_space = registry.inspaces.get(player);
 
 		if (cam.is_panning) {
-			// Update pan target to track player movement during pan
-			cam.pan_target_position.y = player_space.position.y - (window_height_px / 8);
+			// linger a bit
+			if (cam.pan_cooldown_ms > 0.f) {
+				cam.pan_cooldown_ms -= elapsed_ms_since_last_update;
+				return;
+			}
 			do_camera_pan(cam, elapsed_ms_since_last_update);
 			return;
 		}
@@ -1322,6 +1339,31 @@ void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
 
 	if (cam.pan_timer_ms >= cam.pan_duration_ms)
 	{
+		if (current_level == 2)
+        {
+            if (!cam.shown_pit)
+            {
+                vec2 player_pos = registry.inspaces.get(player).position;
+                vec2 start_pos = cam.position;
+                // Pan down half a screen to show pit
+                vec2 pit_pos = {640, start_pos.y + (window_height_px / 2)};
+                start_camera_pan(start_pos, pit_pos, 1500.f);
+                cam.pan_cooldown_ms = cam.pan_cooldown;
+                cam.shown_pit = true;
+                return;
+            }
+            else if (cam.shown_pit && !cam.returned_from_pit)
+            {
+                vec2 player_pos = registry.inspaces.get(player).position;
+                vec2 target_pos = {640, player_pos.y - CAMERA_OFFSET};
+                vec2 current_pos = cam.position;
+                // Pan back up to player
+                start_camera_pan(current_pos, target_pos, 1500.f);
+				cam.pan_cooldown_ms = cam.pan_cooldown;
+                cam.returned_from_pit = true;
+                return;
+            }
+        }
 		cam.is_panning = false;
 		cam.pan_timer_ms = 0.f;
 	}
@@ -1337,6 +1379,7 @@ void WorldSystem::start_camera_pan(vec2 start_pos, vec2 target_pos, float durati
 		cam.pan_duration_ms = duration_ms;
 		cam.pan_start_position = start_pos;
 		cam.pan_target_position = target_pos;
+		cam.pan_cooldown_ms = 0;
 		cam.position = start_pos; // Set camera to start position immediately
 	}
 }

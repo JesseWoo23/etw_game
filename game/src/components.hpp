@@ -152,6 +152,15 @@ struct Camera
 	float pan_duration_ms = 3000.f; // 3 seconds for pan animation
 	vec2 pan_start_position = {0, 0};
 	vec2 pan_target_position = {0, 0};
+
+	// Track multi-part pan sequence for death pit reveal
+    bool shown_pit = false;
+    bool returned_from_pit = false;
+
+	// Cooldown to linger between pans
+	float pan_cooldown = 500.f;
+	float pan_cooldown_ms = 0.f;
+    int pending_pan = 0;
 };
 
 struct Background {
