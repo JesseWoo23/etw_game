@@ -497,7 +497,7 @@ void WorldSystem::restart_game() {
 			vec2 target_camera_pos = vec2(640, player_space.position.y - (window_height_px / 8));
 
 			// Start camera at the top of the level
-			vec2 start_camera_pos = vec2(640, -100); // Top of level (above visible area)
+			vec2 start_camera_pos = vec2(640, 100); // Top of level (above visible area)
 
 			// Trigger the pan animation
 			start_camera_pan(start_camera_pos, target_camera_pos, 3000.f);
@@ -582,12 +582,12 @@ void WorldSystem::switch_level(int level_number) {
 		case 2:
             playMusic(level);
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
-            start = vec2(640, -100);
+            start = vec2(640, -1600);
 			break;
 		case 0:
 			playMusic(level);
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
-            start = vec2(640, -100);
+            start = vec2(640, 100);
 			break;
         case -1: {
             // guard: prevent divide-by-zero
