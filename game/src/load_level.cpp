@@ -9,6 +9,7 @@ using json = nlohmann::json;
 
 void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::string level_path)
 {
+  //  world->coins = 0;
     // Load the level from the file
     json j;
     try {

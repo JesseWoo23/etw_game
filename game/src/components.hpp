@@ -136,6 +136,13 @@ struct Camera
 	vec2 position = {0, 0};
 	float zoom = 1.f;
 	float zoom_timer_ms = 0.f;
+
+	// Camera pan-down animation
+	bool is_panning = false;
+	float pan_timer_ms = 0.f;
+	float pan_duration_ms = 3000.f; // 3 seconds for pan animation
+	vec2 pan_start_position = {0, 0};
+	vec2 pan_target_position = {0, 0};
 };
 
 struct Background {
