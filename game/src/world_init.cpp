@@ -363,7 +363,7 @@ Entity createKey(RenderSystem *renderer, vec2 position, int id, vec3 color)
 	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
 	inspace.position = position;
-	inspace.scale = vec2({45.f, 20.f});
+	inspace.scale = vec2({100.f, 100.f});
 
 	auto &key = registry.keys.emplace(entity);
 	key.color = color;

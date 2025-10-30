@@ -380,5 +380,5 @@ struct BakedText
 
 struct DeathPit
 {
-	float speed = -50.f; // rise rate
+	float speed = -30.f; // rise rate
 };

@@ -737,14 +737,17 @@ void WorldSystem::switch_level(int level_number) {
             start = vec2(640, -100);
 			current_level = 1;
             break;
-		case 2:
-            playMusic(level);
+		case 2: {
+			playMusic(level);
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
 			createDeathPit(renderer, pit_y);
-            start = vec2(640, -1600);
+			start = vec2(640, -1600);
 			score = 0;
+			Text& text = registry.texts.get(score_text);
+			text.content = "Score: " + std::to_string(score);
 			current_level = 2;
 			break;
+		}
 		case 0:
 			playMusic(hallway);
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
@@ -779,13 +782,15 @@ void WorldSystem::switch_level(int level_number) {
 			current_level = -1;
             
             // level geometry / UI
-			createTerrain(renderer, { 0, 0 }, { 1280, 250 });
+			createTerrain(renderer, { 0, -100}, { 1280, 250 });
             createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
             createTerrain(renderer, { 0, -100 }, { 50, 670 });
             createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
             createTerrain(renderer, { 0, -500 }, { 1280, -100 });
-			createText("Try Again?", 1, { 200, 550 }, { 1, 1, 1 });
-			createText("Tech demo room", 1, { 1050, 550 }, { 1, 1, 1 });
+
+
+			createBakedText("Try Again?", 1, { 125, 700 }, { 1, 1, 1 });
+			createBakedText("Tech demo room", 1, { 950, 700 }, { 1, 1, 1 });
             createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), 2, 4);
             createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), -2, 5); // next level, it's two for now
 
@@ -1035,7 +1040,7 @@ void WorldSystem::handle_collisions()
 				player.score++;
                 score++;
 				Text& text = registry.texts.get(score_text);
-				text.content = "Score: " + std::to_string(player.score);
+				text.content = "Score: " + std::to_string(score);
 				playSound(coin1);
 			}
 		}
