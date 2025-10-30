@@ -1060,7 +1060,13 @@ void WorldSystem::update_camera(float elapsed_ms_since_last_update)
 			return;
 		}
 
-		cam.position.y = player_space.position.y - (window_height_px / 8);
+		// LERP FOLLOW
+		vec2 target_pos = {
+			player_space.position.x,
+			player_space.position.y - (window_height_px / 8)
+		};
+
+		cam.position.y += (target_pos.y - cam.position.y) * cam.smoothFactor;
 
 		if (registry.pauseScreens.components.size() > 0) {
 			Entity e = registry.pauseScreens.entities[0];
@@ -1068,7 +1074,6 @@ void WorldSystem::update_camera(float elapsed_ms_since_last_update)
 
 			is.position.y = cam.position.y;
 		}
-
 	}
 }
 

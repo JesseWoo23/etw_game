@@ -147,6 +147,7 @@ struct Camera
 	float pan_duration_ms = 3000.f; // 3 seconds for pan animation
 	vec2 pan_start_position = {0, 0};
 	vec2 pan_target_position = {0, 0};
+	float smoothFactor = 0.03f;
 };
 
 struct Background {
