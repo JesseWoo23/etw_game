@@ -538,49 +538,49 @@ void WorldSystem::switch_level(int level_number) {
 
 	switch (level_number) {
 		case 1:
-		createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-		createTerrain(renderer, { 0, -100 }, { 50, 670 });
-		createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-		createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+            createTerrain(renderer, { 0, -100 }, { 50, 670 });
+            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 
-		std::cout << "Created terrain" << std::endl;
-	
-		// Crab Pen
-		//createTerrain(renderer, { 200, 570 }, { 250, 670 });
-		//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-		createAggroCrab(renderer, vec2(600, 645));
+            std::cout << "Created terrain" << std::endl;
+        
+            // Crab Pen
+            //createTerrain(renderer, { 200, 570 }, { 250, 670 });
+            //createTerrain(renderer, { 800 , 570 }, { 850, 670 });
+            createAggroCrab(renderer, vec2(600, 645));
 
-		std::cout << "Created aggro crab" << std::endl;
-		// Locked gate and key
-		//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
-		//createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
-		createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
+            std::cout << "Created aggro crab" << std::endl;
+            // Locked gate and key
+            //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
+            //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
+            createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
 
-		std::cout << "Created terrain" << std::endl;
-		// Platforming section
-		createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
-		createTerrain(renderer, { 800, 200 }, { 1025, 225 });
-		createTerrain(renderer, { 425, 200 }, { 575, 225 });
-		createTerrain(renderer, { 50, 200 }, { 200, 225 });
+            std::cout << "Created terrain" << std::endl;
+            // Platforming section
+            createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
+            createTerrain(renderer, { 800, 200 }, { 1025, 225 });
+            createTerrain(renderer, { 425, 200 }, { 575, 225 });
+            createTerrain(renderer, { 50, 200 }, { 200, 225 });
 
-		std::cout << "Created terrain" << std::endl;
-		// Level Door
-		createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
-		createLevelDoor(renderer, vec2(1000, 600), vec3(0.f, 0.f, 0.f), 1, 4);
+            std::cout << "Created terrain" << std::endl;
+            // Level Door
+            createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
+            createLevelDoor(renderer, vec2(1000, 600), vec3(0.f, 0.f, 0.f), 1, 4);
 
-		std::cout << "Created level door" << std::endl;
-		// Button and Door
-		createButton(renderer, vec2(250, 657), 1, vec3(0.f, 0.84f, 0.f));
-		createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
-		createTerrain(renderer, { 750, 400 }, { 775, 670 });
+            std::cout << "Created level door" << std::endl;
+            // Button and Door
+            createButton(renderer, vec2(250, 657), 1, vec3(0.f, 0.84f, 0.f));
+            createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
+            createTerrain(renderer, { 750, 400 }, { 775, 670 });
 
-		std::cout << "Created terrain" << std::endl;
-		registry.list_all_components();
+            std::cout << "Created terrain" << std::endl;
+            registry.list_all_components();
 
-		start = vec2(640, -100);
-		break;
+            start = vec2(640, -100);
+            break;
 		case 2:
-      playMusic(level);
+            playMusic(level);
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
             start = vec2(640, -100);
 			break;
@@ -589,38 +589,74 @@ void WorldSystem::switch_level(int level_number) {
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
             start = vec2(640, -100);
 			break;
-		case -1:
-            int score = registry.players.get(player).score / coins;
+        case -1: {
+            // guard: prevent divide-by-zero
+            float scoreFraction = 0.0f;
+            if (coins != 0) {
+                scoreFraction = float(score) / float(coins);
+            }
+
             start = vec2(640, -100);
             char grade;
-            if (score == 1.0) {
+            if (scoreFraction >= 1.0f) {
                 grade = 'A';
-            }
-            else if (score >= 0.8) {
+            } else if (scoreFraction >= 0.8f) {
                 grade = 'B';
-            }
-            else if (score >= 0.6) {
+            } else if (scoreFraction >= 0.6f) {
                 grade = 'C';
-            }
-            else if (score >= 0.4) {
+            } else if (scoreFraction >= 0.4f) {
                 grade = 'D';
-            }
-            else {
+            } else {
                 grade = 'F';
             }
+
             std::stringstream score_text;
             score_text << "Grade: " << grade;
             createBakedText(score_text.str(), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
+            
+            // level geometry / UI
             createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
             createTerrain(renderer, { 0, -100 }, { 50, 670 });
             createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
             createTerrain(renderer, { 0, -500 }, { 1280, -100 });
             createLevelDoor(renderer, vec2(200, 600), vec3(1.0f, 1.0f, 1.0f), -2, 4);
             createLevelDoor(renderer, vec2(1050, 600), vec3(1.0f, 1.0f, 1.0f), 2, 5); // next level, it's two for now
-			break;
-		case -1: // mechanic room
-			playMusic(level);
-			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+
+            break;
+        }
+		case -2: // mechanic room
+            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+            createTerrain(renderer, { 0, -100 }, { 50, 670 });
+            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+
+            // Crab Pen
+            createTerrain(renderer, { 200, 570 }, { 250, 670 });
+            createTerrain(renderer, { 800 , 570 }, { 850, 670 });
+            createAggroCrab(renderer, vec2(600, 635));
+            createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
+
+            createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
+            createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
+            createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
+            createRocket(renderer, { 400, 600 }, 300, 65, 50, 35);
+
+            // Platforming section
+            createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
+            createTerrain(renderer, { 800, 200 }, { 1025, 225 });
+            //createTerrain(renderer, { 425, 200 }, { 575, 225 });
+            createTerrain(renderer, { 50, 200 }, { 200, 225 });
+
+
+            // Level Door
+            createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 0, 4); // back to tutorial
+            // Button and Door
+            createButton(renderer, vec2(250, 665), 1, vec3(0.f, 0.84f, 0.f));
+            createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
+            createTerrain(renderer, { 750, 400 }, { 775, 670 });
+
+
+            createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
             start = vec2(640, -100);
 			break;
 	}
@@ -797,6 +833,7 @@ void WorldSystem::handle_collisions()
 			{
 				registry.remove_all_components_of(entity_other);
 				player.score++;
+                score++;
 				Text& text = registry.texts.get(score_text);
 				text.content = "Score: " + std::to_string(player.score);
 			}
