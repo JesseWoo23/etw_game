@@ -38,7 +38,8 @@ public:
 
 	// Should the game be over ?
 	bool is_over() const;
-
+    int coins = 0;
+    int score = 0;
 private:
 	Entity pause_screen;
 	// Input callback functions
