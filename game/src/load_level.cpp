@@ -1,4 +1,5 @@
 #include "world_init.hpp"
+#include "world_system.hpp"
 #include "tiny_ecs_registry.hpp"
 #include <iostream>
 #include "load_level.hpp"
@@ -6,7 +7,7 @@
 #include <fstream>
 using json = nlohmann::json;
 
-void loadLevel(RenderSystem *renderer, int level_id, std::string level_path)
+void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::string level_path)
 {
     // Load the level from the file
     json j;
@@ -111,6 +112,7 @@ void loadLevel(RenderSystem *renderer, int level_id, std::string level_path)
             } else if (first_key == "Coin") {
                 vec2 position = {first_value["position"][0], first_value["position"][1]};
                 createCoin(renderer, position);
+                world->coins++;
                 std::cout << "Coin " << i << " created" << std::endl;
             }
         }

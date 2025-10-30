@@ -466,8 +466,8 @@ void WorldSystem::restart_game() {
 
 
 	// Level Door
-	createLevelDoor(renderer, vec2(900, 160), vec3(1.0f, 1.0f, 1.0f), 2, 2);
-	createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 1, 4);
+	// createLevelDoor(renderer, vec2(900, 160), vec3(1.0f, 1.0f, 1.0f), 2, 2);
+	createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 2, 4);
     // Button and Door
 	createButton(renderer, vec2(250, 665), 1, vec3(0.f, 0.84f, 0.f));
 	createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
@@ -476,7 +476,7 @@ void WorldSystem::restart_game() {
 	registry.list_all_components();
 
 	//createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
-	createKillerBrick(renderer, { 900, 500 }, { 950, 650 });
+	//createKillerBrick(renderer, { 900, 500 }, { 950, 650 });
 
 	createCoin(renderer, vec2(1100, 650));
 	createCoin(renderer, vec2(980, 250));
@@ -519,8 +519,6 @@ void WorldSystem::switch_level(int level_number) {
 
 		std::cout << "Created terrain" << std::endl;
 	
-		
-
 		// Crab Pen
 		//createTerrain(renderer, { 200, 570 }, { 250, 670 });
 		//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
@@ -555,12 +553,19 @@ void WorldSystem::switch_level(int level_number) {
 		break;
 		case 2:
 
-      playMusic(level);
-			loadLevel(renderer, 2, levels_path("level_1.json"));
+            playMusic(level);
+			loadLevel(this, renderer, 2, levels_path("level_1.json"));
 			//createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
 			//createTerrain(renderer, { 0, -100 }, { 50, 670 });
 			//createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
 			//createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+			break;
+		case -1:
+            playMusic(level);
+            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+            createTerrain(renderer, { 0, -100 }, { 50, 670 });
+            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 			break;
 	}
 }
