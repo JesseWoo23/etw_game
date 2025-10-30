@@ -284,7 +284,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		}
 	}
 
-	update_camera();
+	update_camera(elapsed_ms_since_last_update);
 
 	// Backgrounds
 	for (Entity e : registry.backgrounds.entities) {
@@ -484,6 +484,25 @@ void WorldSystem::restart_game() {
 	createCoin(renderer, vec2(100, 180)); */
 
 	loadLevel(renderer, 0, levels_path("tutorial.json"));
+
+	// Mark level 0 as visited and trigger camera pan on first game start
+	bool is_first_visit = (visited_levels.find(0) == visited_levels.end());
+	if (is_first_visit) {
+		visited_levels.insert(0);
+
+		if (registry.inspaces.has(player)) {
+			InSpace& player_space = registry.inspaces.get(player);
+
+			// Calculate camera target position (where it normally follows the player)
+			vec2 target_camera_pos = vec2(640, player_space.position.y - (window_height_px / 8));
+
+			// Start camera at the top of the level
+			vec2 start_camera_pos = vec2(640, -100); // Top of level (above visible area)
+
+			// Trigger the pan animation
+			start_camera_pan(start_camera_pos, target_camera_pos, 3000.f);
+		}
+	}
 }
 
 void WorldSystem::switch_level(int level_number) {
@@ -511,6 +530,11 @@ void WorldSystem::switch_level(int level_number) {
 	//camera = createCamera(vec2(640, 350), 1.f);
 	pause_screen = createPauseScreen(renderer,
 			vec2(window_width_px / 2, window_height_px / 2));
+
+	// Check if this is the first visit to this level
+	vec2 start, target;
+	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
+	visited_levels.insert(level_number);
 
 	switch (level_number) {
 		case 1:
@@ -554,15 +578,25 @@ void WorldSystem::switch_level(int level_number) {
 
 		std::cout << "Created terrain" << std::endl;
 		registry.list_all_components();
+
+		start = vec2(640, -100);
 		break;
 		case 2:
-      		playMusic(level);
+      playMusic(level);
 			loadLevel(renderer, 2, levels_path("level_1.json"));
 			break;
 		case 0:
 			playMusic(level);
 			loadLevel(renderer, 0, levels_path("tutorial.json"));
 			break;
+	}
+
+	// Start camera pan-down animation on first visit
+	if (is_first_visit && registry.inspaces.has(player)) {
+		InSpace &player_space = registry.inspaces.get(player);
+		target = vec2(640, player_space.position.y - (window_height_px / 8));
+		start_camera_pan(start, target, 3000.f);
+		std::cout << "Starting camera pan-down animation for level " << level_number << std::endl;
 	}
 }
 
@@ -912,14 +946,20 @@ void WorldSystem::on_mouse_move(vec2 mouse_position)
 	//  std::cout << registry.motions.get(player).velocity.y << std::endl;
 }
 
-void WorldSystem::update_camera()
+void WorldSystem::update_camera(float elapsed_ms_since_last_update)
 {
 	if (registry.camera.has(camera) && registry.inspaces.has(player))
 	{
 		Camera& cam = registry.camera.get(camera);
 		InSpace& player_space = registry.inspaces.get(player);
 
-		// adding a little vertical offset so the view is a little higher than the player
+		if (cam.is_panning) {
+			// Update pan target to track player movement during pan
+			cam.pan_target_position.y = player_space.position.y - (window_height_px / 8);
+			do_camera_pan(cam, elapsed_ms_since_last_update);
+			return;
+		}
+
 		cam.position.y = player_space.position.y - (window_height_px / 8);
 
 		if (registry.pauseScreens.components.size() > 0) {
@@ -929,5 +969,36 @@ void WorldSystem::update_camera()
 			is.position.y = cam.position.y;
 		}
 
+	}
+}
+
+void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
+{
+	cam.pan_timer_ms += elapsed_ms_since_last_update;
+
+	float t = min(1.f, cam.pan_timer_ms / cam.pan_duration_ms);
+	float eased_t = (t < 0.5f) ? 2.f * t * t : 1.f - 2.f * (1.f - t) * (1.f - t);
+
+	cam.position.x = cam.pan_start_position.x + (cam.pan_target_position.x - cam.pan_start_position.x) * eased_t;
+	cam.position.y = cam.pan_start_position.y + (cam.pan_target_position.y - cam.pan_start_position.y) * eased_t;
+
+	if (cam.pan_timer_ms >= cam.pan_duration_ms)
+	{
+		cam.is_panning = false;
+		cam.pan_timer_ms = 0.f;
+	}
+}
+
+void WorldSystem::start_camera_pan(vec2 start_pos, vec2 target_pos, float duration_ms)
+{
+	if (registry.camera.has(camera))
+	{
+		Camera& cam = registry.camera.get(camera);
+		cam.is_panning = true;
+		cam.pan_timer_ms = 0.f;
+		cam.pan_duration_ms = duration_ms;
+		cam.pan_start_position = start_pos;
+		cam.pan_target_position = target_pos;
+		cam.position = start_pos; // Set camera to start position immediately
 	}
 }
