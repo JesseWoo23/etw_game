@@ -43,11 +43,13 @@ public:
 private:
 	Entity pause_screen;
 	// Input callback functions
-    void kill_player(Entity entity);
+    void minor_death(Entity entity);
+	void major_death(Entity entity);
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_move(vec2 pos);
     void stepDoors(float elapsed_ms_since_last_update);
     void stepRockets(float elapsed_ms_since_last_update);
+	void stepIframes(float elapsed_ms_since_last_update);
 	// camera update
 	void update_camera(float elapsed_ms_since_last_update);
 
@@ -61,6 +63,8 @@ private:
 	void switch_level(int level_number);
 
 	void playMusic(int id);
+	void playSound(int id);
+	void checkSound(Mix_Chunk* sound);
 
 	// OpenGL window handle
 	GLFWwindow *window;
@@ -69,6 +73,8 @@ private:
 	RenderSystem *renderer;
 	Entity player;
 	Entity camera;
+	vec2 respawn_point = {100.f, 610.f};
+	int current_level = 0;
 
 	// text
 	Entity score_text;
@@ -80,6 +86,19 @@ private:
 	// music references
 	Mix_Music* calm_music;
 	Mix_Music* level_music;
+
+	// sound references
+	Mix_Chunk* chunk_coin1;
+	Mix_Chunk* chunk_coin2;
+	Mix_Chunk* chunk_coin3;
+	Mix_Chunk* chunk_coin4;
+	Mix_Chunk* chunk_coin5;
+	Mix_Chunk* chunk_majordeath;
+	Mix_Chunk* chunk_minordeath;
+	Mix_Chunk* chunk_door;
+	Mix_Chunk* chunk_jump;
+	Mix_Chunk* chunk_key;
+	Mix_Chunk* chunk_gate;
 
 	// C++ random number generator
 	std::default_random_engine rng;

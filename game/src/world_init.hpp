@@ -41,4 +41,4 @@ Entity createText(const std::string& content, float scale, glm::vec2 position, g
 Entity createRocket(RenderSystem *renderer, vec2 start, float end, float acceleration, float up_speed, float down_speed);
 Entity createGolem(RenderSystem* renderer, vec2 position);
 Entity createBakedText(const std::string& content, float scale, vec2 position, vec3 color);
-
+Entity createDeathPit(RenderSystem* renderer, float y);

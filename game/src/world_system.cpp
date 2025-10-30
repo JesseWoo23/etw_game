@@ -7,12 +7,14 @@
 #include <sstream>
 #include <iostream>
 #include <unordered_map>
+#include <cmath>
 
 #include "physics_system.hpp"
 #include "load_level.hpp"
+
 bool isPaused = false;
 bool showFPS = false;
-
+const float CAMERA_OFFSET = (window_height_px / 8);
 
 // create the underwater world
 WorldSystem::WorldSystem()
@@ -123,7 +125,37 @@ GLFWwindow *WorldSystem::create_window()
 		return nullptr;
 	}
 
+	chunk_coin1 = Mix_LoadWAV(audio_path("coin1.wav").c_str());
+	chunk_coin2 = Mix_LoadWAV(audio_path("coin2.wav").c_str());
+	chunk_coin3 = Mix_LoadWAV(audio_path("coin3.wav").c_str());
+	chunk_coin4 = Mix_LoadWAV(audio_path("coin4.wav").c_str());
+	chunk_coin5 = Mix_LoadWAV(audio_path("coin5.wav").c_str());
+	chunk_majordeath = Mix_LoadWAV(audio_path("deathmajor.wav").c_str());
+	chunk_minordeath = Mix_LoadWAV(audio_path("deathminor.wav").c_str());
+	chunk_door = Mix_LoadWAV(audio_path("door.wav").c_str());
+	chunk_jump = Mix_LoadWAV(audio_path("jump.wav").c_str());
+	chunk_key = Mix_LoadWAV(audio_path("key.wav").c_str());
+	chunk_gate = Mix_LoadWAV(audio_path("gate.wav").c_str());
+	checkSound(chunk_coin1);
+	checkSound(chunk_coin2);
+	checkSound(chunk_coin3);
+	checkSound(chunk_coin4);
+	checkSound(chunk_coin5);
+	checkSound(chunk_majordeath);
+	checkSound(chunk_minordeath);
+	checkSound(chunk_door);
+	checkSound(chunk_jump);
+	checkSound(chunk_key);
+	checkSound(chunk_gate);
+
 	return window;
+}
+
+void WorldSystem::checkSound(Mix_Chunk* sound) {
+	if (sound == nullptr)
+	{
+		fprintf(stderr, "Failed to load sound effect");
+	}
 }
 
 void WorldSystem::init(RenderSystem *renderer_arg)
@@ -145,12 +177,63 @@ enum MUSIC {
 	level
 };
 
+// TODO: increment coin sound for cool effect
+enum SOUNDS {
+	coin1,
+	coin2,
+	coin3,
+	coin4,
+	coin5,
+	majordeath,
+	minordeath,
+	door,
+	jump,
+	key,
+	gate,
+};
+
 void WorldSystem::playMusic(int id) {
 	if (id == hallway) {
 		Mix_PlayMusic(calm_music, -1);
 	}
 	else if (id == level) {
 		Mix_PlayMusic(level_music, -1);
+	}
+}
+
+void WorldSystem::playSound(int id) {
+	if (id == coin1) {
+		Mix_PlayChannel(-1, chunk_coin1, 0);
+	}
+	else if (id == coin2) {
+		Mix_PlayChannel(-1, chunk_coin2, 0);
+	}
+	else if (id == coin3) {
+		Mix_PlayChannel(-1, chunk_coin3, 0);
+	}
+	else if (id == coin4) {
+		Mix_PlayChannel(-1, chunk_coin4, 0);
+	}
+	else if (id == coin5) {
+		Mix_PlayChannel(-1, chunk_coin5, 0);
+	}
+	else if (id == majordeath) {
+		Mix_PlayChannel(-1, chunk_majordeath, 0);
+	}
+	else if (id == minordeath) {
+		Mix_PlayChannel(-1, chunk_minordeath, 0);
+	}
+	else if (id == door) {
+		Mix_PlayChannel(-1, chunk_door, 0);
+	}
+	else if (id == jump) {
+		Mix_PlayChannel(-1, chunk_jump, 0);
+	}
+	else if (id == key) {
+		Mix_PlayChannel(-1, chunk_key, 0);
+	}
+	else if (id == gate) {
+		Mix_PlayChannel(-1, chunk_gate, 0);
 	}
 }
 
@@ -186,13 +269,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		if (is.position.y > window_height_px + 100 ||
 			is.position.x > window_width_px + 100 ||
 			is.position.x < -100) {
-			kill_player(registry.players.entities[0]);
+			major_death(registry.players.entities[0]);
 		}
 	}
 
 	// std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
     stepDoors(elapsed_ms_since_last_update);
     stepRockets(elapsed_ms_since_last_update);
+	stepIframes(elapsed_ms_since_last_update);
 
 	for (Entity entity : registry.deathtimers.entities)
 	{
@@ -217,7 +301,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 				Camera &cam = registry.camera.get(camera);
 
 				float zoom_duration = 300.f;
-				float death_duration = 500.f;
+				float death_duration = 1000.f;
 
 				float time_remaining = counter.counter_ms;
 				float zoom_remaining = time_remaining - (death_duration - zoom_duration);
@@ -245,7 +329,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 				Camera &cam = registry.camera.get(camera);
 
 				// Hard-coded respawn point for now
-				is.position = { 100, 610 };
+				is.position = respawn_point;
 				registry.deathtimers.remove(e);
 				vec3 &color = registry.colors.get(entity);
 				color = {1.0f, 1.0f, 1.0f};
@@ -253,6 +337,17 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 				// hard-coded zoom timer again
 				cam.zoom_timer_ms = 300.f;
 				cam.zoom = 1.05f;
+			}
+			Player &p = registry.players.get(entity);
+			p.is_dead = false;
+
+			if (p.is_major_dead)
+			{
+				p.is_major_dead = false;
+				visited_levels.erase(current_level);
+				switch_level(current_level);
+
+				return true;
 			}
 		}
 	}
@@ -423,6 +518,48 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
         }
     }
 }
+
+void WorldSystem::stepIframes(float elapsed_ms_since_last_update) {
+	for (Entity entity : registry.players.entities) 
+	{
+		Player& player = registry.players.get(entity);
+		if (player.is_invincible) 
+		{
+			player.invincibility_timer_ms -= elapsed_ms_since_last_update;
+
+			// Visual blinking effect during i-frames
+			if (registry.colors.has(entity)) 
+			{
+				vec3& color = registry.colors.get(entity);
+				float blink_frequency = 200.0f;
+				float time_in_cycle = fmod(player.invincibility_timer_ms, blink_frequency);
+				bool is_visible = time_in_cycle < blink_frequency / 2.0f;
+
+				if (is_visible) 
+				{
+					color = {1.0f, 1.0f, 1.0f};
+				} 
+				else 
+				{
+					color = {0, 1.0f, 1.0f};
+				}
+			}
+
+			if (player.invincibility_timer_ms <= 0.0f) 
+			{
+				player.is_invincible = false;
+				player.invincibility_timer_ms = 0.0f;
+				// Reset color to normal when invincibility ends
+				if (registry.colors.has(entity)) 
+				{
+					vec3& color = registry.colors.get(entity);
+					color = {1.0f, 1.0f, 1.0f};
+				}
+			}
+		}
+	}
+}
+
 // Reset the world state to its initial state
 /*
 TODO: encapsulate level generation
@@ -502,6 +639,7 @@ void WorldSystem::restart_game() {
 	createCoin(renderer, vec2(100, 180)); */
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+	current_level = 0;
 
 	// Mark level 0 as visited and trigger camera pan on first game start
 	bool is_first_visit = (visited_levels.find(0) == visited_levels.end());
@@ -512,10 +650,10 @@ void WorldSystem::restart_game() {
 			InSpace& player_space = registry.inspaces.get(player);
 
 			// Calculate camera target position (where it normally follows the player)
-			vec2 target_camera_pos = vec2(640, player_space.position.y - (window_height_px / 8));
+			vec2 target_camera_pos = vec2(640, 750 - CAMERA_OFFSET);
 
 			// Start camera at the top of the level
-			vec2 start_camera_pos = vec2(640, 100); // Top of level (above visible area)
+			vec2 start_camera_pos = vec2(640, 300); // Top of level (above visible area)
 
 			// Trigger the pan animation
 			start_camera_pan(start_camera_pos, target_camera_pos, 3000.f);
@@ -545,6 +683,7 @@ void WorldSystem::switch_level(int level_number) {
 	//Player
 	createBackground(renderer, 0.5, 1, window_height_px * 8, window_width_px);
 	player = createPlayer(renderer, vec2(100, 610));
+	float pit_y = 610 + 2 * window_height_px;
 	//camera = createCamera(vec2(640, 350), 1.f);
 	pause_screen = createPauseScreen(renderer,
 			vec2(window_width_px / 2, window_height_px / 2));
@@ -596,17 +735,24 @@ void WorldSystem::switch_level(int level_number) {
             registry.list_all_components();
 
             start = vec2(640, -100);
+			current_level = 1;
             break;
-		case 2:
-            playMusic(level);
+		case 2: {
+			playMusic(level);
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
-            start = vec2(640, -1600);
+			createDeathPit(renderer, pit_y);
+			start = vec2(640, -1600);
 			score = 0;
+			Text& text = registry.texts.get(score_text);
+			text.content = "Score: " + std::to_string(score);
+			current_level = 2;
 			break;
+		}
 		case 0:
 			playMusic(hallway);
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
             start = vec2(640, 100);
+			current_level = 0;
 			break;
         case -1: {
             // guard: prevent divide-by-zero
@@ -632,15 +778,19 @@ void WorldSystem::switch_level(int level_number) {
             std::stringstream score_text;
             score_text << "Grade: " << grade;
             createBakedText(score_text.str(), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
+
+			current_level = -1;
             
             // level geometry / UI
-			createTerrain(renderer, { 0, 0 }, { 1280, 250 });
+			createTerrain(renderer, { 0, -100}, { 1280, 250 });
             createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
             createTerrain(renderer, { 0, -100 }, { 50, 670 });
             createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
             createTerrain(renderer, { 0, -500 }, { 1280, -100 });
-			createText("Try Again?", 1, { 200, 550 }, { 1, 1, 1 });
-			createText("Tech demo room", 1, { 1050, 550 }, { 1, 1, 1 });
+
+
+			createBakedText("Try Again?", 1, { 125, 700 }, { 1, 1, 1 });
+			createBakedText("Tech demo room", 1, { 950, 700 }, { 1, 1, 1 });
             createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), 2, 4);
             createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), -2, 5); // next level, it's two for now
 
@@ -683,13 +833,14 @@ void WorldSystem::switch_level(int level_number) {
             //createTerrain(renderer, { 750, 400 }, { 775, 670 });
             //createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
             start = vec2(640, -100);
+			current_level = -2;
 			break;
 	}
 
 	// Start camera pan-down animation on first visit
 	if (is_first_visit && registry.inspaces.has(player)) {
 		InSpace &player_space = registry.inspaces.get(player);
-		target = vec2(640, player_space.position.y - (window_height_px / 8));
+		target = vec2(640, player_space.position.y - CAMERA_OFFSET);
 		start_camera_pan(start, target, 3000.f);
 		std::cout << "Starting camera pan-down animation for level " << level_number << std::endl;
 	}
@@ -794,30 +945,52 @@ void WorldSystem::handle_collisions()
 		if ((registry.crabs.has(entity) || registry.bats.has(entity)) && registry.players.has(entity_other)) {
 			InSpace& is1 = registry.inspaces.get(entity);
 			InSpace& is2 = registry.inspaces.get(entity_other);
+			Player& player = registry.players.get(entity_other);
+
+			// Skip all collision interactions if player is invincible (i-frames)
+			if (player.is_invincible) {
+				continue;
+			}
 
 			if (is2.position.y < is1.position.y && is2.position.x < is1.position.x + abs(is1.scale.x) / 2 - 35
 				&& is2.position.x > is1.position.x - abs(is1.scale.x) / 2 + 35) {
 				//std::cout << "safe hit" << std::endl;
-				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
+				player.moving_platform = &registry.motions.get(entity);
 			}
 			else {
 				//std::cout << "hit" << std::endl;
-				kill_player(entity_other);
+				minor_death(entity_other);
 			}
 		}
 
 		if (registry.golems.has(entity) && registry.players.has(entity_other) && !PhysicsSystem::collideOnTop(entity_other, entity)) {
-			kill_player(entity_other);
+			Player& player = registry.players.get(entity_other);
+
+			// Skip all collision interactions if player is invincible (i-frames)
+			if (player.is_invincible) {
+				continue;
+			}
+
+			minor_death(entity_other);
 		}
 
 		if (registry.players.has(entity))
 		{
 			Player &player = registry.players.get(entity);
 
+			if (registry.deathPits.has(entity_other))
+            {
+                major_death(entity);
+                return;
+            }
+
 			// Checking Player - Deadly collisions
 			if (registry.deadlys.has(entity_other))
 			{
-				kill_player(entity);
+				// Skip damage if player is invincible (i-frames)
+				if (!player.is_invincible) {
+					minor_death(entity);
+				}
 			}
 
 			// Checking Player - Key collisions
@@ -827,6 +1000,7 @@ void WorldSystem::handle_collisions()
 				player.has_key = true;
 				player.key_id = key.id;
 				registry.remove_all_components_of(entity_other);
+				playSound(SOUNDS::key);
 				std::cout << "Player picked up key #" << player.key_id << "!\n";
 			}
 
@@ -840,6 +1014,7 @@ void WorldSystem::handle_collisions()
 					player.has_key = false;
 					player.key_id = -1;
 					registry.remove_all_components_of(entity_other);
+					playSound(SOUNDS::gate);
 					// std::cout << "Gate unlocked and opened with matching key!\n";
 				}
 				else if (gate.is_locked && player.has_key)
@@ -865,7 +1040,8 @@ void WorldSystem::handle_collisions()
 				player.score++;
                 score++;
 				Text& text = registry.texts.get(score_text);
-				text.content = "Score: " + std::to_string(player.score);
+				text.content = "Score: " + std::to_string(score);
+				playSound(coin1);
 			}
 		}
 	}
@@ -878,25 +1054,91 @@ void WorldSystem::handle_collisions()
 	registry.collisions.clear();
 }
 
-void WorldSystem::kill_player(Entity entity_other) {
+void WorldSystem::minor_death(Entity entity_other) {
     if (!registry.deathtimers.has(entity_other)) {
         registry.deathtimers.emplace(entity_other);
 
+		Player &p = registry.players.get(entity_other);
         Motion &m = registry.motions.get(entity_other);
         InSpace &is = registry.inspaces.get(entity_other);
 
-        if (m.blockLeft)
-        {
-            is.position = {is.position.x, is.position.y - 2};
-            m.velocity = {150, -150};
+		if (registry.players.has(entity_other) && registry.camera.size() > 0) 
+		{
+            Camera &cam = registry.camera.get(camera);
+
+            // Visible vertical range of the camera
+            float view_top = cam.position.y - (window_height_px / 2.0f) + CAMERA_OFFSET;
+            float view_bottom = cam.position.y + (window_height_px / 2.0f) + CAMERA_OFFSET;
+
+            bool found_platform = false;
+            float best_platform_top = -std::numeric_limits<float>::infinity();
+            vec2 candidate = respawn_point; // fallback to current/default
+
+            for (Entity t_ent : registry.terrains.entities) 
+			{
+                Terrain &t = registry.terrains.get(t_ent);
+
+                float plat_top = t.upLeft.y;
+                float plat_bottom = t.bottomRight.y;
+
+                // If any part of the platform is inside camera vertical view
+                if (plat_top <= view_bottom && plat_bottom >= view_top) 
+				{
+                    // choose the lowest visible platform (largest top y)
+                    if (plat_top > best_platform_top) 
+					{
+                        best_platform_top = plat_top;
+                        found_platform = true;
+                        candidate.x = (t.upLeft.x + t.bottomRight.x) / 2.0f;
+                        // place the player slightly above the platform top
+                        candidate.y = plat_top - (std::abs(is.scale.y) / 2.0f) - 1.0f;
+                    }
+                }
+            }
+
+            if (found_platform) 
+			{
+                respawn_point = candidate;
+            } 
+			else 
+			{
+                // fallback to a safe default
+                respawn_point = {100.f, 610.f};
+            }
         }
-        else
-        {
-            is.position = {is.position.x, is.position.y - 2};
-            m.velocity = {-150, -150};
-        }
+		p.is_dead = true;
+		p.is_jumping = false;
+		p.is_moving_right = false;
+		p.is_moving_left = false;
+		p.is_wall_sliding = false;
+		p.is_wall_jumping = false;
+		p.is_invincible = true;
+		p.invincibility_timer_ms = 2000.0f;
+		playSound(minordeath);
+		m.velocity = {0, 0};
     }
 }
+
+void WorldSystem::major_death(Entity entity_other) 
+{
+	if (!registry.deathtimers.has(entity_other)) 
+	{
+		registry.deathtimers.emplace(entity_other);
+		playSound(majordeath);
+	}
+	printf("Major death triggered.\n");
+	Player &p = registry.players.get(entity_other);
+	Motion &m = registry.motions.get(entity_other);
+	p.is_dead = true;
+	p.is_major_dead = true;
+	p.is_jumping = false;
+	p.is_moving_right = false;
+	p.is_moving_left = false;
+	p.is_wall_sliding = false;
+	p.is_wall_jumping = false;
+	m.velocity = {0, 0};
+}
+
 // Should the game be over ?
 bool WorldSystem::is_over() const
 {
@@ -915,6 +1157,18 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	Motion &motion = registry.motions.get(player);
 	InSpace &inSpace = registry.inspaces.get(player);
+
+	if (p.is_dead)
+	{
+		return;
+	}
+
+	if (registry.camera.has(camera)) {
+        Camera &cam = registry.camera.get(camera);
+        if (cam.is_panning) {
+            return;
+        }
+    }
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_D)
 	{
@@ -993,6 +1247,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	{
 
 		p.is_jumping = true;
+		playSound(jump);
 		
 		// with wall slide timer, give bigger boost for more precise timing of wall jump -- higher in the timer is bigger boost
 
@@ -1043,6 +1298,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				tempLevelDoor.open = true;
 
 				registry.renderRequests.get(registry.levelDoors.entities[i]).used_texture = TEXTURE_ASSET_ID::DOOR_OPEN;
+				playSound(door);
 
 				registry.list_all_components();
 				//switch_level(tempLevelDoor.next_level);
@@ -1065,8 +1321,11 @@ void WorldSystem::update_camera(float elapsed_ms_since_last_update)
 		InSpace& player_space = registry.inspaces.get(player);
 
 		if (cam.is_panning) {
-			// Update pan target to track player movement during pan
-			cam.pan_target_position.y = player_space.position.y - (window_height_px / 8);
+			// linger a bit
+			if (cam.pan_cooldown_ms > 0.f) {
+				cam.pan_cooldown_ms -= elapsed_ms_since_last_update;
+				return;
+			}
 			do_camera_pan(cam, elapsed_ms_since_last_update);
 			return;
 		}
@@ -1100,6 +1359,31 @@ void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
 
 	if (cam.pan_timer_ms >= cam.pan_duration_ms)
 	{
+		if (current_level == 2)
+        {
+            if (!cam.shown_pit)
+            {
+                vec2 player_pos = registry.inspaces.get(player).position;
+                vec2 start_pos = cam.position;
+                // Pan down half a screen to show pit
+                vec2 pit_pos = {640, start_pos.y + (window_height_px / 2)};
+                start_camera_pan(start_pos, pit_pos, 1500.f);
+                cam.pan_cooldown_ms = cam.pan_cooldown;
+                cam.shown_pit = true;
+                return;
+            }
+            else if (cam.shown_pit && !cam.returned_from_pit)
+            {
+                vec2 player_pos = registry.inspaces.get(player).position;
+                vec2 target_pos = {640, player_pos.y - CAMERA_OFFSET};
+                vec2 current_pos = cam.position;
+                // Pan back up to player
+                start_camera_pan(current_pos, target_pos, 1500.f);
+				cam.pan_cooldown_ms = cam.pan_cooldown;
+                cam.returned_from_pit = true;
+                return;
+            }
+        }
 		cam.is_panning = false;
 		cam.pan_timer_ms = 0.f;
 	}
@@ -1115,6 +1399,7 @@ void WorldSystem::start_camera_pan(vec2 start_pos, vec2 target_pos, float durati
 		cam.pan_duration_ms = duration_ms;
 		cam.pan_start_position = start_pos;
 		cam.pan_target_position = target_pos;
+		cam.pan_cooldown_ms = 0;
 		cam.position = start_pos; // Set camera to start position immediately
 	}
 }

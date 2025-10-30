@@ -130,12 +130,17 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
             continue;
         }
 
+
+
 		InSpace& inspace = registry.inspaces.get(entity);
 		// move?
 
 		float step_seconds = elapsed_ms / 1000.f;
 
-		if (!motion.blockDown && !registry.bats.has(entity) && !registry.rockets.has(entity)) { 
+		if (!motion.blockDown && 
+			!registry.bats.has(entity) && 
+			!registry.rockets.has(entity) &&
+			!registry.deathPits.has(entity)) { 
 			motion.velocity.y += GRAVITY * step_seconds;
 		}
         if (registry.bats.has(entity)) {
@@ -194,6 +199,11 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 		// Wall hitting and moving platform for player
 		if (registry.players.has(entity)) {
 			Player& p = registry.players.get(entity);
+
+			if (p.is_dead)
+			{
+				continue;
+			}
       
 			if ((motion.blockLeft && move.x < 0) || (motion.blockRight && move.x > 0)) {
 				motion.velocity.x = 0;

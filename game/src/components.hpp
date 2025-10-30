@@ -63,7 +63,8 @@ enum class TEXTURE_ASSET_ID
 	GOLEM_WALK2 = 30,
 	GOLEM_REST = 31,
 	KEY_DOOR = 32,
-	TEXTURE_COUNT = KEY_DOOR + 1,
+	DEATHPIT = 33,
+	TEXTURE_COUNT = DEATHPIT + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -111,6 +112,8 @@ struct Motion
 // Player component
 struct Player
 {
+	bool is_dead = false;
+	bool is_major_dead = false;
 	bool is_jumping = false;
 	bool is_moving_right = false;
 	bool is_moving_left = false;
@@ -124,6 +127,8 @@ struct Player
 	int door_id = -1;
 	int score = 0;
 	float slide_timer = 100.0f;
+	bool is_invincible = false; // i-frames after taking damage
+	float invincibility_timer_ms = 0.0f;
 };
 
 struct Animation
@@ -147,7 +152,18 @@ struct Camera
 	float pan_duration_ms = 3000.f; // 3 seconds for pan animation
 	vec2 pan_start_position = {0, 0};
 	vec2 pan_target_position = {0, 0};
+
+	// Track multi-part pan sequence for death pit reveal
+    bool shown_pit = false;
+    bool returned_from_pit = false;
+
+	// Cooldown to linger between pans
+	float pan_cooldown = 500.f;
+	float pan_cooldown_ms = 0.f;
+    int pending_pan = 0;
+
 	float smoothFactor = 0.03f;
+
 };
 
 struct Background {
@@ -296,7 +312,7 @@ struct DebugComponent
 // A timer that will be associated to dying salmon
 struct DeathTimer
 {
-	float counter_ms = 500.0f;
+	float counter_ms = 1000.0f;
 };
 
 // Single Vertex Buffer element for non-textured meshes (coloured.vs.glsl & salmon.vs.glsl)
@@ -360,4 +376,9 @@ struct BakedText
 	float scale;
 	glm::vec2 position;
 	glm::vec3 color;
+};
+
+struct DeathPit
+{
+	float speed = -30.f; // rise rate
 };

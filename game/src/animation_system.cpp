@@ -45,6 +45,13 @@ void updatePlayer(float dt)
 		is.scale.x = -base_scale;
 	else if (p.is_moving_right)
 		is.scale.x = base_scale;
+	
+	// check death before everything else
+	if (p.is_dead)
+	{
+		rr.used_texture = TEXTURE_ASSET_ID::PLAYER_JUMP;
+		return;
+	}
 
 	// If there's an animation component and player should run, advance it.
 	if (registry.animations.has(e) && !p.is_jumping && !p.is_wall_sliding && (p.is_moving_left || p.is_moving_right))
@@ -73,6 +80,8 @@ void updatePlayer(float dt)
 		rr.used_texture = anim.frames[anim.current_frame];
 		return;
 	}
+
+
 
 	// Not running: pick the appropriate single-frame texture
 	if (p.is_jumping && !p.is_wall_sliding)

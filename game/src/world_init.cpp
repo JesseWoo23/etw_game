@@ -363,7 +363,7 @@ Entity createKey(RenderSystem *renderer, vec2 position, int id, vec3 color)
 	auto &inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
 	inspace.position = position;
-	inspace.scale = vec2({45.f, 20.f});
+	inspace.scale = vec2({100.f, 100.f});
 
 	auto &key = registry.keys.emplace(entity);
 	key.color = color;
@@ -677,3 +677,26 @@ Entity createBakedText(const std::string& content, float scale, vec2 position, v
 	return entity;
 }
 
+Entity createDeathPit(RenderSystem *renderer, float y)
+{
+	auto entity = Entity();
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+	auto &inspace = registry.inspaces.emplace(entity);
+	auto &deathpit = registry.deathPits.emplace(entity);
+	auto &motion = registry.motions.emplace(entity);
+	motion.velocity = {0, deathpit.speed};
+
+	float height = window_height_px * 2;
+
+	inspace.position = {window_width_px / 2, y};
+	inspace.scale = vec2({(float)window_width_px, height});
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::DEATHPIT,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}

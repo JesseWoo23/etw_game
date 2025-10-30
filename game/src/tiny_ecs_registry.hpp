@@ -40,6 +40,7 @@ public:
 	ComponentContainer<Rocket> rockets;
 	ComponentContainer<Golem> golems;
 	ComponentContainer<BakedText> bakedtexts;
+	ComponentContainer<DeathPit> deathPits;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -72,6 +73,7 @@ public:
 		registry_list.push_back(&texts);
 		registry_list.push_back(&meshes);
 		registry_list.push_back(&golems);
+		registry_list.push_back(&deathPits);
 	}
 
 	void clear_all_components()
@@ -80,7 +82,8 @@ public:
 			reg->clear();
 	}
 
-	void clear_level_components() {
+	void clear_level_components()
+	{
 		while (motions.entities.size() > 0)
 			remove_all_components_of(motions.entities.back());
 		while (terrains.entities.size() > 0)
@@ -91,7 +94,7 @@ public:
 		crabs.clear();
 		doors.clear();
 		buttons.clear();
-        bakedtexts.clear();
+		bakedtexts.clear();
 		/* motions.clear();
 		collisions.clear();
 		players.clear();
