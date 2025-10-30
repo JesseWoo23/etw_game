@@ -81,6 +81,9 @@ class RenderSystem {
 		textures_path("button_down.png"),
 		textures_path("door_open.png"),
 		textures_path("door_closed.png"),
+		textures_path("golem_walk1.png"),
+		textures_path("golem_walk2.png"),
+		textures_path("golem_rest.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

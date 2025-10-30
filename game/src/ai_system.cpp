@@ -64,6 +64,12 @@ void AISystem::changeXDir(Entity e) {
 	}
 }
 
+void AISystem::setSpeed(Entity e, float speed) {
+	if (registry.motions.has(e)) {
+		registry.motions.get(e).velocity.x = speed;
+	}
+}
+
 bool wallBlock(InSpace player, InSpace enemy, std::vector<InSpace>& terrains) {
 	for (const InSpace& wall : terrains) {
 		glm::vec2 wPos = wall.position;
@@ -96,7 +102,7 @@ void aggrosVisionCheck() {
 		// List terrains once
 		std::vector<InSpace> terrains;
 		for (Entity e : registry.terrains.entities) {
-			if (!registry.crabs.has(e)) {
+			if (!registry.crabs.has(e) && !registry.golems.has(e)) {
 				terrains.push_back(registry.inspaces.get(e));
 			}
 		}
@@ -115,7 +121,7 @@ void aggrosVisionCheck() {
 				if (!wallBlock(playerIs, enemyIs, terrains)) {
 					if (playerIs.position.x > enemyIs.position.x) {
 						registry.aggros.get(e).seeRight = true;
-						std::cout << "Player right" << std::endl;
+						//std::cout << "Player right" << std::endl;
 					}
 					else {
 						registry.aggros.get(e).seeLeft = true;
@@ -145,12 +151,33 @@ void AISystem::enemyBehaviour(float elapsed_ms) {
 		InSpace& inspace = registry.inspaces.get(entity);
 
 		if (registry.aggros.has(entity)) {
-			AggroCrabTree->evaluate(entity, conditionMap, actionMap);
+			AggroCrabTree->evaluate(entity, conditionMap, actionMap, fActionMap);
 		}
 		else {
-			CrabTree->evaluate(entity, conditionMap, actionMap);
+			CrabTree->evaluate(entity, conditionMap, actionMap, fActionMap);
 		}
 
+
+		// Physics, not behaviour
+		if (motion.blockLeft) {
+			inspace.position.x += 1;
+		}
+		if (motion.blockRight) {
+			inspace.position.x -= 1;
+		}
+		if (motion.blockDown) {
+			motion.velocity.y = 0;
+		}
+	}
+
+	for (Entity entity : registry.golems.entities)
+	{
+		Motion& motion = registry.motions.get(entity);
+		InSpace& inspace = registry.inspaces.get(entity);
+
+		GolemTree->evaluate(entity, conditionMap, actionMap, fActionMap);
+
+		//std::cout << "G" << std::endl;
 
 		// Physics, not behaviour
 		if (motion.blockLeft) {
@@ -205,6 +232,41 @@ std::unique_ptr<AISystem::DecisionTree> AISystem::makeAggroCrabDecisionTree() {
 	return root;
 }
 
+std::unique_ptr<AISystem::DecisionTree> AISystem::makeGolemDecisionTree() {
+	auto root = std::make_unique<AISystem::DecisionTree>();
+	root->condition = CONDITION::SeePlayerLeft;
+
+	auto branch0 = std::make_unique<AISystem::DecisionTree>();
+	branch0->faction = FACTION::SetSpeed;
+	branch0->f = 40.0f;
+
+	auto branch1 = std::make_unique<AISystem::DecisionTree>();
+	branch1->action = ACTION::TurnLeft;
+	branch0->followUpBranch = std::move(branch1);
+	root->trueBranch = std::move(branch0);
+
+	auto branch2 = std::make_unique<AISystem::DecisionTree>();
+	branch2->condition = CONDITION::SeePlayerRight;
+
+	auto branch3= std::make_unique<AISystem::DecisionTree>();
+	branch3->faction = FACTION::SetSpeed;
+	branch3->f = 40.0f;
+
+	auto branch4 = std::make_unique<AISystem::DecisionTree>();
+	branch4->action = ACTION::TurnRight;
+	branch3->followUpBranch = std::move(branch1);
+	branch2->trueBranch = std::move(branch3);
+
+	auto branch5 = std::make_unique<AISystem::DecisionTree>();
+	branch5->faction = FACTION::SetSpeed;
+	branch5->f = 0;
+	branch2->falseBranch = std::move(branch5);
+
+	root->falseBranch = std::move(branch2);
+
+	return root;
+}
+
 std::unique_ptr<AISystem::DecisionTree> AISystem::makeCrabDecisionTree() {
 	auto root = std::make_unique<AISystem::DecisionTree>();
 	root->condition = CONDITION::BlockLeft;
@@ -251,6 +313,11 @@ void AISystem::init() {
 		{ ACTION::ChangeXDir, [this](Entity e) { changeXDir(e); } }
 	};
 
+	fActionMap = {
+	{ FACTION::SetSpeed,   [this](Entity e, float speed) { setSpeed(e, speed); } },
+	};
+
 	AggroCrabTree = makeAggroCrabDecisionTree();
 	CrabTree = makeCrabDecisionTree();
+	GolemTree = makeGolemDecisionTree();
 }

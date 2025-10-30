@@ -302,6 +302,22 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		if (ld.open) {
 			ld.wait -= elapsed_ms_since_last_update;
 
+			if (registry.players.entities.size() > 0) {
+				Player& p = registry.players.components[0];
+				p.is_moving_left = false;
+				p.is_moving_right = false;
+
+				InSpace& is = registry.inspaces.get(registry.players.entities[0]);
+				InSpace& dis = registry.inspaces.get(e);
+
+				if (is.position.x > dis.position.x) {
+					is.position.x -= 0.25;
+				}
+				if (is.position.x < dis.position.x) {
+					is.position.x += 0.25;
+				}
+			}
+
 			if (ld.wait <= 0.0f) {
 				switch_level(ld.next_level);
 				break;
@@ -464,6 +480,7 @@ void WorldSystem::restart_game() {
 	//createTerrain(renderer, { 425, 200 }, { 575, 225 });
 	createTerrain(renderer, { 50, 200 }, { 200, 225 });
 
+	createGolem(renderer, { 300, 600 });
 
 	// Level Door
 	createLevelDoor(renderer, vec2(900, 160), vec3(1.0f, 1.0f, 1.0f), 2, 2);
@@ -594,7 +611,7 @@ void WorldSystem::handle_collisions()
 
         if (
             registry.buttons.has(entity) &&
-            (registry.players.has(entity_other) || registry.crabs.has(entity_other))
+            (registry.players.has(entity_other) || registry.crabs.has(entity_other) || registry.golems.has(entity_other))
         ) {
             if (!pressed_buttons.count(entity)) {
                 registry.buttons.get(entity).is_pressed = true;
@@ -609,6 +626,7 @@ void WorldSystem::handle_collisions()
             if (registry.motions.has(entity) && registry.players.has(entity_other) && PhysicsSystem::collideOnTop(entity_other, entity))
 			{
 				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
+
                 if (registry.rockets.has(entity)) {
                     registry.players.get(entity_other).is_rocket_platform = true;
 					registry.rockets.get(entity).moving = true;
@@ -658,21 +676,25 @@ void WorldSystem::handle_collisions()
 					/* std::cout << "down" << std::endl; */
 				}
 			}
+		}
 
-			if ((registry.crabs.has(entity) || registry.bats.has(entity)) && registry.players.has(entity_other)) {
-				InSpace& is1 = registry.inspaces.get(entity);
-				InSpace& is2 = registry.inspaces.get(entity_other);
+		if ((registry.crabs.has(entity) || registry.bats.has(entity)) && registry.players.has(entity_other)) {
+			InSpace& is1 = registry.inspaces.get(entity);
+			InSpace& is2 = registry.inspaces.get(entity_other);
 
-				if (is2.position.y < is1.position.y && is2.position.x < is1.position.x + abs(is1.scale.x) / 2 - 35
-					&& is2.position.x > is1.position.x - abs(is1.scale.x) / 2 + 35) {
-					//std::cout << "safe hit" << std::endl;
-					registry.players.get(entity_other).moving_platform = &registry.motions.get(entity); 
-				}
-				else {
-					//std::cout << "hit" << std::endl;
-					kill_player(entity_other);
-				}
+			if (is2.position.y < is1.position.y && is2.position.x < is1.position.x + abs(is1.scale.x) / 2 - 35
+				&& is2.position.x > is1.position.x - abs(is1.scale.x) / 2 + 35) {
+				//std::cout << "safe hit" << std::endl;
+				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
 			}
+			else {
+				//std::cout << "hit" << std::endl;
+				kill_player(entity_other);
+			}
+		}
+
+		if (registry.golems.has(entity) && registry.players.has(entity_other) && !PhysicsSystem::collideOnTop(entity_other, entity)) {
+			kill_player(entity_other);
 		}
 
 		if (registry.players.has(entity))

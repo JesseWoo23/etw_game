@@ -38,6 +38,7 @@ public:
 	ComponentContainer<Text> texts;
 	ComponentContainer<CMesh> meshes;
 	ComponentContainer<Rocket> rockets;
+	ComponentContainer<Golem> golems;
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -67,6 +68,7 @@ public:
 		registry_list.push_back(&coins);
 		registry_list.push_back(&texts);
 		registry_list.push_back(&meshes);
+		registry_list.push_back(&golems);
 	}
 
 	void clear_all_components()

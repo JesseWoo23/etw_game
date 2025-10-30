@@ -22,6 +22,8 @@ private:
 	void turnRight(Entity e);
 	void changeXDir(Entity e);
 
+	void setSpeed(Entity e, float speed);
+
 	enum class CONDITION {
 		BlockLeft = 1,
 		BlockRight = BlockLeft + 1,
@@ -38,32 +40,51 @@ private:
 		NoAction = ChangeXDir + 1
 	};
 
+	enum class FACTION {
+		SetSpeed = 1,
+		NoAction = SetSpeed + 1
+	};
+
 	std::map<CONDITION, std::function<bool(Entity)>> conditionMap;
 	std::map<ACTION, std::function<void(Entity)>> actionMap;
+	std::map<FACTION, std::function<void(Entity, float)>> fActionMap;
 
 	struct DecisionTree {
 		CONDITION condition = CONDITION::NoCondition;
 		ACTION action = ACTION::NoAction;
+		FACTION faction = FACTION::NoAction;
+		float f = 0;
 
 		std::unique_ptr<DecisionTree> trueBranch = nullptr;
 		std::unique_ptr<DecisionTree> falseBranch = nullptr;
+		std::unique_ptr<DecisionTree> followUpBranch = nullptr;
 
 		void evaluate(Entity e, 
 			const std::map<CONDITION, std::function<bool(Entity)>>& condMap,
-			const std::map<ACTION, std::function<void(Entity)>>& actMap) const {
+			const std::map<ACTION, std::function<void(Entity)>>& actMap,
+			const std::map<FACTION, std::function<void(Entity, float)>>& fActMap) const {
 			if (condition != CONDITION::NoCondition) {
 				bool result = condMap.at(condition)(e);
 				if (result && trueBranch) {
-					trueBranch->evaluate(e, condMap, actMap);
+					trueBranch->evaluate(e, condMap, actMap, fActMap);
 				}
 				else if (!result && falseBranch) {
-					falseBranch->evaluate(e, condMap, actMap);
+					falseBranch->evaluate(e, condMap, actMap, fActMap);
 				}
 
 			}
 			else if (action != ACTION::NoAction) {
 				actMap.at(action)(e);
-				//std::cout << (int) action << std::endl;
+				if (followUpBranch != nullptr) {
+					followUpBranch->evaluate(e, condMap, actMap, fActMap);
+				}
+				return;
+			}
+			else if (faction != FACTION::NoAction) {
+				fActMap.at(faction)(e, f);
+				if (followUpBranch != nullptr) {
+					followUpBranch->evaluate(e, condMap, actMap, fActMap);
+				}
 				return;
 			}
 		}
@@ -74,6 +95,9 @@ private:
 
 	std::unique_ptr<AISystem::DecisionTree> CrabTree;
 	std::unique_ptr<AISystem::DecisionTree> makeCrabDecisionTree();
+
+	std::unique_ptr<AISystem::DecisionTree> GolemTree;
+	std::unique_ptr<AISystem::DecisionTree> makeGolemDecisionTree();
 
 	void enemyBehaviour(float elapsed_ms);
 	
