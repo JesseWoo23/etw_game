@@ -616,3 +616,17 @@ Entity createText(const std::string& content, float scale, vec2 position, vec3 c
 	return entity;
 }
 
+Entity createBakedText(const std::string& content, float scale, vec2 position, vec3 color)
+{
+	auto entity = Entity();
+
+	// create a Text component
+	BakedText& text = registry.bakedtexts.emplace(entity);
+	text.content = content;
+	text.scale = scale;
+	text.position = position;
+	text.color = color;
+
+	return entity;
+}
+

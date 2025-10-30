@@ -38,10 +38,12 @@ public:
 	ComponentContainer<Text> texts;
 	ComponentContainer<CMesh> meshes;
 	ComponentContainer<Rocket> rockets;
+	ComponentContainer<BakedText> bakedtexts;
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
 	{
+		registry_list.push_back(&bakedtexts);
 		registry_list.push_back(&bats);
 		registry_list.push_back(&motions);
 		registry_list.push_back(&collisions);

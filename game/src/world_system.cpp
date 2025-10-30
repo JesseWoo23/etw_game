@@ -562,6 +562,7 @@ void WorldSystem::switch_level(int level_number) {
 			break;
 		case -1:
             playMusic(level);
+            createBakedText("Hi", 1.0, { 0, 670 }, { 1.0, 1.0, 1.0 });
             createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
             createTerrain(renderer, { 0, -100 }, { 50, 670 });
             createTerrain(renderer, { 1230, -100 }, { 1280, 670 });

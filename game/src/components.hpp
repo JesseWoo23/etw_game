@@ -337,3 +337,11 @@ struct Text
 	glm::vec2 position;
 	glm::vec3 color;
 };
+
+struct BakedText
+{
+	std::string content;
+	float scale;
+	glm::vec2 position;
+	glm::vec3 color;
+};
