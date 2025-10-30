@@ -161,6 +161,9 @@ struct Camera
 	float pan_cooldown = 500.f;
 	float pan_cooldown_ms = 0.f;
     int pending_pan = 0;
+
+	float smoothFactor = 0.03f;
+
 };
 
 struct Background {
