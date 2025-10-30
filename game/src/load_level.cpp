@@ -115,6 +115,13 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 createCoin(renderer, position);
                 world->coins++;
                 std::cout << "Coin " << i << " created" << std::endl;
+            } else if (first_key == "Text") {
+                std::string content = first_value["content"];
+                float scale = first_value["scale"];
+                vec2 position = { first_value["position"][0], first_value["position"][1] };
+                vec3 color = { first_value["color"][0], first_value["color"][1], first_value["color"][2] };
+                createBakedText(content, scale, position, color);
+                std::cout << "Baked text " << i << " created" << std::endl;
             }
         }
     } else {
