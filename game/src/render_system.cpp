@@ -1,4 +1,5 @@
 // internal
+#include "world_system.hpp"
 #include "render_system.hpp"
 #include <SDL.h>
 
@@ -173,6 +174,10 @@ void RenderSystem::renderText(std::string text, float x, float y, float scale, c
 	GLint textColor_location = glGetUniformLocation(m_font_shaderProgram, "textColor");
 	glUniform3f(textColor_location, color.x, color.y, color.z);
 
+	glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(window_width_px), 0.0f, static_cast<float>(window_height_px));
+    GLint projection_location = glGetUniformLocation(m_font_shaderProgram, "projection");
+    glUniformMatrix4fv(projection_location, 1, GL_FALSE, glm::value_ptr(projection));
+
 	GLint transform_location = glGetUniformLocation(m_font_shaderProgram, "transform");
 	glUniformMatrix4fv(transform_location, 1, GL_FALSE, glm::value_ptr(trans));
 
@@ -279,6 +284,89 @@ void RenderSystem::drawToScreen()
 	gl_has_errors();
 }
 
+void RenderSystem::renderBakedText(std::string text, float x, float y, float scale, 
+                               const glm::vec3& color, const glm::mat4& trans, const mat3* projection_2D = nullptr)
+{
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glUseProgram(m_font_shaderProgram);
+
+    GLint text_sampler_location = glGetUniformLocation(m_font_shaderProgram, "text");
+    glUniform1i(text_sampler_location, 0);
+
+    GLint textColor_location = glGetUniformLocation(m_font_shaderProgram, "textColor");
+    glUniform3f(textColor_location, color.x, color.y, color.z);
+
+    glm::mat4 projection = glm::mat4(
+        (*projection_2D)[0][0], (*projection_2D)[0][1], 0.0f, (*projection_2D)[0][2],
+        (*projection_2D)[1][0], (*projection_2D)[1][1], 0.0f, (*projection_2D)[1][2],
+        0.0f, 0.0f, 1.0f, 0.0f,
+        (*projection_2D)[2][0], (*projection_2D)[2][1], 0.0f, (*projection_2D)[2][2]
+    );
+float H = float(720); // e.g. window height
+
+// translate down by H, flip Y, translate back
+glm::mat4 translateDown = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, H, 0.0f));
+glm::mat4 translateUp   = glm::translate(glm::mat4(1.0f), glm::vec3(0.0f, -H, 0.0f));
+glm::mat4 flipY = glm::scale(glm::mat4(1.0f), glm::vec3(1.0f, -1.0f, 1.0f));
+
+// Flip about the horizontal line y = H/2 or about bottom (use H as shown)
+glm::mat4 flipAboutBottom = translateDown * flipY * translateUp;
+
+// Combine with your transform (apply flip in world space)
+glm::mat4 finalTransform = flipAboutBottom * trans;
+    // Set BOTH uniforms
+    GLint projection_location = glGetUniformLocation(m_font_shaderProgram, "projection");
+    glUniformMatrix4fv(projection_location, 1, GL_FALSE, glm::value_ptr(projection));
+    
+    GLint transform_location = glGetUniformLocation(m_font_shaderProgram, "transform");
+    glUniformMatrix4fv(transform_location, 1, GL_FALSE, glm::value_ptr(finalTransform));
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindVertexArray(m_font_VAO);
+
+	// iterate through all characters
+	std::string::const_iterator c;
+	for (c = text.begin(); c != text.end(); c++)
+	{
+		Character ch = m_ftCharacters[*c];
+
+		float xpos = x + ch.Bearing.x * scale;
+		float ypos = y - (ch.Size.y - ch.Bearing.y) * scale;
+
+		float w = ch.Size.x * scale;
+		float h = ch.Size.y * scale;
+		// update VBO for each character
+		float vertices[6][4] = {
+			{ xpos,     ypos + h,   0.0f, 0.0f },
+			{ xpos,     ypos,       0.0f, 1.0f },
+			{ xpos + w, ypos,       1.0f, 1.0f },
+
+			{ xpos,     ypos + h,   0.0f, 0.0f },
+			{ xpos + w, ypos,       1.0f, 1.0f },
+			{ xpos + w, ypos + h,   1.0f, 0.0f }
+		};
+
+		// render glyph texture over quad
+		glBindTexture(GL_TEXTURE_2D, ch.TextureID);
+
+		// update content of VBO memory
+		glBindBuffer(GL_ARRAY_BUFFER, m_font_VBO);
+		glBufferSubData(GL_ARRAY_BUFFER, 0, sizeof(vertices), vertices);
+
+		// render quad
+		glDrawArrays(GL_TRIANGLES, 0, 6);
+
+		// not advance cursors for next glyph (note that advance is number of 1/64 pixels)
+		x += (ch.Advance >> 6) * scale; // bitshift by 6 to get value in pixels (2^6 = 64)
+	}
+
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindVertexArray(m_default_VAO);
+	glBindTexture(GL_TEXTURE_2D, 0);
+}
+
 // Render our game world
 // http://www.opengl-tutorial.org/intermediate-tutorials/tutorial-14-render-to-texture/
 void RenderSystem::draw()
@@ -307,11 +395,30 @@ void RenderSystem::draw()
 	// Draw all textured meshes that have a position and size component
 	for (Entity entity : registry.renderRequests.entities)
 	{
+		if (registry.players.has(entity)) {
+			continue;
+		}
 		// if (!registry.motions.has(entity))
 		//	continue;
 		//  Note, its not very efficient to access elements indirectly via the entity
 		//  albeit iterating through all Sprites in sequence. A good point to optimize
 		drawTexturedMesh(entity, projection_2D);
+	}
+
+	for (Entity e : registry.players.entities) {
+		if (registry.renderRequests.has(e)) {
+			drawTexturedMesh(e, projection_2D);
+		}
+	}
+
+	for (Entity e : registry.bakedtexts.entities) {
+		if (!registry.bakedtexts.has(e)) {
+			continue;
+		}
+		BakedText& text = registry.bakedtexts.get(e);
+        glm::mat4 worldTrans = glm::mat4(1.0f);
+        renderBakedText(text.content, text.position.x, text.position.y, 
+                    text.scale, text.color, worldTrans, &projection_2D);
 	}
 
 	// Truely render to the screen
@@ -350,6 +457,9 @@ void RenderSystem::draw()
 
 		renderText(text.content, text.position.x, text.position.y, text.scale, text.color, trans);
 	}
+
+
+
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);

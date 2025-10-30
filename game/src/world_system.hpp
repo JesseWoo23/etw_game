@@ -6,6 +6,7 @@
 // stlib
 #include <vector>
 #include <random>
+#include <set>
 
 #define SDL_MAIN_HANDLED
 #include <SDL.h>
@@ -37,7 +38,8 @@ public:
 
 	// Should the game be over ?
 	bool is_over() const;
-
+    int coins = 0;
+    int score = 0;
 private:
 	Entity pause_screen;
 	// Input callback functions
@@ -45,13 +47,20 @@ private:
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_move(vec2 pos);
     void stepDoors(float elapsed_ms_since_last_update);
+    void stepRockets(float elapsed_ms_since_last_update);
 	// camera update
-	void update_camera();
+	void update_camera(float elapsed_ms_since_last_update);
+
+	// Start camera pan-down animation
+	void start_camera_pan(vec2 start_pos, vec2 target_pos, float duration_ms = 2000.f);
+	void do_camera_pan(Camera &cam, float elapsed_ms_since_last_update);
 
 	// restart level
 	void restart_game();
 
 	void switch_level(int level_number);
+
+	void playMusic(int id);
 
 	// OpenGL window handle
 	GLFWwindow *window;
@@ -65,8 +74,12 @@ private:
 	Entity score_text;
 	Entity fps_text;
 
+	// Track visited levels for camera pan effect
+	std::set<int> visited_levels;
+
 	// music references
-	Mix_Music *background_music;
+	Mix_Music* calm_music;
+	Mix_Music* level_music;
 
 	// C++ random number generator
 	std::default_random_engine rng;

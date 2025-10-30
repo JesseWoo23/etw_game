@@ -25,8 +25,11 @@ WorldSystem::~WorldSystem()
 {
 
 	// destroy music components
-	if (background_music != nullptr)
-		Mix_FreeMusic(background_music);
+	if (calm_music != nullptr)
+		Mix_FreeMusic(calm_music);
+
+	if (level_music != nullptr)
+		Mix_FreeMusic(level_music);
 
 	Mix_CloseAudio();
 
@@ -104,11 +107,19 @@ GLFWwindow *WorldSystem::create_window()
 		return nullptr;
 	}
 
-	background_music = Mix_LoadMUS(audio_path("music.wav").c_str());
+	calm_music = Mix_LoadMUS(audio_path("Chiptune Fantasy.wav").c_str());
 
-	if (background_music == nullptr)
+	if (calm_music == nullptr)
 	{
-		fprintf(stderr, "Failed to load sounds");
+		fprintf(stderr, "Failed to load music 1");
+		return nullptr;
+	}
+
+	level_music = Mix_LoadMUS(audio_path("the-return-of-the-8-bit-era.wav").c_str());
+
+	if (level_music == nullptr)
+	{
+		fprintf(stderr, "Failed to load music 2");
 		return nullptr;
 	}
 
@@ -119,8 +130,7 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 {
 	this->renderer = renderer_arg;
 	// Playing background music indefinitely
-	Mix_PlayMusic(background_music, -1);
-	fprintf(stderr, "Loaded music\n");
+	//fprintf(stderr, "Loaded music\n");
 
 	// Set all states to default
 	restart_game();
@@ -128,6 +138,25 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
 	fps_text = createText("FPS: 0", 1.0f, glm::vec2(5.0f, window_height_px - 25.0f), glm::vec3(0.0f, 1.0f, 0.3f));
 
+}
+
+enum MUSIC {
+	hallway,
+	level
+};
+
+void WorldSystem::playMusic(int id) {
+	if (id == hallway) {
+		Mix_PlayMusic(calm_music, -1);
+	}
+	else if (id == level) {
+		Mix_PlayMusic(level_music, -1);
+	}
+}
+
+// Volume from 0-128
+void setVolume(int volume) {
+	Mix_VolumeMusic(volume);
 }
 
 // Update our game world
@@ -163,7 +192,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	// std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
     stepDoors(elapsed_ms_since_last_update);
-
+    stepRockets(elapsed_ms_since_last_update);
 
 	for (Entity entity : registry.deathtimers.entities)
 	{
@@ -256,7 +285,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		}
 	}
 
-	update_camera();
+	update_camera(elapsed_ms_since_last_update);
 
 	// Backgrounds
 	for (Entity e : registry.backgrounds.entities) {
@@ -268,14 +297,76 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		background.position.y = player_space.position.y * parallax_factor;
 	}
 
+	for (Entity e : registry.levelDoors.entities) {
+		LevelDoor& ld = registry.levelDoors.get(e);
+
+		if (ld.open) {
+			ld.wait -= elapsed_ms_since_last_update;
+
+			if (registry.players.entities.size() > 0) {
+				Player& p = registry.players.components[0];
+				p.is_moving_left = false;
+				p.is_moving_right = false;
+
+				InSpace& is = registry.inspaces.get(registry.players.entities[0]);
+				InSpace& dis = registry.inspaces.get(e);
+
+				if (is.position.x > dis.position.x) {
+					is.position.x -= 0.25;
+				}
+				if (is.position.x < dis.position.x) {
+					is.position.x += 0.25;
+				}
+			}
+
+			if (ld.wait <= 0.0f) {
+				switch_level(ld.next_level);
+				break;
+			}
+		}
+
+	}
+
 	return true;
 }
 
+void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
+	for (Entity entity : registry.rockets.entities) {
+		Rocket& rocket = registry.rockets.get(entity);
+		InSpace& inspace = registry.inspaces.get(entity);
+		Motion& motion = registry.motions.get(entity);
+
+		if (!rocket.moving) {
+			motion.velocity.y = 0;
+		}
+
+		// std::cout << "START " << inspace.position.y << "a " << rocket.acceleration * (elapsed_ms_since_last_update / 1000.f) << std::endl;
+		if (motion.velocity.y < 0 && rocket.moving) {
+			if (inspace.position.y <= rocket.end_y) {
+				Entity& player_entity = registry.players.entities[0];
+				Player& player = registry.players.get(player_entity);
+				InSpace& player_inspace = registry.inspaces.get(player_entity);
+				if (player.is_rocket_platform) {
+					Motion& player_motion = registry.motions.get(player_entity);
+					player_motion.velocity.y = rocket.final_speed;
+				}
+				inspace.position.y = rocket.end_y;
+				motion.velocity.y = rocket.down_speed;
+			}
+			else {
+				motion.velocity.y -= rocket.acceleration * (elapsed_ms_since_last_update / 1000.f);
+			}
+		}
+		else if (motion.velocity.y > 0 && inspace.position.y >= rocket.start_y && rocket.moving) {
+			rocket.moving = false;
+			inspace.position.y = rocket.start_y;
+		}
+	}
+}
 
 void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
     for (Entity entity : registry.buttons.entities) {
         ButtonComponent &button = registry.buttons.get(entity);
-		//std::cout << "test4" << std::endl;
         for (Entity entityD : registry.doors.entities) {
 
             if (registry.doors.get(entityD).button_id == button.id) {
@@ -284,11 +375,6 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
 
                 Terrain& terrain = registry.terrains.get(entityD);
 
-				//Terrain terrain;
-				//terrain.bottomRight = { 1, 1 };
-				//terrain.upLeft = { 0, 0 };
-
-				//std::cout << "test4.5" << std::endl;
                 if (button.is_pressed) {
                     if ((terrain.bottomRight.y - terrain.upLeft.y) > 0) {
                         InSpace& inspace = registry.inspaces.get(entityD);
@@ -305,18 +391,21 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
                             }
                             terrain.upLeft.y += door_remove;
                             inspace.scale.y -= door_remove;
-                            inspace.position.y += door_remove / 2;
+                            inspace.position.y += door_remove / 2.0f;
                         }
                     }
                 } else {
                     if ((terrain.upLeft.y - door.offset) > 0) {
                         InSpace& inspace = registry.inspaces.get(entityD);
                          float door_remove = door.close_speed * (elapsed_ms_since_last_update / 1000.f);
-                        if (((terrain.upLeft.y - door.offset) - door_remove) <= 0) {
-                            terrain.upLeft.y = door.offset;
-                            registry.motions.remove(entityD);
-                            inspace.scale.y = door.length;
-                            inspace.position.y = door.midY;
+						 if (((terrain.upLeft.y - door.offset) - door_remove) <= 0) {
+							 terrain.upLeft.y = door.offset;
+							 registry.motions.remove(entityD);
+							 inspace.scale.y = door.length;
+							 inspace.position.y = door.midY;
+							 if (registry.renderRequests.has(entity)) {
+								 registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::BUTTON_UP;
+							 }
                         } else {
                             if (!registry.motions.has(entityD)) {
                                 Motion& motion = registry.motions.emplace(entityD);
@@ -324,7 +413,7 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
                             }
                             terrain.upLeft.y -= door_remove;
                             inspace.scale.y += door_remove;
-                            inspace.position.y -= door_remove / 2;
+                            inspace.position.y -= door_remove / 2.0f;
                         }
                     }
                 }
@@ -333,7 +422,6 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
             }
         }
     }
-	//std::cout << "test5" << std::endl;
 }
 // Reset the world state to its initial state
 /*
@@ -349,8 +437,11 @@ void WorldSystem::restart_game() {
 
 	//Hard-coded basic level
 
+	setVolume(32);
+	playMusic(hallway);
+
 	// Background
-	createBackground(renderer, 0.75, 1.0, window_height_px * 2, window_width_px);
+	createBackground(renderer, 0.75, 1.0, window_height_px * 2.5, window_width_px);
 	//createBackground(renderer, 0.5, 0.9, window_height_px, window_width_px / 5.0f);
 
 	// hard-coding camera's X-position for now
@@ -362,46 +453,74 @@ void WorldSystem::restart_game() {
 
 	//Player
 	player = createPlayer(renderer, vec2(100, 610));
+	/* player = createPlayer(renderer, vec2(600, -1150)); */
+
+	/* loadLevel(renderer, 1, levels_path("level_1.json")); */
 
 	// Level box
-	createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+	/* createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
 	createTerrain(renderer, { 0, -100 }, { 50, 670 });
 	createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
 	createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 
 	// Crab Pen
 	//createTerrain(renderer, { 200, 570 }, { 250, 670 });
-	//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-	createAggroCrab(renderer, vec2(600, 635));
-  	createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
+	//createTerrain(renderer, { 800 , 570 }, { 850, 670 })
+	//createAggroCrab(renderer, vec2(600, 635));
+    //createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
 
   	// Locked gate and key
 	//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
 	//createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
 	createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
+	createRocket(renderer, { 400, 600 }, 300, 65, 50, 35);
 
 	// Platforming section
 	createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
 	createTerrain(renderer, { 800, 200 }, { 1025, 225 });
-	createTerrain(renderer, { 425, 200 }, { 575, 225 });
+	//createTerrain(renderer, { 425, 200 }, { 575, 225 });
 	createTerrain(renderer, { 50, 200 }, { 200, 225 });
 
+	createGolem(renderer, { 300, 600 });
 
 	// Level Door
-	createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
-	createLevelDoor(renderer, vec2(1000, 600), vec3(0.f, 0.f, 0.f), 1, 4);
+	createLevelDoor(renderer, vec2(900, 160), vec3(1.0f, 1.0f, 1.0f), 2, 2);
+	createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 0, 4);
     // Button and Door
-	createButton(renderer, vec2(250, 657), 1, vec3(0.f, 0.84f, 0.f));
+	createButton(renderer, vec2(250, 665), 1, vec3(0.f, 0.84f, 0.f));
 	createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
 	createTerrain(renderer, { 750, 400 }, { 775, 670 });
 
 	registry.list_all_components();
 
-	//createKillerBrick(renderer, { 800, 600 }, { 850, 650 });
+	//createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
+	//createKillerBrick(renderer, { 900, 500 }, { 950, 650 });
+
 	createCoin(renderer, vec2(1100, 650));
 	createCoin(renderer, vec2(980, 250));
 	createCoin(renderer, vec2(500, 180));
-	createCoin(renderer, vec2(100, 180));
+	createCoin(renderer, vec2(100, 180)); */
+
+	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+
+	// Mark level 0 as visited and trigger camera pan on first game start
+	bool is_first_visit = (visited_levels.find(0) == visited_levels.end());
+	if (is_first_visit) {
+		visited_levels.insert(0);
+
+		if (registry.inspaces.has(player)) {
+			InSpace& player_space = registry.inspaces.get(player);
+
+			// Calculate camera target position (where it normally follows the player)
+			vec2 target_camera_pos = vec2(640, player_space.position.y - (window_height_px / 8));
+
+			// Start camera at the top of the level
+			vec2 start_camera_pos = vec2(640, 100); // Top of level (above visible area)
+
+			// Trigger the pan animation
+			start_camera_pan(start_camera_pos, target_camera_pos, 3000.f);
+		}
+	}
 }
 
 void WorldSystem::switch_level(int level_number) {
@@ -424,62 +543,155 @@ void WorldSystem::switch_level(int level_number) {
 	camera = createCamera(vec2(640, 350), 1.f); */
 
 	//Player
-	createBackground(renderer, 0.5, 1, window_height_px * 2, window_width_px);
+	createBackground(renderer, 0.5, 1, window_height_px * 8, window_width_px);
 	player = createPlayer(renderer, vec2(100, 610));
 	//camera = createCamera(vec2(640, 350), 1.f);
 	pause_screen = createPauseScreen(renderer,
 			vec2(window_width_px / 2, window_height_px / 2));
 
+	// Check if this is the first visit to this level
+	vec2 start, target;
+	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
+	visited_levels.insert(level_number);
+
 	switch (level_number) {
 		case 1:
-		createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-		createTerrain(renderer, { 0, -100 }, { 50, 670 });
-		createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-		createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+            createTerrain(renderer, { 0, -100 }, { 50, 670 });
+            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 
-		std::cout << "Created terrain" << std::endl;
-	
-		
+            std::cout << "Created terrain" << std::endl;
+        
+            // Crab Pen
+            //createTerrain(renderer, { 200, 570 }, { 250, 670 });
+            //createTerrain(renderer, { 800 , 570 }, { 850, 670 });
+            createAggroCrab(renderer, vec2(600, 645));
 
-		// Crab Pen
-		//createTerrain(renderer, { 200, 570 }, { 250, 670 });
-		//createTerrain(renderer, { 800 , 570 }, { 850, 670 });
-		 createAggroCrab(renderer, vec2(600, 645));
+            std::cout << "Created aggro crab" << std::endl;
+            // Locked gate and key
+            //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
+            //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
+            createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
 
-		std::cout << "Created aggro crab" << std::endl;
-		// Locked gate and key
-		//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
-		//createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
-		createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
+            std::cout << "Created terrain" << std::endl;
+            // Platforming section
+            createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
+            createTerrain(renderer, { 800, 200 }, { 1025, 225 });
+            createTerrain(renderer, { 425, 200 }, { 575, 225 });
+            createTerrain(renderer, { 50, 200 }, { 200, 225 });
 
-		std::cout << "Created terrain" << std::endl;
-		// Platforming section
-		createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
-		createTerrain(renderer, { 800, 200 }, { 1025, 225 });
-		createTerrain(renderer, { 425, 200 }, { 575, 225 });
-		createTerrain(renderer, { 50, 200 }, { 200, 225 });
+            std::cout << "Created terrain" << std::endl;
+            // Level Door
+            createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
+            createLevelDoor(renderer, vec2(1000, 600), vec3(0.f, 0.f, 0.f), 1, 4);
 
-		std::cout << "Created terrain" << std::endl;
-		// Level Door
-		createLevelDoor(renderer, vec2(900, 150), vec3(0.5f, 0.5f, 0.5f), 2, 2);
-		createLevelDoor(renderer, vec2(1000, 600), vec3(0.f, 0.f, 0.f), 1, 4);
+            std::cout << "Created level door" << std::endl;
+            // Button and Door
+            createButton(renderer, vec2(250, 657), 1, vec3(0.f, 0.84f, 0.f));
+            createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
+            createTerrain(renderer, { 750, 400 }, { 775, 670 });
 
-		std::cout << "Created level door" << std::endl;
-		// Button and Door
-		createButton(renderer, vec2(250, 657), 1, vec3(0.f, 0.84f, 0.f));
-		createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
-		createTerrain(renderer, { 750, 400 }, { 775, 670 });
+            std::cout << "Created terrain" << std::endl;
+            registry.list_all_components();
 
-		std::cout << "Created terrain" << std::endl;
-		registry.list_all_components();
-		break;
+            start = vec2(640, -100);
+            break;
 		case 2:
-			loadLevel(renderer, 2, levels_path("test.json"));
-			//createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-			//createTerrain(renderer, { 0, -100 }, { 50, 670 });
-			//createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-			//createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+            playMusic(level);
+			loadLevel(this, renderer, 2, levels_path("level_1.json"));
+            start = vec2(640, -1600);
+			score = 0;
 			break;
+		case 0:
+			playMusic(hallway);
+			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+            start = vec2(640, 100);
+			break;
+        case -1: {
+            // guard: prevent divide-by-zero
+            float scoreFraction = 0.0f;
+            if (coins != 0) {
+                scoreFraction = float(score) / float(coins);
+            }
+
+            start = vec2(640, -100);
+            char grade;
+            if (scoreFraction >= 1.0f) {
+                grade = 'A';
+            } else if (scoreFraction >= 0.8f) {
+                grade = 'B';
+            } else if (scoreFraction >= 0.6f) {
+                grade = 'C';
+            } else if (scoreFraction >= 0.4f) {
+                grade = 'D';
+            } else {
+                grade = 'F';
+            }
+
+            std::stringstream score_text;
+            score_text << "Grade: " << grade;
+            createBakedText(score_text.str(), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
+            
+            // level geometry / UI
+			createTerrain(renderer, { 0, 0 }, { 1280, 250 });
+            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+            createTerrain(renderer, { 0, -100 }, { 50, 670 });
+            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+			createText("Try Again?", 1, { 200, 550 }, { 1, 1, 1 });
+			createText("Tech demo room", 1, { 1050, 550 }, { 1, 1, 1 });
+            createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), 2, 4);
+            createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), -2, 5); // next level, it's two for now
+
+            break;
+        }
+		case -2: // mechanic room
+			playMusic(hallway);
+            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+            createTerrain(renderer, { 0, -100 }, { 50, 670 });
+            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+
+            // Crab Pen
+            createTerrain(renderer, { 200, 570 }, { 225, 670 });
+            createTerrain(renderer, { 575 , 570 }, { 600, 670 });
+            createAggroCrab(renderer, vec2(350, 635));
+
+            //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
+            //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
+            //createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
+            createRocket(renderer, { 1050, 600 }, 300, 65, 50, 35);
+
+            // Platforming section
+            createTerrain(renderer, { 50, 200 }, { 450, 225 });
+            createTerrain(renderer, { 850, 200 }, { 1025, 225 });
+
+			createTerrain(renderer, { 225, 110 }, { 250, 225 });
+			createTerrain(renderer, { 425, 110 }, { 450, 225 });
+			createGolem(renderer, { 375, 160 });
+
+			createBat(renderer, vec2(550, 200), vec2(750, 200), vec2(650, 250));
+            //createTerrain(renderer, { 425, 200 }, { 575, 225 });
+            //createTerrain(renderer, { 50, 200 }, { 200, 225 });
+
+            // Level Door
+            createLevelDoor(renderer, vec2(100, 630), vec3(1.0f, 1.0f, 1.0f), 0, 4); // back to tutorial
+            // Button and Door
+            createButton(renderer, vec2(300, 190), 1, vec3(0.f, 0.84f, 0.f));
+            createDoor(renderer, vec2(125, -100), vec2(135, 200), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
+            //createTerrain(renderer, { 750, 400 }, { 775, 670 });
+            //createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
+            start = vec2(640, -100);
+			break;
+	}
+
+	// Start camera pan-down animation on first visit
+	if (is_first_visit && registry.inspaces.has(player)) {
+		InSpace &player_space = registry.inspaces.get(player);
+		target = vec2(640, player_space.position.y - (window_height_px / 8));
+		start_camera_pan(start, target, 3000.f);
+		std::cout << "Starting camera pan-down animation for level " << level_number << std::endl;
 	}
 }
 
@@ -492,6 +704,7 @@ void WorldSystem::handle_collisions()
 		player.on_door = false;
 		player.door_id = -1;
 	}
+    
   
   std::unordered_map<int, Entity> pressed_buttons;
   for (Entity entity : registry.buttons.entities) {
@@ -511,10 +724,13 @@ void WorldSystem::handle_collisions()
 
         if (
             registry.buttons.has(entity) &&
-            (registry.players.has(entity_other) || registry.crabs.has(entity_other))
+            (registry.players.has(entity_other) || registry.crabs.has(entity_other) || registry.golems.has(entity_other))
         ) {
             if (!pressed_buttons.count(entity)) {
                 registry.buttons.get(entity).is_pressed = true;
+				if (registry.renderRequests.has(entity)) {
+					registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::BUTTON_DOWN;
+				}
             }
             pressed_buttons.erase(entity);
         }
@@ -523,6 +739,14 @@ void WorldSystem::handle_collisions()
             if (registry.motions.has(entity) && registry.players.has(entity_other) && PhysicsSystem::collideOnTop(entity_other, entity))
 			{
 				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
+
+                if (registry.rockets.has(entity)) {
+                    registry.players.get(entity_other).is_rocket_platform = true;
+					registry.rockets.get(entity).moving = true;
+					if (registry.motions.get(entity).velocity.y == 0) {
+						registry.motions.get(entity).velocity.y = registry.rockets.get(entity).up_speed;
+					}
+                }
 			}
 
 			if (registry.motions.has(entity_other))
@@ -565,21 +789,25 @@ void WorldSystem::handle_collisions()
 					/* std::cout << "down" << std::endl; */
 				}
 			}
+		}
 
-			if ((registry.crabs.has(entity) || registry.bats.has(entity)) && registry.players.has(entity_other)) {
-				InSpace& is1 = registry.inspaces.get(entity);
-				InSpace& is2 = registry.inspaces.get(entity_other);
+		if ((registry.crabs.has(entity) || registry.bats.has(entity)) && registry.players.has(entity_other)) {
+			InSpace& is1 = registry.inspaces.get(entity);
+			InSpace& is2 = registry.inspaces.get(entity_other);
 
-				if (is2.position.y < is1.position.y && is2.position.x < is1.position.x + abs(is1.scale.x) / 2 - 35
-					&& is2.position.x > is1.position.x - abs(is1.scale.x) / 2 + 35) {
-					//std::cout << "safe hit" << std::endl;
-					registry.players.get(entity_other).moving_platform = &registry.motions.get(entity); 
-				}
-				else {
-					//std::cout << "hit" << std::endl;
-					kill_player(entity_other);
-				}
+			if (is2.position.y < is1.position.y && is2.position.x < is1.position.x + abs(is1.scale.x) / 2 - 35
+				&& is2.position.x > is1.position.x - abs(is1.scale.x) / 2 + 35) {
+				//std::cout << "safe hit" << std::endl;
+				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
 			}
+			else {
+				//std::cout << "hit" << std::endl;
+				kill_player(entity_other);
+			}
+		}
+
+		if (registry.golems.has(entity) && registry.players.has(entity_other) && !PhysicsSystem::collideOnTop(entity_other, entity)) {
+			kill_player(entity_other);
 		}
 
 		if (registry.players.has(entity))
@@ -635,6 +863,7 @@ void WorldSystem::handle_collisions()
 			{
 				registry.remove_all_components_of(entity_other);
 				player.score++;
+                score++;
 				Text& text = registry.texts.get(score_text);
 				text.content = "Score: " + std::to_string(player.score);
 			}
@@ -699,7 +928,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		// when they release D, let go of the wall and stop wall sliding/disable wall jump
 		if (p.is_wall_sliding)
 		{
-			p.is_wall_sliding = false;
+			p.slide_timer = 100.0f;
 		}
 	}
 
@@ -713,7 +942,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		p.is_moving_left = false;
 		if (p.is_wall_sliding)
 		{
-			p.is_wall_sliding = false;
+			p.slide_timer = 100.0f;
 		}
 	}
 
@@ -772,13 +1001,13 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			p.is_wall_jumping = true;
 			p.is_wall_sliding = false;
 
-			if (p.is_moving_left)
+			if (p.is_moving_left || (m.blockLeft && p.slide_timer > 0))
 			{
-				m.velocity.x = 400;
+				m.velocity.x = 350;
 			}
-			else if (p.is_moving_right)
+			else if (p.is_moving_right || (m.blockRight && p.slide_timer > 0))
 			{
-				m.velocity.x = -400;
+				m.velocity.x = -350;
 			}
 
 			m.velocity.y = -250;
@@ -805,13 +1034,19 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		//std::cout<<doorRegistry.components.size()<<std::endl;
 		for (uint i = 0; i < doorRegistry.components.size(); i++) {
 			LevelDoor &tempLevelDoor = registry.levelDoors.components[i];
-
 			if (tempLevelDoor.id == p.door_id) { // if this door IS the colliding door with player, then change level
-				std::cout << "Door to level " << tempLevelDoor.next_level << "!\n";
-				registry.list_all_components();
-				switch_level(tempLevelDoor.next_level);
 
-				std::cout << "test3" << std::endl;
+				//registry.renderRequests.get(registry.levelDoors.entities[i]).used_texture = TEXTURE_ASSET_ID::DOOR_OPEN;
+
+				std::cout << "Door to level " << tempLevelDoor.next_level << "!\n";
+				
+				tempLevelDoor.open = true;
+
+				registry.renderRequests.get(registry.levelDoors.entities[i]).used_texture = TEXTURE_ASSET_ID::DOOR_OPEN;
+
+				registry.list_all_components();
+				//switch_level(tempLevelDoor.next_level);
+
 			}
 		}
 	}
@@ -822,15 +1057,27 @@ void WorldSystem::on_mouse_move(vec2 mouse_position)
 	//  std::cout << registry.motions.get(player).velocity.y << std::endl;
 }
 
-void WorldSystem::update_camera()
+void WorldSystem::update_camera(float elapsed_ms_since_last_update)
 {
 	if (registry.camera.has(camera) && registry.inspaces.has(player))
 	{
 		Camera& cam = registry.camera.get(camera);
 		InSpace& player_space = registry.inspaces.get(player);
 
-		// adding a little vertical offset so the view is a little higher than the player
-		cam.position.y = player_space.position.y - (window_height_px / 8);
+		if (cam.is_panning) {
+			// Update pan target to track player movement during pan
+			cam.pan_target_position.y = player_space.position.y - (window_height_px / 8);
+			do_camera_pan(cam, elapsed_ms_since_last_update);
+			return;
+		}
+
+		// LERP FOLLOW
+		vec2 target_pos = {
+			player_space.position.x,
+			player_space.position.y - (window_height_px / 8)
+		};
+
+		cam.position.y += (target_pos.y - cam.position.y) * cam.smoothFactor;
 
 		if (registry.pauseScreens.components.size() > 0) {
 			Entity e = registry.pauseScreens.entities[0];
@@ -838,6 +1085,36 @@ void WorldSystem::update_camera()
 
 			is.position.y = cam.position.y;
 		}
+	}
+}
 
+void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
+{
+	cam.pan_timer_ms += elapsed_ms_since_last_update;
+
+	float t = min(1.f, cam.pan_timer_ms / cam.pan_duration_ms);
+	float eased_t = (t < 0.5f) ? 2.f * t * t : 1.f - 2.f * (1.f - t) * (1.f - t);
+
+	cam.position.x = cam.pan_start_position.x + (cam.pan_target_position.x - cam.pan_start_position.x) * eased_t;
+	cam.position.y = cam.pan_start_position.y + (cam.pan_target_position.y - cam.pan_start_position.y) * eased_t;
+
+	if (cam.pan_timer_ms >= cam.pan_duration_ms)
+	{
+		cam.is_panning = false;
+		cam.pan_timer_ms = 0.f;
+	}
+}
+
+void WorldSystem::start_camera_pan(vec2 start_pos, vec2 target_pos, float duration_ms)
+{
+	if (registry.camera.has(camera))
+	{
+		Camera& cam = registry.camera.get(camera);
+		cam.is_panning = true;
+		cam.pan_timer_ms = 0.f;
+		cam.pan_duration_ms = duration_ms;
+		cam.pan_start_position = start_pos;
+		cam.pan_target_position = target_pos;
+		cam.position = start_pos; // Set camera to start position immediately
 	}
 }

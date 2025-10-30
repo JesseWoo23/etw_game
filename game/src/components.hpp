@@ -49,7 +49,21 @@ enum class TEXTURE_ASSET_ID
 	COIN = 16,
 	BAT_1 = 17,
 	BAT_2 = 18,
-	TEXTURE_COUNT = BAT_2 + 1
+	ACRAB_1 = 19,
+	ACRAB_2 = 20,
+	ROCKET = 21,
+	HAZARD_1 = 22,
+	HAZARD_2 = 23,
+	HAZARD_3 = 24,
+	BUTTON_UP = 25,
+	BUTTON_DOWN = 26,
+	DOOR_OPEN = 27,
+	DOOR_CLOSED = 28,
+	GOLEM_WALK1 = 29,
+	GOLEM_WALK2 = 30,
+	GOLEM_REST = 31,
+	KEY_DOOR = 32,
+	TEXTURE_COUNT = KEY_DOOR + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -103,11 +117,13 @@ struct Player
 	bool is_wall_sliding = false;
 	bool is_wall_jumping = false;
 	Motion *moving_platform = nullptr;
+    bool is_rocket_platform = false;
 	bool has_key = false;
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
 	bool on_door = false;
 	int door_id = -1;
 	int score = 0;
+	float slide_timer = 100.0f;
 };
 
 struct Animation
@@ -124,6 +140,14 @@ struct Camera
 	vec2 position = {0, 0};
 	float zoom = 1.f;
 	float zoom_timer_ms = 0.f;
+
+	// Camera pan-down animation
+	bool is_panning = false;
+	float pan_timer_ms = 0.f;
+	float pan_duration_ms = 3000.f; // 3 seconds for pan animation
+	vec2 pan_start_position = {0, 0};
+	vec2 pan_target_position = {0, 0};
+	float smoothFactor = 0.03f;
 };
 
 struct Background {
@@ -134,6 +158,8 @@ struct LevelDoor
 {
 	int id = 0;
 	int next_level = 0;
+	float wait = 500.0f;
+	bool open = false;
 };
 
 // anything that is deadly to the player
@@ -142,6 +168,10 @@ struct Deadly
 };
 
 struct Crazy
+{
+};
+
+struct Golem
 {
 };
 
@@ -199,6 +229,17 @@ extern Debug debugging;
 struct Crab
 {
 
+};
+
+struct Rocket
+{
+	bool moving = false;
+    float start_y;
+    float end_y;
+    float acceleration;
+    float up_speed;
+    float down_speed;
+    float final_speed;
 };
 
 struct Bat
@@ -306,6 +347,14 @@ struct Coin
 };
 
 struct Text
+{
+	std::string content;
+	float scale;
+	glm::vec2 position;
+	glm::vec3 color;
+};
+
+struct BakedText
 {
 	std::string content;
 	float scale;

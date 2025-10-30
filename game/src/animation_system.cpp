@@ -141,6 +141,91 @@ void updateEnemies(float dt)
 	return;
 }
 
+void updateGolems(float dt)
+{
+	for (auto group : { registry.golems.entities}) {
+		for (Entity e : group) {
+			if (!registry.animations.has(e) || !registry.inspaces.has(e)) {
+				continue;
+			}
+
+			RenderRequest& rr = registry.renderRequests.get(e);
+			InSpace& is = registry.inspaces.get(e);
+			Motion& m = registry.motions.get(e);
+
+			if (m.velocity.x == 0) {
+				rr.used_texture = TEXTURE_ASSET_ID::GOLEM_REST;
+				continue;
+			}
+
+			// flip sprite based on facing (moving left -> negative scale.x)
+			float base_scale = std::abs(is.scale.x);
+			if (m.velocity.x > 0)
+				is.scale.x = base_scale;
+			else if (m.velocity.x < 0)
+				is.scale.x = -base_scale;
+
+			// If there's an animation component and player should run, advance it.
+			if (registry.animations.has(e))
+			{
+				Animation& anim = registry.animations.get(e);
+
+				anim.timer_ms += dt;
+				if (anim.timer_ms >= anim.frame_duration_ms)
+				{
+					anim.timer_ms -= anim.frame_duration_ms;
+					anim.current_frame++;
+					if (anim.current_frame >= (int)anim.frames.size())
+					{
+						if (anim.looping)
+							anim.current_frame = 0;
+						else
+							anim.current_frame = (int)anim.frames.size() - 1;
+					}
+				}
+				rr.used_texture = anim.frames[anim.current_frame];
+			}
+		}
+	}
+
+	return;
+}
+
+void updateKillerBricks(float dt)
+{
+	for (Entity e : registry.deadlys.entities) {
+		if (!registry.animations.has(e) || !registry.inspaces.has(e)) {
+			continue;
+		}
+
+		RenderRequest& rr = registry.renderRequests.get(e);
+		InSpace& is = registry.inspaces.get(e);
+
+
+		if (registry.animations.has(e))
+		{
+			Animation& anim = registry.animations.get(e);
+
+			anim.timer_ms += dt;
+			if (anim.timer_ms >= anim.frame_duration_ms)
+			{
+				anim.timer_ms -= anim.frame_duration_ms;
+				anim.current_frame++;
+				if (anim.current_frame >= (int)anim.frames.size())
+				{
+					if (anim.looping)
+						anim.current_frame = 0;
+					else
+						anim.current_frame = (int)anim.frames.size() - 1;
+				}
+			}
+			rr.used_texture = anim.frames[anim.current_frame];
+		}
+	}
+
+	return;
+}
+
 void updateCoins(float dt) {
 	for (Entity e : registry.coins.entities) {
 		if (!registry.coins.has(e) || !registry.inspaces.has(e)) {
@@ -183,5 +268,7 @@ void AnimationSystem::step(float dt)
 {
 	updatePlayer(dt);
 	updateEnemies(dt);
+	updateGolems(dt);
 	updateCoins(dt);
+	updateKillerBricks(dt);
 }

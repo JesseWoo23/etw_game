@@ -37,11 +37,15 @@ public:
 	ComponentContainer<Coin> coins;
 	ComponentContainer<Text> texts;
 	ComponentContainer<CMesh> meshes;
+	ComponentContainer<Rocket> rockets;
+	ComponentContainer<Golem> golems;
+	ComponentContainer<BakedText> bakedtexts;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
 	{
+		registry_list.push_back(&bakedtexts);
 		registry_list.push_back(&bats);
 		registry_list.push_back(&motions);
 		registry_list.push_back(&collisions);
@@ -52,6 +56,7 @@ public:
 		registry_list.push_back(&deadlys);
 		registry_list.push_back(&debugComponents);
 		registry_list.push_back(&colors);
+		registry_list.push_back(&rockets);
 		registry_list.push_back(&inspaces);
 		registry_list.push_back(&terrains);
 		registry_list.push_back(&keys);
@@ -66,6 +71,7 @@ public:
 		registry_list.push_back(&coins);
 		registry_list.push_back(&texts);
 		registry_list.push_back(&meshes);
+		registry_list.push_back(&golems);
 	}
 
 	void clear_all_components()
@@ -84,6 +90,8 @@ public:
 
 		crabs.clear();
 		doors.clear();
+		buttons.clear();
+        bakedtexts.clear();
 		/* motions.clear();
 		collisions.clear();
 		players.clear();
