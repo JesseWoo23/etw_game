@@ -125,7 +125,37 @@ GLFWwindow *WorldSystem::create_window()
 		return nullptr;
 	}
 
+	chunk_coin1 = Mix_LoadWAV(audio_path("coin1.wav").c_str());
+	chunk_coin2 = Mix_LoadWAV(audio_path("coin2.wav").c_str());
+	chunk_coin3 = Mix_LoadWAV(audio_path("coin3.wav").c_str());
+	chunk_coin4 = Mix_LoadWAV(audio_path("coin4.wav").c_str());
+	chunk_coin5 = Mix_LoadWAV(audio_path("coin5.wav").c_str());
+	chunk_majordeath = Mix_LoadWAV(audio_path("deathmajor.wav").c_str());
+	chunk_minordeath = Mix_LoadWAV(audio_path("deathminor.wav").c_str());
+	chunk_door = Mix_LoadWAV(audio_path("door.wav").c_str());
+	chunk_jump = Mix_LoadWAV(audio_path("jump.wav").c_str());
+	chunk_key = Mix_LoadWAV(audio_path("key.wav").c_str());
+	chunk_gate = Mix_LoadWAV(audio_path("gate.wav").c_str());
+	checkSound(chunk_coin1);
+	checkSound(chunk_coin2);
+	checkSound(chunk_coin3);
+	checkSound(chunk_coin4);
+	checkSound(chunk_coin5);
+	checkSound(chunk_majordeath);
+	checkSound(chunk_minordeath);
+	checkSound(chunk_door);
+	checkSound(chunk_jump);
+	checkSound(chunk_key);
+	checkSound(chunk_gate);
+
 	return window;
+}
+
+void WorldSystem::checkSound(Mix_Chunk* sound) {
+	if (sound == nullptr)
+	{
+		fprintf(stderr, "Failed to load sound effect");
+	}
 }
 
 void WorldSystem::init(RenderSystem *renderer_arg)
@@ -147,12 +177,63 @@ enum MUSIC {
 	level
 };
 
+// TODO: increment coin sound for cool effect
+enum SOUNDS {
+	coin1,
+	coin2,
+	coin3,
+	coin4,
+	coin5,
+	majordeath,
+	minordeath,
+	door,
+	jump,
+	key,
+	gate,
+};
+
 void WorldSystem::playMusic(int id) {
 	if (id == hallway) {
 		Mix_PlayMusic(calm_music, -1);
 	}
 	else if (id == level) {
 		Mix_PlayMusic(level_music, -1);
+	}
+}
+
+void WorldSystem::playSound(int id) {
+	if (id == coin1) {
+		Mix_PlayChannel(-1, chunk_coin1, 0);
+	}
+	else if (id == coin2) {
+		Mix_PlayChannel(-1, chunk_coin2, 0);
+	}
+	else if (id == coin3) {
+		Mix_PlayChannel(-1, chunk_coin3, 0);
+	}
+	else if (id == coin4) {
+		Mix_PlayChannel(-1, chunk_coin4, 0);
+	}
+	else if (id == coin5) {
+		Mix_PlayChannel(-1, chunk_coin5, 0);
+	}
+	else if (id == majordeath) {
+		Mix_PlayChannel(-1, chunk_majordeath, 0);
+	}
+	else if (id == minordeath) {
+		Mix_PlayChannel(-1, chunk_minordeath, 0);
+	}
+	else if (id == door) {
+		Mix_PlayChannel(-1, chunk_door, 0);
+	}
+	else if (id == jump) {
+		Mix_PlayChannel(-1, chunk_jump, 0);
+	}
+	else if (id == key) {
+		Mix_PlayChannel(-1, chunk_key, 0);
+	}
+	else if (id == gate) {
+		Mix_PlayChannel(-1, chunk_gate, 0);
 	}
 }
 
@@ -907,6 +988,7 @@ void WorldSystem::handle_collisions()
 				player.has_key = true;
 				player.key_id = key.id;
 				registry.remove_all_components_of(entity_other);
+				playSound(SOUNDS::key);
 				std::cout << "Player picked up key #" << player.key_id << "!\n";
 			}
 
@@ -920,6 +1002,7 @@ void WorldSystem::handle_collisions()
 					player.has_key = false;
 					player.key_id = -1;
 					registry.remove_all_components_of(entity_other);
+					playSound(SOUNDS::gate);
 					// std::cout << "Gate unlocked and opened with matching key!\n";
 				}
 				else if (gate.is_locked && player.has_key)
@@ -946,6 +1029,7 @@ void WorldSystem::handle_collisions()
                 score++;
 				Text& text = registry.texts.get(score_text);
 				text.content = "Score: " + std::to_string(player.score);
+				playSound(coin1);
 			}
 		}
 	}
@@ -1018,6 +1102,7 @@ void WorldSystem::minor_death(Entity entity_other) {
 		p.is_wall_jumping = false;
 		p.is_invincible = true;
 		p.invincibility_timer_ms = 2000.0f;
+		playSound(minordeath);
 		m.velocity = {0, 0};
     }
 }
@@ -1027,7 +1112,7 @@ void WorldSystem::major_death(Entity entity_other)
 	if (!registry.deathtimers.has(entity_other)) 
 	{
 		registry.deathtimers.emplace(entity_other);
-
+		playSound(majordeath);
 	}
 	printf("Major death triggered.\n");
 	Player &p = registry.players.get(entity_other);
@@ -1041,6 +1126,7 @@ void WorldSystem::major_death(Entity entity_other)
 	p.is_wall_jumping = false;
 	m.velocity = {0, 0};
 }
+
 // Should the game be over ?
 bool WorldSystem::is_over() const
 {
@@ -1132,6 +1218,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	{
 
 		p.is_jumping = true;
+		playSound(jump);
 		
 		// with wall slide timer, give bigger boost for more precise timing of wall jump -- higher in the timer is bigger boost
 
@@ -1182,6 +1269,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 				tempLevelDoor.open = true;
 
 				registry.renderRequests.get(registry.levelDoors.entities[i]).used_texture = TEXTURE_ASSET_ID::DOOR_OPEN;
+				playSound(door);
 
 				registry.list_all_components();
 				//switch_level(tempLevelDoor.next_level);

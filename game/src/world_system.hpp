@@ -63,6 +63,8 @@ private:
 	void switch_level(int level_number);
 
 	void playMusic(int id);
+	void playSound(int id);
+	void checkSound(Mix_Chunk* sound);
 
 	// OpenGL window handle
 	GLFWwindow *window;
@@ -83,6 +85,19 @@ private:
 	// music references
 	Mix_Music* calm_music;
 	Mix_Music* level_music;
+
+	// sound references
+	Mix_Chunk* chunk_coin1;
+	Mix_Chunk* chunk_coin2;
+	Mix_Chunk* chunk_coin3;
+	Mix_Chunk* chunk_coin4;
+	Mix_Chunk* chunk_coin5;
+	Mix_Chunk* chunk_majordeath;
+	Mix_Chunk* chunk_minordeath;
+	Mix_Chunk* chunk_door;
+	Mix_Chunk* chunk_jump;
+	Mix_Chunk* chunk_key;
+	Mix_Chunk* chunk_gate;
 
 	// C++ random number generator
 	std::default_random_engine rng;
