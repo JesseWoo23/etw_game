@@ -360,6 +360,8 @@ struct Coin
 	vec2 m1 = {0.0f, 0.0f};      // Tangent at t=0.5 (zero velocity at peak for smooth turn)
 	vec2 p2 = {1.0f, -1.0f};     // Position at t=1.0 (back to bottom)
 	vec2 m2 = {0.0f, 2.0f};      // Tangent at t=1.0 (upward velocity for smooth loop)
+
+	bool collected = false;
 };
 
 struct Text

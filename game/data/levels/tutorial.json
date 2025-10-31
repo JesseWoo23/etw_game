@@ -1,97 +1,201 @@
 [
-    {
-        "Terrain": {
-            "upLeft": [0, 770],
-            "bottomRight": [1280, 1300]
-        }
-    },
-    {
-        "Terrain": {
-            "upLeft": [0, -400],
-            "bottomRight": [50, 770]
-        }
-    },
-    {
-        "Terrain": {
-            "upLeft": [1230, -400],
-            "bottomRight": [1280, 770]
-        }
-    },
-    {
-        "Terrain": {
-            "upLeft": [50, 450],
-            "bottomRight": [250, 475]
-        }
-    },
-    {
-        "LevelDoor": {
-            "position": [125, 410],
-            "color": [1, 1, 1],
-            "next_level": 2,
-            "door_id": 4
-        }
-    },
-    {
-        "Terrain": {
-            "upLeft": [1030, 670],
-            "bottomRight": [1230, 770]
-        }
-    },
-    {
-        "Terrain": {
-            "upLeft": [572, 600],
-            "bottomRight": [700, 625]
-        }
-    },
-    {
-        "Terrain": {
-            "upLeft": [550, 575],
-            "bottomRight": [572, 625]
-        }
-    },
-    {
-        "Terrain": {
-            "upLeft": [700, 575],
-            "bottomRight": [725, 625]
-        }
-    },
-    {
-        "Terrain": {
-            "upLeft": [780, 450],
-            "bottomRight": [1050, 475]
-        }
-    },
-    {
-        "Terrain": {
-            "upLeft": [300, 525],
-            "bottomRight": [475, 550]
-        }
-    },
-    {
-        "Crab": {
-            "position": [625, 550]
-        }
-    },
-    {
-        "Terrain": {
-            "upLeft": [50, -200],
-            "bottomRight": [1230, 250]
-        }
-    },
-    {
-        "Terrain": {
-            "upLeft": [550, 250],
-            "bottomRight": [625, 400]
-        }
-    },
-    {
-        "Coin": {
-            "position": [350, 500]
-        }
-    },
-    {
-        "Coin": {
-            "position": [400, 500]
-        }
+  {
+    "Terrain": {
+      "upLeft": [ 0, 770 ],
+      "bottomRight": [ 1280, 1300 ]
     }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 0, -400 ],
+      "bottomRight": [ 50, 770 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 1230, -400 ],
+      "bottomRight": [ 1280, 770 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 50, 450 ],
+      "bottomRight": [ 250, 475 ]
+    }
+  },
+  {
+    "LevelDoor": {
+      "position": [ 125, 410 ],
+      "color": [ 1, 1, 1 ],
+      "next_level": 2,
+      "door_id": 4
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 1030, 670 ],
+      "bottomRight": [ 1230, 770 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 572, 600 ],
+      "bottomRight": [ 700, 625 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 550, 575 ],
+      "bottomRight": [ 572, 625 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 700, 575 ],
+      "bottomRight": [ 725, 625 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 780, 450 ],
+      "bottomRight": [ 1050, 475 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 300, 525 ],
+      "bottomRight": [ 475, 550 ]
+    }
+  },
+  {
+    "Crab": {
+      "position": [ 625, 550 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 50, -200 ],
+      "bottomRight": [ 1230, 250 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 550, 250 ],
+      "bottomRight": [ 625, 400 ]
+    }
+  },
+  {
+    "Coin": {
+      "position": [ 350, 500 ]
+    }
+  },
+  {
+    "Coin": {
+      "position": [ 400, 500 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "Press 'a' to go left,",
+      "scale": 0.8,
+      "position": [ 100, 625 ],
+      "color": [ 1, 1, 1 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "Press 'd' to go right.",
+      "scale": 0.8,
+      "position": [ 125, 600 ],
+      "color": [ 1, 1, 1 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "Press 'space' to jump.",
+      "scale": 0.8,
+      "position": [ 750, 625 ],
+      "color": [ 1, 1, 1 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "Hold 'd' against",
+      "scale": 0.8,
+      "position": [ 1050, 750 ],
+      "color": [ 1, 1, 1 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "a wall to slide,",
+      "scale": 0.8,
+      "position": [ 1050, 725 ],
+      "color": [ 1, 1, 1 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "then press 'space'",
+      "scale": 0.8,
+      "position": [ 1050, 700 ],
+      "color": [ 1, 1, 1 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "to wall jump.",
+      "scale": 0.8,
+      "position": [ 1050, 675 ],
+      "color": [ 1, 1, 1 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "Let go of 'd' and press 'space'",
+      "scale": 0.8,
+      "position": [ 900, 1225 ],
+      "color": [ 1, 1, 1 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "and 'a' for a long wall jump",
+      "scale": 0.8,
+      "position": [ 900, 1200 ],
+      "color": [ 1, 1, 1 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "'a' and left walls work the same,",
+      "scale": 0.8,
+      "position": [ 400, 1225 ],
+      "color": [ 1, 1, 1 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "Try landing on top of the crab!",
+      "scale": 0.8,
+      "position": [ 400, 1200 ],
+      "color": [ 1, 1, 1 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "Coins increase score!",
+      "scale": 0.8,
+      "position": [ 250, 1000 ],
+      "color": [ 1, 1, 1 ]
+    }
+  },
+  {
+    "Text": {
+      "content": "'f' to enter, good luck!",
+      "scale": 0.8,
+      "position": [ 75, 1100 ],
+      "color": [ 1, 1, 1 ]
+    }
+  }
 ]

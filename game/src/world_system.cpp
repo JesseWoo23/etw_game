@@ -739,10 +739,13 @@ void WorldSystem::switch_level(int level_number) {
             break;
 		case 2: {
 			playMusic(level);
+			coins = 0;
+			score = 0;
+			
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
 			createDeathPit(renderer, pit_y);
 			start = vec2(640, -1600);
-			score = 0;
+
 			Text& text = registry.texts.get(score_text);
 			text.content = "Score: " + std::to_string(score);
 			current_level = 2;
@@ -760,6 +763,8 @@ void WorldSystem::switch_level(int level_number) {
             if (coins != 0) {
                 scoreFraction = float(score) / float(coins);
             }
+
+			//std::cout << "Score: " << score << " Coins: " << coins << std::endl;
 
             start = vec2(640, -100);
             char grade;
@@ -1036,12 +1041,15 @@ void WorldSystem::handle_collisions()
 			// Checking Player - Coin collisions
 			if (registry.coins.has(entity_other))
 			{
-				registry.remove_all_components_of(entity_other);
-				player.score++;
-                score++;
-				Text& text = registry.texts.get(score_text);
-				text.content = "Score: " + std::to_string(score);
-				playSound(coin1);
+				if (!registry.coins.get(entity_other).collected) {
+					registry.coins.get(entity_other).collected = true;
+					registry.remove_all_components_of(entity_other);
+					player.score++;
+					score++;
+					Text& text = registry.texts.get(score_text);
+					text.content = "Score: " + std::to_string(score);
+					playSound(coin1);
+				}
 			}
 		}
 	}
