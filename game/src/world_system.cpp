@@ -578,7 +578,7 @@ void WorldSystem::restart_game() {
 	playMusic(hallway);
 
 	// Background
-	createBackground(renderer, 0.75, 1.0, window_height_px * 2.5, window_width_px);
+	createBackground(renderer, 0.25, 1.0, window_height_px * 2.5, window_width_px);
 	//createBackground(renderer, 0.5, 0.9, window_height_px, window_width_px / 5.0f);
 
 	// hard-coding camera's X-position for now
@@ -1070,6 +1070,12 @@ void WorldSystem::minor_death(Entity entity_other) {
         Motion &m = registry.motions.get(entity_other);
         InSpace &is = registry.inspaces.get(entity_other);
 
+		bool deathp = false;
+
+		if (registry.deathPits.entities.size() > 0) {
+			deathp = true;
+		}
+
 		if (registry.players.has(entity_other) && registry.camera.size() > 0) 
 		{
             Camera &cam = registry.camera.get(camera);
@@ -1082,38 +1088,56 @@ void WorldSystem::minor_death(Entity entity_other) {
             float best_platform_top = -std::numeric_limits<float>::infinity();
             vec2 candidate = respawn_point; // fallback to current/default
 
-            for (Entity t_ent : registry.terrains.entities) 
+			for (Entity t_ent : registry.terrains.entities)
 			{
-                Terrain &t = registry.terrains.get(t_ent);
+				if (registry.crabs.has(t_ent) || registry.bats.has(t_ent) || registry.golems.has(t_ent)) {
+					continue;
+				}
 
-                float plat_top = t.upLeft.y;
-                float plat_bottom = t.bottomRight.y;
+				Terrain& t = registry.terrains.get(t_ent);
 
-                // If any part of the platform is inside camera vertical view
-                if (plat_top <= view_bottom && plat_bottom >= view_top) 
+				float plat_top = t.upLeft.y;
+				float plat_bottom = t.bottomRight.y;
+
+				// If any part of the platform is inside camera vertical view
+				if (plat_top <= view_bottom && plat_bottom >= view_top)
 				{
-                    // choose the lowest visible platform (largest top y)
-                    if (plat_top > best_platform_top) 
+					// choose the lowest visible platform (largest top y)
+					if (plat_top > best_platform_top)
 					{
-                        best_platform_top = plat_top;
-                        found_platform = true;
-                        candidate.x = (t.upLeft.x + t.bottomRight.x) / 2.0f;
-                        // place the player slightly above the platform top
-                        candidate.y = plat_top - (std::abs(is.scale.y) / 2.0f) - 1.0f;
-                    }
-                }
-            }
+						if (deathp) {
+							InSpace& deathpit = registry.inspaces.get(registry.deathPits.entities[0]);
+							if (plat_top < (deathpit.position.y - abs(deathpit.scale.y / 2) - 10)) { // -10 for extra grace period
+								best_platform_top = plat_top;
+								found_platform = true;
+								candidate.x = (t.upLeft.x + t.bottomRight.x) / 2.0f;
+								// place the player slightly above the platform top
+								candidate.y = plat_top - (std::abs(is.scale.y) / 2.0f) - 1.0f;
+							}
+						}
+						else {
+							best_platform_top = plat_top;
+							found_platform = true;
+							candidate.x = (t.upLeft.x + t.bottomRight.x) / 2.0f;
+							// place the player slightly above the platform top
+							candidate.y = plat_top - (std::abs(is.scale.y) / 2.0f) - 1.0f;
+						}
 
-            if (found_platform) 
+					}
+				}
+			}
+
+			if (found_platform)
 			{
-                respawn_point = candidate;
-            } 
-			else 
+				respawn_point = candidate;
+			}
+			else
 			{
-                // fallback to a safe default
-                respawn_point = {100.f, 610.f};
-            }
-        }
+				// fallback to a safe default
+				respawn_point = { 100.f, 610.f };
+			}
+		}
+
 		p.is_dead = true;
 		p.is_jumping = false;
 		p.is_moving_right = false;
