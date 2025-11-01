@@ -768,6 +768,8 @@ void WorldSystem::switch_level(int level_number) {
 			break;
         case -1: {
             // guard: prevent divide-by-zero
+			playMusic(hallway);
+
             float scoreFraction = 0.0f;
             if (coins != 0) {
                 scoreFraction = float(score) / float(coins);
@@ -812,6 +814,12 @@ void WorldSystem::switch_level(int level_number) {
         }
 		case -2: // mechanic room
 			playMusic(hallway);
+			coins = 0;
+			score = 0;
+
+			Text& text = registry.texts.get(score_text);
+			text.content = "Score: " + std::to_string(score);
+
             createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
             createTerrain(renderer, { 0, -100 }, { 50, 670 });
             createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
