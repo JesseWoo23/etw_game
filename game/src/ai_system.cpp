@@ -156,18 +156,6 @@ void AISystem::enemyBehaviour(float elapsed_ms) {
 		else {
 			CrabTree->evaluate(entity, conditionMap, actionMap, fActionMap);
 		}
-
-
-		// Physics, not behaviour
-		if (motion.blockLeft) {
-			inspace.position.x += 1;
-		}
-		if (motion.blockRight) {
-			inspace.position.x -= 1;
-		}
-		if (motion.blockDown) {
-			motion.velocity.y = 0;
-		}
 	}
 
 	for (Entity entity : registry.golems.entities)
@@ -176,19 +164,6 @@ void AISystem::enemyBehaviour(float elapsed_ms) {
 		InSpace& inspace = registry.inspaces.get(entity);
 
 		GolemTree->evaluate(entity, conditionMap, actionMap, fActionMap);
-
-		//std::cout << "G" << std::endl;
-
-		// Physics, not behaviour
-		if (motion.blockLeft) {
-			inspace.position.x += 1;
-		}
-		if (motion.blockRight) {
-			inspace.position.x -= 1;
-		}
-		if (motion.blockDown) {
-			motion.velocity.y = 0;
-		}
 	}
 }
 
