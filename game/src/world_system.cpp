@@ -543,6 +543,7 @@ void WorldSystem::stepIframes(float elapsed_ms_since_last_update) {
 				{
 					color = {0, 1.0f, 1.0f};
 				}
+
 			}
 
 			if (player.invincibility_timer_ms <= 0.0f) 
@@ -1090,7 +1091,7 @@ void WorldSystem::minor_death(Entity entity_other) {
 
 			for (Entity t_ent : registry.terrains.entities)
 			{
-				if (registry.crabs.has(t_ent) || registry.bats.has(t_ent) || registry.golems.has(t_ent)) {
+				if (registry.crabs.has(t_ent) || registry.bats.has(t_ent) || registry.golems.has(t_ent) || registry.deadlys.has(t_ent)) {
 					continue;
 				}
 

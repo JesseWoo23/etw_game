@@ -130,8 +130,6 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
             continue;
         }
 
-
-
 		InSpace& inspace = registry.inspaces.get(entity);
 		// move?
 
@@ -143,6 +141,19 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 			!registry.deathPits.has(entity)) { 
 			motion.velocity.y += GRAVITY * step_seconds;
 		}
+
+		if (registry.crabs.has(entity) || registry.golems.has(entity)) {
+			if (motion.blockLeft) {
+				inspace.position.x += 1;
+			}
+			if (motion.blockRight) {
+				inspace.position.x -= 1;
+			}
+			if (motion.blockDown) {
+				motion.velocity.y = 0;
+			}
+		}
+
         if (registry.bats.has(entity)) {
             Bat& bat = registry.bats.get(entity);
     
