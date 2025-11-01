@@ -19,12 +19,68 @@ Escape the Wizard is a vertically scrolling platformer where the player, an ex-p
  - D: player moves right, or wall slide if against a right wall
  - Space: player jumps, or wall jumps if wall sliding
  - J: player uses held item (items and usage of them not implemented yet)
+ - F: player enters door
+ - ;: toggle fps counter
  - Esc: pause the game, or unpause if paused
 
 
 ## Proposal
 
 [Link](/doc/proposal.pdf)
+
+## Milestone 2
+
+### Screenshots
+
+![Image](/doc/tutorial-1.png)
+Here, the player is in the tutorial room showing how movement works, and that crabs are safe directly on top of them, which may not be apparent. Coins and doors are also introduced.
+
+![Image](/doc/level-1.png)
+Here, the rising danger tide has made the lower part of the level inaccesible. The player has collected some coins, which is reflected in the score in the bottom-left.
+
+![Image](/doc/level-2.png)
+Here, the player has taken damage from touching the side of a crab, and is flashing white before respawning.
+
+![Image](/doc/level-4.png)
+Here, the player takes the door to the hallway, escaping the rising danger tide.
+
+![Image](/doc/hallway-1.png)
+Here, the player recieves a grade for their percentage of coins collected from the previous level.
+
+![Image](/doc/test-1.png)
+Here, the player has gone into the eyesight of an aggro crab who changed directions to face them.=,
+
+![Image](/doc/test-2.png)
+Here, the player has taken the rocket platform to go up and get a vertical boost. To the left is the bat following its flight curve and the golem which is static.
+
+![Image](/doc/test-3.png)
+Here, the player is stepping on the button to open the gate, and has awoken the golem by standing in its vision. It is walking towards the player.
+
+### Required Elements
+ - Game AI: Decision tree AI struct made and added for the AggroCrab, Crab, and the Golem. Crab bounces against walls. The AggroCrab will move left and right to patrol their platform and upon seeing a player, it will immediately move towards them. The golem will remain static while unable to see the player, but move towards the player upon detection. 
+ - Animation & Assets: Assets are added as .png files. Animations are done by cycling through the given assets for each entity based on the entity’s state and the parameters given at creation (frames, timing between frames, etc.). For example, there is a walk cycle for the player that plays while the player is running, changing scale.y based on the player's direction.
+ - Mesh-based Collision Detection & Resolution: The crabs and bats have mesh-based collision. Both entities have concave meshes and collide with the bounding box of the player/box of terrain etc. The top of the heads of both entities are safe for the players to land/walk on, but the sides (claws of the crab and wings of the bat) will kill the player if they move too far laterally.
+ - Help: The player starts in the basic tutorial for movement, controls, coins, and crabs. Other features are discovered through play.
+ - FPS counter: The FPS counter is added in the top left, toggleable via semicolon (;).
+ - Playability: The game is now equipped with a tutorial room, one level and a scoring chamber. There is also a test room for players to test the features we are currently adding in for next levels like the golem, bat, button-gate, and rocket platform. When playing through all of these (at a reasonable non-optimized pace) the gameplay will be more than 2 minutes long.
+ - Stability: The game runs at a stable FPS (~60 on laptop, 100+ on PC) and has not encountered any game-crashing or freezing bugs in our testing.
+ - Reporting: See [file](/doc/M2-Test-Plan.pdf) in /doc/. for test plan. Ongoing bugs:
+	- P2 - Certain death positions result in clipping through walls
+	- P3 - Standing on a moving door sometimes bugged
+
+### Creative Elements
+ - Complex prescribed motion
+	- Coin animation: Implemented a smooth bobbing motion using Hermite interpolation to create a natural up-down with ease-in/ease-out pacing.
+	- Bat: The bat is created with A (endpoint), B (endpoint), and C (midpoint) to form a Bezier curve. Its velocity vector is updated using the tangent of this curve at its current position for a smooth, curved path.
+ - Audio feedback
+	- There are two separate tracks (calm and level) that play during their assigned stages using the SDL2_mixer library. Sound effects for the coin collection, minor death, major death, door open, key collection, jumping, and gate opening are also played with use of this library.
+	- Credit to DJARTMUSIC for “The Return Of The 8-Bit Era”
+		- https://pixabay.com/music/video-games-the-return-of-the-8-bit-era-301292/
+	- Credit to Chris Collins, indiemusicbox.com for “Chiptune Fantasy”
+		- https://indiemusicbox.com/downloads/chiptune-fantasy/
+	- Sound effects were custom-made using Bfxr
+		- https://github.com/increpare/bfxr2
+
 
 ## Milestone 1
 
