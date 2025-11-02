@@ -761,7 +761,6 @@ void WorldSystem::switch_level(int level_number) {
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
 			createDeathPit(renderer, pit_y);
 
-                createItem(renderer, vec2(600, 640), HOURGLASS);
 			start = vec2(640, -1600);
 
 			Text& text = registry.texts.get(score_text);
