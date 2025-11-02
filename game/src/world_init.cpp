@@ -533,19 +533,22 @@ Entity createItem(RenderSystem* renderer, vec2 position, enum ItemType type)
 	InSpace& inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
 	inspace.position = position;
-	inspace.scale = vec2({50.f, 50.f});
+	inspace.scale = vec2({40.f,40.f});
 
 	Item& item = registry.items.emplace(entity);
+    item.base_y = position.y;
+    TEXTURE_ASSET_ID texture_id;
 	item.type = type;
     if (type == HOURGLASS) {
         item.item.hg.freeze_time = 2000.f;
+        texture_id = TEXTURE_ASSET_ID::HOURGLASS;
     } else if (type == FIREBALL) {
         // todo
     }
 
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::COIN,
+		{ texture_id,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE });
 

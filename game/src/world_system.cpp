@@ -136,6 +136,7 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_jump = Mix_LoadWAV(audio_path("jump.wav").c_str());
 	chunk_key = Mix_LoadWAV(audio_path("key.wav").c_str());
 	chunk_gate = Mix_LoadWAV(audio_path("gate.wav").c_str());
+	chunk_hourglass = Mix_LoadWAV(audio_path("hourglass.wav").c_str());
 	checkSound(chunk_coin1);
 	checkSound(chunk_coin2);
 	checkSound(chunk_coin3);
@@ -147,6 +148,7 @@ GLFWwindow *WorldSystem::create_window()
 	checkSound(chunk_jump);
 	checkSound(chunk_key);
 	checkSound(chunk_gate);
+	checkSound(chunk_hourglass);
 
 	return window;
 }
@@ -190,6 +192,7 @@ enum SOUNDS {
 	jump,
 	key,
 	gate,
+    hourglass
 };
 
 void WorldSystem::playMusic(int id) {
@@ -234,6 +237,9 @@ void WorldSystem::playSound(int id) {
 	}
 	else if (id == gate) {
 		Mix_PlayChannel(-1, chunk_gate, 0);
+	}
+    else if (id == hourglass) {
+		Mix_PlayChannel(-1, chunk_hourglass, 0);
 	}
 }
 
@@ -1347,7 +1353,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
             case HOURGLASS:
                 std::cout << "Used hourglass! Time slowed for 5 seconds.\n";
                 freeze_timer = 5000.0f; // 5 seconds
-                //playSound(hourglass);
+                playSound(hourglass);
                 break;
             default:
                 break;
