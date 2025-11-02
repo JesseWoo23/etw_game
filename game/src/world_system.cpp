@@ -648,6 +648,7 @@ void WorldSystem::restart_game() {
 	createCoin(renderer, vec2(100, 180)); */
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+    createItem(renderer, vec2(600, 640), HOURGLASS);
 	current_level = 0;
 
 	// Mark level 0 as visited and trigger camera pan on first game start

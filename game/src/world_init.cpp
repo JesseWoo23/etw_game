@@ -522,6 +522,30 @@ Entity createBackground(RenderSystem* renderer, float parallax, float darken, fl
 	return entity;
 }
 
+Entity createItem(RenderSystem* renderer, vec2 position, enum ItemType type)
+{
+   	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = position;
+	inspace.scale = vec2({50.f, 50.f});
+
+	Item& item = registry.items.emplace(entity);
+	item.type = type;
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::COIN,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity; 
+}
+
 Entity createCoin(RenderSystem* renderer, vec2 position)
 {
 	auto entity = Entity();
