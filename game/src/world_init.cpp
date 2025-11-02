@@ -536,6 +536,11 @@ Entity createItem(RenderSystem* renderer, vec2 position, enum ItemType type)
 
 	Item& item = registry.items.emplace(entity);
 	item.type = type;
+    if (type == HOURGLASS) {
+        item.item.hg.freeze_time = 2000.f;
+    } else if (type == FIREBALL) {
+        // todo
+    }
 
 	registry.renderRequests.insert(
 		entity,

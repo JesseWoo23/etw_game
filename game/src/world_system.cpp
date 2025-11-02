@@ -1056,6 +1056,14 @@ void WorldSystem::handle_collisions()
 				player.door_id = levelDoor.id;
 			}
 
+			// Checking Player - Item Collisions
+			if (registry.items.has(entity_other))
+			{
+                player.current_item = registry.items.get(entity_other);
+                registry.remove_all_components_of(entity_other);
+                playSound(coin1);
+			}
+
 			// Checking Player - Coin collisions
 			if (registry.coins.has(entity_other))
 			{

@@ -114,7 +114,7 @@ struct Fireball {
 };
 
 struct HourGlass {
-
+    float freeze_time;
 };
 
 enum ItemType {
@@ -124,17 +124,17 @@ enum ItemType {
 
 struct Item {
     enum ItemType type;
-    union item {
+    union {
         Fireball fb;
         HourGlass hg;
-    };
+    } item;
 };
 
 
 // Player component
 struct Player
 {
-    Item* current_item;
+    Item current_item;
 	bool is_dead = false;
 	bool is_major_dead = false;
 	bool is_jumping = false;
