@@ -1342,6 +1342,19 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	} */
 
+    if (action == GLFW_PRESS && key == GLFW_KEY_R && p.current_item.type != NONE) {
+        switch (p.current_item.type) {
+            case HOURGLASS:
+                std::cout << "Used hourglass! Time slowed for 5 seconds.\n";
+                freeze_timer = 5000.0f; // 5 seconds
+                //playSound(hourglass);
+                break;
+            default:
+                break;
+        }
+        p.current_item.type = NONE; // consume item
+    }
+
 	if (action == GLFW_PRESS && key == GLFW_KEY_F && p.on_door) {
 		auto &doorRegistry = registry.levelDoors;
 		//std::cout<<doorRegistry.components.size()<<std::endl;

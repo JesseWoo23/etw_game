@@ -118,6 +118,7 @@ struct HourGlass {
 };
 
 enum ItemType {
+    NONE,
     HOURGLASS,
     FIREBALL
 };

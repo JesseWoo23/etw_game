@@ -42,6 +42,7 @@ public:
     int score = 0;
 private:
 	Entity pause_screen;
+    float freeze_timer = 0.f;
 	// Input callback functions
     void minor_death(Entity entity);
 	void major_death(Entity entity);

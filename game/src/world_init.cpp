@@ -313,6 +313,7 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
 	motion.velocity = {0, 0};
 	inspace.position = position;
 
+    
 	auto &c = registry.colors.emplace(entity);
 	c.r = 1.0f;
 	c.g = 1.0f;
@@ -321,8 +322,8 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
 	// Setting initial values
 	inspace.scale = vec2({GLOBAL_PIXEL_SCALE, GLOBAL_PIXEL_SCALE});
 
-	registry.players.emplace(entity);
-
+	Player& player = registry.players.emplace(entity);
+    player.current_item = { NONE, {} };
 	registry.renderRequests.insert(
 		entity,
 		{TEXTURE_ASSET_ID::PLAYER_IDLE,
