@@ -109,9 +109,32 @@ struct Motion
 	bool blockDown = false;
 };
 
+struct Fireball {
+
+};
+
+struct HourGlass {
+
+};
+
+enum ItemType {
+    HOURGLASS,
+    FIREBALL
+};
+
+struct Item {
+    enum ItemType type;
+    union item {
+        Fireball fb;
+        HourGlass hg;
+    };
+};
+
+
 // Player component
 struct Player
 {
+    Item* current_item;
 	bool is_dead = false;
 	bool is_major_dead = false;
 	bool is_jumping = false;
