@@ -1068,6 +1068,12 @@ void WorldSystem::handle_collisions()
 			if (registry.items.has(entity_other))
 			{
                 player.current_item = registry.items.get(entity_other);
+                if (player.current_item.type == HOURGLASS) {
+                    auto& color = registry.colors.get(entity);
+                    color.r = 0.3f;
+                    color.g = 0.4f;
+                    color.b = 1.0f;
+                }
                 registry.remove_all_components_of(entity_other);
                 playSound(coin1);
 			}
@@ -1353,13 +1359,16 @@ void WorldSystem::on_key(int key, int, int action, int mod)
     if (action == GLFW_PRESS && key == GLFW_KEY_R && p.current_item.type != NONE) {
         switch (p.current_item.type) {
             case HOURGLASS:
-                std::cout << "Used hourglass! Time slowed for 5 seconds.\n";
                 registry.deathPits.get(registry.deathPits.entities[0]).freeze_time = p.current_item.item.hg.freeze_time;
                 playSound(hourglass);
                 break;
             default:
                 break;
         }
+        auto& color = registry.colors.get(player);
+        color.r = 1.f;
+        color.g = 1.f;
+        color.b = 1.f;
         p.current_item.type = NONE; // consume item
     }
 
