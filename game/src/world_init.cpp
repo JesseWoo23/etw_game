@@ -700,3 +700,52 @@ Entity createDeathPit(RenderSystem *renderer, float y)
 
 	return entity;
 }
+
+Entity createParticleEmitter(RenderSystem* renderer, vec2 position, float lifespan, float radius, float rate, vec2 pvelocity, vec4 pcolour, float plifespan, float psize) {
+	auto entity = Entity();
+
+	ParticleEmitter& pe = registry.particleEmitters.emplace(entity);
+	pe.position = position;
+	pe.lifespan = lifespan;
+	pe.radius = radius;
+	pe.rate = rate;
+	pe.pvelocity = pvelocity;
+	pe.pcolour = pcolour;
+	pe.plifespan = plifespan;
+	pe.psize = psize;
+
+	return entity;
+}
+
+Entity createParticle(RenderSystem* renderer, vec2 position, vec2 velocity, vec4 colour, float lifespan, float size) {
+	auto entity = Entity();
+
+	Particle& p = registry.particles.emplace(entity);
+
+	p.position = position;
+	p.velocity = velocity;
+	p.colour = colour;
+	p.lifespan = lifespan;
+	p.size = size;
+
+
+	// Temp use of regular rendering pipeline, change later
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::TEXTURE_COUNT,
+		 EFFECT_ASSET_ID::COLOURED,
+		 GEOMETRY_BUFFER_ID::TERRAIN });
+
+	auto& c = registry.colors.emplace(entity);
+	c.r = colour.x;
+	c.g = colour.y;
+	c.b = colour.z;
+
+	auto& is = registry.inspaces.emplace(entity);
+	is.position = position;
+	is.scale = { size, size };
+
+	return entity;
+}
