@@ -129,7 +129,17 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
         if (registry.doors.has(entity)) { // special case for doors
             continue;
         }
-
+        if (registry.deathPits.has(entity)) {
+            DeathPit& dp = registry.deathPits.get(entity);
+            if (dp.freeze_time > 0.f) {
+                dp.freeze_time -= elapsed_ms;
+                if (dp.freeze_time <= 0.f) {
+                    dp.freeze_time = 0.f;
+                } else {
+                    continue;
+                }
+            }
+        }
 		InSpace& inspace = registry.inspaces.get(entity);
 		// move?
 

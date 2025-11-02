@@ -42,7 +42,6 @@ public:
     int score = 0;
 private:
 	Entity pause_screen;
-    float freeze_timer = 0.f;
 	// Input callback functions
     void minor_death(Entity entity);
 	void major_death(Entity entity);
@@ -101,7 +100,7 @@ private:
 	Mix_Chunk* chunk_key;
 	Mix_Chunk* chunk_gate;
 	Mix_Chunk* chunk_hourglass;
-    
+
 	// C++ random number generator
 	std::default_random_engine rng;
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1

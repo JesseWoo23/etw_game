@@ -654,7 +654,7 @@ void WorldSystem::restart_game() {
 	createCoin(renderer, vec2(100, 180)); */
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
-    createItem(renderer, vec2(600, 640), HOURGLASS);
+
 	current_level = 0;
 
 	// Mark level 0 as visited and trigger camera pan on first game start
@@ -760,6 +760,8 @@ void WorldSystem::switch_level(int level_number) {
 			
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
 			createDeathPit(renderer, pit_y);
+
+                createItem(renderer, vec2(600, 640), HOURGLASS);
 			start = vec2(640, -1600);
 
 			Text& text = registry.texts.get(score_text);
@@ -1352,7 +1354,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
         switch (p.current_item.type) {
             case HOURGLASS:
                 std::cout << "Used hourglass! Time slowed for 5 seconds.\n";
-                freeze_timer = 5000.0f; // 5 seconds
+                registry.deathPits.get(registry.deathPits.entities[0]).freeze_time = p.current_item.item.hg.freeze_time;
                 playSound(hourglass);
                 break;
             default:
