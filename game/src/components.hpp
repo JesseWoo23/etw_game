@@ -219,6 +219,7 @@ struct ParticleEmitter
 	float lifespan;
 	float radius;
 	float rate;
+	float accum;
 	vec2 pvelocity;
 	vec4 pcolour;
 	float plifespan;

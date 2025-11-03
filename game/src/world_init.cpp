@@ -709,10 +709,12 @@ Entity createParticleEmitter(RenderSystem* renderer, vec2 position, float lifesp
 	pe.lifespan = lifespan;
 	pe.radius = radius;
 	pe.rate = rate;
+	pe.accum = 0;
 	pe.pvelocity = pvelocity;
 	pe.pcolour = pcolour;
 	pe.plifespan = plifespan;
 	pe.psize = psize;
+
 
 	return entity;
 }
