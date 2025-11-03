@@ -424,6 +424,13 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	}
 
+	Player& p = registry.players.components[0];
+	InSpace& pis = registry.inspaces.get(registry.players.entities[0]);
+
+	if (p.is_wall_sliding) {
+		//createParticleEmitter(renderer, { pis.position.x - 20, pis.position.y + 10}, 100.0f, 10, 11, { 0,-50 }, { 0.5, 0.5, 0.5, 0.25 }, 100.0f, 5);
+	}
+
 	return true;
 }
 
@@ -453,7 +460,22 @@ void WorldSystem::stepParticleEmitters(float elapsed_ms_since_last_update) {
 			float x = pe.position.x + r * std::cos(theta);
 			float y = pe.position.y + r * std::sin(theta);
 
-			createParticle(renderer, { x, y }, pe.pvelocity, pe.pcolour, pe.plifespan, pe.psize);
+			if (pe.fromPoint && pe.spread) {
+				vec2 dir = normalize(vec2(x, y) - pe.position);
+				vec2 velocity = pe.pvelocity + dir * pe.spreadPower;
+				createParticle(renderer, pe.position, velocity, pe.pcolour, pe.plifespan, pe.psize);
+			}
+			else if (pe.fromPoint && !pe.spread) {
+				createParticle(renderer, pe.position, pe.pvelocity, pe.pcolour, pe.plifespan, pe.psize);
+			}
+			else if (!pe.fromPoint && pe.spread) {
+				vec2 dir = normalize(vec2(x, y) - pe.position);
+				vec2 velocity = pe.pvelocity + dir * pe.spreadPower;
+				createParticle(renderer, { x, y }, velocity, pe.pcolour, pe.plifespan, pe.psize);
+			} 
+			else if (!pe.fromPoint && !pe.spread) {
+				createParticle(renderer, { x, y }, pe.pvelocity, pe.pcolour, pe.plifespan, pe.psize);
+			}
 		}
 
 	}
@@ -710,7 +732,7 @@ void WorldSystem::restart_game() {
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	current_level = 0;
 
-	createParticleEmitter(renderer, { 500, 500 }, 10000.0f, 100, 10, { 0,-5 }, { 1, 1, 1, 1 }, 3000.0f, 5);
+	createParticleEmitter(renderer, { 500, 500 }, 10000.0f, 100, 10, false, false, 25.0f, { 0, -20 }, { 1, 1, 1, 1 }, 3000.0f, 5);
 
 	// Mark level 0 as visited and trigger camera pan on first game start
 	bool is_first_visit = (visited_levels.find(0) == visited_levels.end());

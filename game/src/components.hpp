@@ -220,6 +220,9 @@ struct ParticleEmitter
 	float radius;
 	float rate;
 	float accum;
+	bool fromPoint;
+	bool spread;
+	float spreadPower;
 	vec2 pvelocity;
 	vec4 pcolour;
 	float plifespan;

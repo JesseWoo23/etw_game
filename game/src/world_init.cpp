@@ -701,7 +701,7 @@ Entity createDeathPit(RenderSystem *renderer, float y)
 	return entity;
 }
 
-Entity createParticleEmitter(RenderSystem* renderer, vec2 position, float lifespan, float radius, float rate, vec2 pvelocity, vec4 pcolour, float plifespan, float psize) {
+Entity createParticleEmitter(RenderSystem* renderer, vec2 position, float lifespan, float radius, float rate, bool fromPoint, bool spread, float spreadPower, vec2 pvelocity, vec4 pcolour, float plifespan, float psize) {
 	auto entity = Entity();
 
 	ParticleEmitter& pe = registry.particleEmitters.emplace(entity);
@@ -710,6 +710,9 @@ Entity createParticleEmitter(RenderSystem* renderer, vec2 position, float lifesp
 	pe.radius = radius;
 	pe.rate = rate;
 	pe.accum = 0;
+	pe.fromPoint = fromPoint;
+	pe.spread = spread;
+	pe.spreadPower = spreadPower;
 	pe.pvelocity = pvelocity;
 	pe.pcolour = pcolour;
 	pe.plifespan = plifespan;
