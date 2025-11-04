@@ -564,12 +564,7 @@ void WorldSystem::stepIframes(float elapsed_ms_since_last_update) {
 			{
 				player.is_invincible = false;
 				player.invincibility_timer_ms = 0.0f;
-				// Reset color to normal when invincibility ends
-				if (registry.colors.has(entity)) 
-				{
-					vec3& color = registry.colors.get(entity);
-					color = {1.0f, 1.0f, 1.0f};
-				}
+                set_player_color(player, entity);
 			}
 		}
 	}
@@ -1067,12 +1062,7 @@ void WorldSystem::handle_collisions()
 			if (registry.items.has(entity_other))
 			{
                 player.current_item = registry.items.get(entity_other);
-                if (player.current_item.type == HOURGLASS) {
-                    auto& color = registry.colors.get(entity);
-                    color.r = 0.3f;
-                    color.g = 0.4f;
-                    color.b = 1.0f;
-                }
+                set_player_color(player, entity);
                 registry.remove_all_components_of(entity_other);
                 playSound(coin1);
 			}
@@ -1101,6 +1091,17 @@ void WorldSystem::handle_collisions()
 	registry.collisions.clear();
 }
 
+void WorldSystem::set_player_color(Player player, Entity entity) {
+    auto& color = registry.colors.get(entity);
+    if (player.current_item.type == HOURGLASS) {
+        color.r = 0.3f;
+        color.g = 0.4f;
+        color.b = 1.0f;
+    } else {
+        color = {1.0f, 1.0f, 1.0f};
+    }
+}
+
 void WorldSystem::minor_death(Entity entity_other) {
     if (!registry.deathtimers.has(entity_other)) {
         registry.deathtimers.emplace(entity_other);
@@ -1108,7 +1109,7 @@ void WorldSystem::minor_death(Entity entity_other) {
 		Player &p = registry.players.get(entity_other);
         Motion &m = registry.motions.get(entity_other);
         InSpace &is = registry.inspaces.get(entity_other);
-
+        
 		bool deathp = false;
 
 		if (registry.deathPits.entities.size() > 0) {
@@ -1203,6 +1204,7 @@ void WorldSystem::major_death(Entity entity_other)
 	p.is_dead = true;
 	p.is_major_dead = true;
 	p.is_jumping = false;
+    p.current_item = { NONE, {} };
 	p.is_moving_right = false;
 	p.is_moving_left = false;
 	p.is_wall_sliding = false;
