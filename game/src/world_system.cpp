@@ -136,6 +136,7 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_jump = Mix_LoadWAV(audio_path("jump.wav").c_str());
 	chunk_key = Mix_LoadWAV(audio_path("key.wav").c_str());
 	chunk_gate = Mix_LoadWAV(audio_path("gate.wav").c_str());
+	chunk_hourglass = Mix_LoadWAV(audio_path("hourglass.wav").c_str());
 	checkSound(chunk_coin1);
 	checkSound(chunk_coin2);
 	checkSound(chunk_coin3);
@@ -147,6 +148,7 @@ GLFWwindow *WorldSystem::create_window()
 	checkSound(chunk_jump);
 	checkSound(chunk_key);
 	checkSound(chunk_gate);
+	checkSound(chunk_hourglass);
 
 	return window;
 }
@@ -190,6 +192,7 @@ enum SOUNDS {
 	jump,
 	key,
 	gate,
+    hourglass
 };
 
 void WorldSystem::playMusic(int id) {
@@ -234,6 +237,9 @@ void WorldSystem::playSound(int id) {
 	}
 	else if (id == gate) {
 		Mix_PlayChannel(-1, chunk_gate, 0);
+	}
+    else if (id == hourglass) {
+		Mix_PlayChannel(-1, chunk_hourglass, 0);
 	}
 }
 
@@ -558,12 +564,7 @@ void WorldSystem::stepIframes(float elapsed_ms_since_last_update) {
 			{
 				player.is_invincible = false;
 				player.invincibility_timer_ms = 0.0f;
-				// Reset color to normal when invincibility ends
-				if (registry.colors.has(entity)) 
-				{
-					vec3& color = registry.colors.get(entity);
-					color = {1.0f, 1.0f, 1.0f};
-				}
+                set_player_color(player, entity);
 			}
 		}
 	}
@@ -648,6 +649,7 @@ void WorldSystem::restart_game() {
 	createCoin(renderer, vec2(100, 180)); */
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+
 	current_level = 0;
 
 	// Mark level 0 as visited and trigger camera pan on first game start
@@ -753,6 +755,7 @@ void WorldSystem::switch_level(int level_number) {
 			
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
 			createDeathPit(renderer, pit_y);
+
 			start = vec2(640, -1600);
 
 			Text& text = registry.texts.get(score_text);
@@ -1055,6 +1058,15 @@ void WorldSystem::handle_collisions()
 				player.door_id = levelDoor.id;
 			}
 
+			// Checking Player - Item Collisions
+			if (registry.items.has(entity_other))
+			{
+                player.current_item = registry.items.get(entity_other);
+                set_player_color(player, entity);
+                registry.remove_all_components_of(entity_other);
+                playSound(coin1);
+			}
+
 			// Checking Player - Coin collisions
 			if (registry.coins.has(entity_other))
 			{
@@ -1079,6 +1091,17 @@ void WorldSystem::handle_collisions()
 	registry.collisions.clear();
 }
 
+void WorldSystem::set_player_color(Player player, Entity entity) {
+    auto& color = registry.colors.get(entity);
+    if (player.current_item.type == HOURGLASS) {
+        color.r = 0.3f;
+        color.g = 0.4f;
+        color.b = 1.0f;
+    } else {
+        color = {1.0f, 1.0f, 1.0f};
+    }
+}
+
 void WorldSystem::minor_death(Entity entity_other) {
     if (!registry.deathtimers.has(entity_other)) {
         registry.deathtimers.emplace(entity_other);
@@ -1086,7 +1109,7 @@ void WorldSystem::minor_death(Entity entity_other) {
 		Player &p = registry.players.get(entity_other);
         Motion &m = registry.motions.get(entity_other);
         InSpace &is = registry.inspaces.get(entity_other);
-
+        
 		bool deathp = false;
 
 		if (registry.deathPits.entities.size() > 0) {
@@ -1181,6 +1204,7 @@ void WorldSystem::major_death(Entity entity_other)
 	p.is_dead = true;
 	p.is_major_dead = true;
 	p.is_jumping = false;
+    p.current_item = { NONE, {} };
 	p.is_moving_right = false;
 	p.is_moving_left = false;
 	p.is_wall_sliding = false;
@@ -1332,6 +1356,22 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		p.is_wall_jumping = false;
 
 	} */
+
+    if (action == GLFW_PRESS && key == GLFW_KEY_R && p.current_item.type != NONE) {
+        switch (p.current_item.type) {
+            case HOURGLASS:
+                registry.deathPits.get(registry.deathPits.entities[0]).freeze_time = p.current_item.item.hg.freeze_time;
+                playSound(hourglass);
+                break;
+            default:
+                break;
+        }
+        auto& color = registry.colors.get(player);
+        color.r = 1.f;
+        color.g = 1.f;
+        color.b = 1.f;
+        p.current_item.type = NONE; // consume item
+    }
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_F && p.on_door) {
 		auto &doorRegistry = registry.levelDoors;

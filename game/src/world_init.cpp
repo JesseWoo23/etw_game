@@ -313,6 +313,7 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
 	motion.velocity = {0, 0};
 	inspace.position = position;
 
+    
 	auto &c = registry.colors.emplace(entity);
 	c.r = 1.0f;
 	c.g = 1.0f;
@@ -321,8 +322,8 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
 	// Setting initial values
 	inspace.scale = vec2({GLOBAL_PIXEL_SCALE, GLOBAL_PIXEL_SCALE});
 
-	registry.players.emplace(entity);
-
+	Player& player = registry.players.emplace(entity);
+    player.current_item = { NONE, {} };
 	registry.renderRequests.insert(
 		entity,
 		{TEXTURE_ASSET_ID::PLAYER_IDLE,
@@ -520,6 +521,38 @@ Entity createBackground(RenderSystem* renderer, float parallax, float darken, fl
 		 GEOMETRY_BUFFER_ID::SPRITE });
 
 	return entity;
+}
+
+Entity createItem(RenderSystem* renderer, vec2 position, enum ItemType type)
+{
+   	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = position;
+	inspace.scale = vec2({40.f,40.f});
+
+	Item& item = registry.items.emplace(entity);
+    item.base_y = position.y;
+    TEXTURE_ASSET_ID texture_id;
+	item.type = type;
+    if (type == HOURGLASS) {
+        item.item.hg.freeze_time = 2000.f;
+        texture_id = TEXTURE_ASSET_ID::HOURGLASS;
+    } else if (type == FIREBALL) {
+        // todo
+    }
+
+	registry.renderRequests.insert(
+		entity,
+		{ texture_id,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity; 
 }
 
 Entity createCoin(RenderSystem* renderer, vec2 position)
