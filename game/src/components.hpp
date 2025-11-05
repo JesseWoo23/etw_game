@@ -64,7 +64,9 @@ enum class TEXTURE_ASSET_ID
 	GOLEM_REST = 31,
 	KEY_DOOR = 32,
 	DEATHPIT = 33,
-	TEXTURE_COUNT = DEATHPIT + 1,
+	SLIME_1 = 34,
+	SLIME_2 = 35,
+	TEXTURE_COUNT = SLIME_2 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -188,6 +190,10 @@ struct Crazy
 };
 
 struct Golem
+{
+};
+
+struct Slime
 {
 };
 

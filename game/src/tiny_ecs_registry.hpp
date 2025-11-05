@@ -41,6 +41,7 @@ public:
 	ComponentContainer<Golem> golems;
 	ComponentContainer<BakedText> bakedtexts;
 	ComponentContainer<DeathPit> deathPits;
+	ComponentContainer<Slime> slimes;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -74,6 +75,7 @@ public:
 		registry_list.push_back(&meshes);
 		registry_list.push_back(&golems);
 		registry_list.push_back(&deathPits);
+		registry_list.push_back(&slimes);
 	}
 
 	void clear_all_components()
