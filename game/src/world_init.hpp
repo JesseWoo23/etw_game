@@ -21,6 +21,8 @@ const float BUTTON_WIDTH = 50.0f;
 const float BUTTON_HEIGHT = 20.0f;
 const float GOLEM_WIDTH = 60.0f;
 const float GOLEM_HEIGHT = 80.0f;
+const float SLIME_WIDTH = 70.0f;
+const float SLIME_HEIGHT = 70.0f;
 
 Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed);
 Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br);
@@ -42,3 +44,4 @@ Entity createRocket(RenderSystem *renderer, vec2 start, float end, float acceler
 Entity createGolem(RenderSystem* renderer, vec2 position);
 Entity createBakedText(const std::string& content, float scale, vec2 position, vec3 color);
 Entity createDeathPit(RenderSystem* renderer, float y);
+Entity createSlime(RenderSystem* renderer, vec2 position);
