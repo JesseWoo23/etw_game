@@ -74,7 +74,8 @@ enum class EFFECT_ASSET_ID
 	TEXTURED = COLOURED + 1,
 	WATER = TEXTURED + 1,
 	WALL_TEXTURE = WATER + 1,
-	EFFECT_COUNT = WALL_TEXTURE + 1
+	PARTICLE = WALL_TEXTURE + 1,
+	EFFECT_COUNT = PARTICLE + 1
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
@@ -236,7 +237,6 @@ struct Particle {
 	float lifespan; 
 	float size;
 };
-
 
 // anything that occupies space in game
 struct InSpace
