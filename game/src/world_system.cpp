@@ -1316,29 +1316,29 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	// if player is wall sliding, they can jump OFF the wall in the opposite direction of sliding
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE &&
-		(!p.is_jumping || p.is_wall_sliding))
-	{
+        (!p.is_jumping || p.is_wall_sliding || (p.is_moving_left && m.blockLeft && !m.blockDown) || (p.is_moving_right && m.blockRight && !m.blockDown)))
+    {
 
-		p.is_jumping = true;
-		playSound(jump);
-		
-		// with wall slide timer, give bigger boost for more precise timing of wall jump -- higher in the timer is bigger boost
+        p.is_jumping = true;
+        playSound(jump);
+        
+        // with wall slide timer, give bigger boost for more precise timing of wall jump -- higher in the timer is bigger boost
 
-		if (p.is_wall_sliding) // || timer 
-		{
-			p.is_wall_jumping = true;
-			p.is_wall_sliding = false;
+        if (p.is_wall_sliding || (p.is_moving_left && m.blockLeft && !m.blockDown) || (p.is_moving_right && m.blockRight && !m.blockDown))
+        {
+            p.is_wall_jumping = true;
+            p.is_wall_sliding = false;
 
-			if (p.is_moving_left || (m.blockLeft && p.slide_timer > 0))
-			{
-				m.velocity.x = 350;
-			}
-			else if (p.is_moving_right || (m.blockRight && p.slide_timer > 0))
-			{
-				m.velocity.x = -350;
-			}
+            if (p.is_moving_left || (m.blockLeft && p.slide_timer > 0))
+            {
+                m.velocity.x = 350;
+            }
+            else if (p.is_moving_right || (m.blockRight && p.slide_timer > 0))
+            {
+                m.velocity.x = -350;
+            }
 
-			m.velocity.y = -250;
+            m.velocity.y = -300;
 
 			/* std::cout << "wall jumping" << std::endl;
 			std::cout << "is_moving_left: " << p.is_moving_left << std::endl;
