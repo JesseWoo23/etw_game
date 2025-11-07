@@ -126,6 +126,18 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 vec2 position = {first_value["position"][0], first_value["position"][1]};
                 createGolem(renderer, position);
                 std::cout << "Golem " << i << " created" << std::endl;
+            } else if (first_key == "Item") {
+                vec2 position = { first_value["position"][0], first_value["position"][1] };
+                ItemType type;
+                if (first_value["type"] == "HOURGLASS") {
+                    type = HOURGLASS;
+                } else if (first_value["type"] == "FIREBALL") {
+                    type = FIREBALL;
+                } else {
+                    type = NONE;
+                }
+                createItem(renderer, position, type);
+                std::cout << "Item" << i << " created" << std::endl;
             }
         }
     } else {

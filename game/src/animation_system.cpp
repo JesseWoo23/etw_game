@@ -235,6 +235,44 @@ void updateKillerBricks(float dt)
 	return;
 }
 
+void updateItems(float dt) {
+	for (Entity e : registry.items.entities) {
+		if (!registry.items.has(e) || !registry.inspaces.has(e)) {
+			continue;
+		}
+
+		Item& item = registry.items.get(e);
+		InSpace& inspace = registry.inspaces.get(e);
+
+		// Update time and wrap around for looping
+		item.time += dt;
+		if (item.time >= item.duration) {
+			item.time = fmod(item.time, item.duration);
+		}
+
+		// Normalize time to [0, 1]
+		float t = item.time / item.duration;
+
+		// Determine which segment we're in and interpolate
+		float y_offset = 0.0f;
+
+		if (t < 0.5f) {
+			// Segment 0: interpolate from p0 to p1 (bottom to top)
+			float local_t = t / 0.5f; // normalize to [0, 1]
+			y_offset = hermite(local_t, item.p0.y, item.m0.y, item.p1.y, item.m1.y);
+		} else {
+			// Segment 1: interpolate from p1 to p2 (top to bottom)
+			float local_t = (t - 0.5f) / 0.5f; // normalize to [0, 1]
+			y_offset = hermite(local_t, item.p1.y, item.m1.y, item.p2.y, item.m2.y);
+		}
+
+		// Apply the offset to the position
+		inspace.position.y = item.base_y + (y_offset * item.amplitude);
+	}
+
+	return;
+}
+
 void updateCoins(float dt) {
 	for (Entity e : registry.coins.entities) {
 		if (!registry.coins.has(e) || !registry.inspaces.has(e)) {
@@ -279,5 +317,6 @@ void AnimationSystem::step(float dt)
 	updateEnemies(dt);
 	updateGolems(dt);
 	updateCoins(dt);
+	updateItems(dt);
 	updateKillerBricks(dt);
 }
