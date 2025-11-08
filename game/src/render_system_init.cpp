@@ -565,8 +565,15 @@ void RenderSystem::initParticleSystem()
 	glDeleteShader(particle_vertexShader);
 	glDeleteShader(particle_fragmentShader);
 
+	// release buffers
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	glBindVertexArray(0);
+
+	// Unbind the shader program to restore default state
+	glUseProgram(0);
+
+	// Re-bind the default VAO for regular geometry rendering
+	glBindVertexArray(m_default_VAO);
 
 	gl_has_errors();
 }

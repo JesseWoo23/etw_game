@@ -424,13 +424,6 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	}
 
-	Player& p = registry.players.components[0];
-	InSpace& pis = registry.inspaces.get(registry.players.entities[0]);
-
-	if (p.is_wall_sliding) {
-		//createParticleEmitter(renderer, { pis.position.x - 20, pis.position.y + 10}, 100.0f, 10, 11, { 0,-50 }, { 0.5, 0.5, 0.5, 0.25 }, 100.0f, 5);
-	}
-
 	return true;
 }
 
@@ -497,13 +490,10 @@ void WorldSystem::stepParticles(float elapsed_ms_since_last_update) {
 			//std::cout << "P: " << e << " despawned" << std::endl;
 			continue;
 		}
-
-		InSpace& is = registry.inspaces.get(e);
-
 		p.velocity.x += jitter(rng);
 		p.velocity.y += jitter(rng);
 
-		is.position += p.velocity * (elapsed_ms_since_last_update / 1000.0f);
+		p.position += p.velocity * (elapsed_ms_since_last_update / 1000.0f);
 
 	}
 }
@@ -733,7 +723,8 @@ void WorldSystem::restart_game() {
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	current_level = 0;
 
-	createParticleEmitter(renderer, { 500, 500 }, 10000.0f, 100, 10, true, true, 25.0f, { 0, -5 }, { 1, 1, 1, 1 }, 3000.0f, 5);
+	//createParticleEmitter(renderer, { 500, 500 }, 10000.0f, 100, 15, true, true, 25.0f, { 0, -5 }, { 1, 1, 1, 1 }, 2000.0f, 5);
+	//createParticleEmitter(renderer, { 800, 500 }, 10000.0f, 100, 10, false, false, 25.0f, { 0, -5 }, { 0, 1, 0, 0.5 }, 2000.0f, 10);
 
 	// Mark level 0 as visited and trigger camera pan on first game start
 	bool is_first_visit = (visited_levels.find(0) == visited_levels.end());

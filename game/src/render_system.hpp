@@ -95,8 +95,7 @@ class RenderSystem {
 		shader_path("coloured"),
 		shader_path("textured"),
 		shader_path("water"),
-		shader_path("wall_texture"),
-		shader_path("particle")
+		shader_path("wall_texture")
     };
 
 	std::array<GLuint, geometry_count> vertex_buffers;
@@ -138,6 +137,8 @@ public:
 	void renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
 
 	void initParticleSystem();
+
+	void renderParticles(const mat3& projection);
 
 private:
 	// Internal drawing functions for each entity type
