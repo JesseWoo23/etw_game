@@ -1144,6 +1144,10 @@ void WorldSystem::set_player_color(Player player, Entity entity) {
         color.r = 0.3f;
         color.g = 0.4f;
         color.b = 1.0f;
+    } else if (player.current_item.type == JUMPER) {
+        color.r = 0.7f;
+        color.g = 0.1f;
+        color.b = 0.2f;
     } else {
         color = {1.0f, 1.0f, 1.0f};
     }
@@ -1409,6 +1413,10 @@ void WorldSystem::on_key(int key, int, int action, int mod)
             case HOURGLASS:
                 registry.deathPits.get(registry.deathPits.entities[0]).freeze_time = p.current_item.item.hg.freeze_time;
                 playSound(hourglass);
+                break;
+            case JUMPER:
+                p.is_jumping = true;
+                m.velocity.y = -600;
                 break;
             default:
                 break;

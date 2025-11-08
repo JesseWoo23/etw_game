@@ -133,7 +133,9 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                     type = HOURGLASS;
                 } else if (first_value["type"] == "FIREBALL") {
                     type = FIREBALL;
-                } else {
+                } else if (first_value["type"] == "JUMPER") {
+                    type = JUMPER;
+                }  else {
                     type = NONE;
                 }
                 createItem(renderer, position, type);
