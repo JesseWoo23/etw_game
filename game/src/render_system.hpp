@@ -87,7 +87,8 @@ class RenderSystem {
 		textures_path("golem_rest.png"),
 		textures_path("key_door.png"),
 		textures_path("deathpit.png"),
-        textures_path("hourglass.png")    
+        textures_path("hourglass.png"),    
+        textures_path("jumper.png"), 
 	};
 
 	std::array<GLuint, effect_count> effects;

@@ -544,6 +544,8 @@ Entity createItem(RenderSystem* renderer, vec2 position, enum ItemType type)
         texture_id = TEXTURE_ASSET_ID::HOURGLASS;
     } else if (type == FIREBALL) {
         // todo
+    } else if (type == JUMPER) {
+        texture_id = TEXTURE_ASSET_ID::JUMPER;
     }
 
 	registry.renderRequests.insert(
