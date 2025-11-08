@@ -96,7 +96,7 @@ class RenderSystem {
 		shader_path("coloured"),
 		shader_path("textured"),
 		shader_path("water"),
-        shader_path("wall_texture")
+		shader_path("wall_texture")
     };
 
 	std::array<GLuint, geometry_count> vertex_buffers;
@@ -137,6 +137,10 @@ public:
                                 const mat3* projection_2D);
 	void renderText(std::string text, float x, float y, float scale, const glm::vec3& color, const glm::mat4& trans);
 
+	void initParticleSystem();
+
+	void renderParticles(const mat3& projection);
+
 private:
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);
@@ -165,6 +169,13 @@ private:
 	double lastTime = 0.0;
     int frameCount = 0;
     double fps = 0.0;
+
+	// particles
+	GLuint m_particle_shaderProgram;
+	GLuint m_particle_VAO;
+	GLuint m_particle_VBO;
+	GLuint m_particle_instanceVBO;
+
 };
 
 bool loadEffectFromFile(

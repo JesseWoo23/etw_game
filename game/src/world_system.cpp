@@ -283,6 +283,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
     stepDoors(elapsed_ms_since_last_update);
     stepRockets(elapsed_ms_since_last_update);
 	stepIframes(elapsed_ms_since_last_update);
+	stepParticleEmitters(elapsed_ms_since_last_update);
+	stepParticles(elapsed_ms_since_last_update);
 
 	for (Entity entity : registry.deathtimers.entities)
 	{
@@ -429,6 +431,77 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	}
 
 	return true;
+}
+
+void WorldSystem::stepParticleEmitters(float elapsed_ms_since_last_update) {
+	for (Entity e : registry.particleEmitters.entities) {
+		ParticleEmitter& pe = registry.particleEmitters.get(e);
+
+		pe.lifespan -= elapsed_ms_since_last_update;
+		if (pe.lifespan <= 0) {
+			registry.remove_all_components_of(e);
+			//std::cout << "PE: " << e << " despawned" << std::endl;
+			continue;
+		}
+		
+		pe.accum += pe.rate * elapsed_ms_since_last_update / 1000.f;
+
+		int count = (int) floor(pe.accum);
+		pe.accum -= count;
+
+		std::uniform_real_distribution<float> angleDist(0.0f, 2.0f * 3.1415);
+		std::uniform_real_distribution<float> radiusDist(0.0f, 1.0f);
+
+		for (int i = 0; i < count; i++) {
+			float theta = angleDist(rng);
+			float r = pe.radius * std::sqrt(radiusDist(rng));
+
+			float x = pe.position.x + r * std::cos(theta);
+			float y = pe.position.y + r * std::sin(theta);
+
+			if (pe.fromPoint && pe.spread) {
+				vec2 dir = normalize(vec2(x, y) - pe.position);
+				vec2 velocity = pe.pvelocity + dir * pe.spreadPower;
+				createParticle(renderer, pe.position, velocity, pe.pcolour, pe.plifespan, pe.psize);
+			}
+			else if (pe.fromPoint && !pe.spread) {
+				createParticle(renderer, pe.position, pe.pvelocity, pe.pcolour, pe.plifespan, pe.psize);
+			}
+			else if (!pe.fromPoint && pe.spread) {
+				vec2 dir = normalize(vec2(x, y) - pe.position);
+				vec2 velocity = pe.pvelocity + dir * pe.spreadPower;
+				createParticle(renderer, { x, y }, velocity, pe.pcolour, pe.plifespan, pe.psize);
+			} 
+			else if (!pe.fromPoint && !pe.spread) {
+				createParticle(renderer, { x, y }, pe.pvelocity, pe.pcolour, pe.plifespan, pe.psize);
+			}
+		}
+
+	}
+}
+
+void WorldSystem::stepParticles(float elapsed_ms_since_last_update) {
+
+	std::uniform_real_distribution<float> jitter(-0.5f, 0.5f);
+
+	for (Entity e : registry.particles.entities) {
+		Particle& p = registry.particles.get(e);
+		
+		//std::cout << "test" << std::endl
+
+		p.lifespan -= elapsed_ms_since_last_update;
+
+		if (p.lifespan <= 0) {
+			registry.remove_all_components_of(e);
+			//std::cout << "P: " << e << " despawned" << std::endl;
+			continue;
+		}
+		p.velocity.x += jitter(rng);
+		p.velocity.y += jitter(rng);
+
+		p.position += p.velocity * (elapsed_ms_since_last_update / 1000.0f);
+
+	}
 }
 
 void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
@@ -607,6 +680,9 @@ void WorldSystem::restart_game() {
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	current_level = 0;
+
+	//createParticleEmitter(renderer, { 500, 500 }, 10000.0f, 100, 15, true, true, 25.0f, { 0, -5 }, { 1, 1, 1, 1 }, 2000.0f, 5);
+	//createParticleEmitter(renderer, { 800, 500 }, 10000.0f, 100, 10, false, false, 25.0f, { 0, -5 }, { 0, 1, 0, 0.5 }, 2000.0f, 10);
 
 	// Mark level 0 as visited and trigger camera pan on first game start
 	bool is_first_visit = (visited_levels.find(0) == visited_levels.end());

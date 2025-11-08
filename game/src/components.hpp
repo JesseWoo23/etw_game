@@ -253,6 +253,31 @@ struct Eatable
 {
 };
 
+
+struct ParticleEmitter
+{
+	vec2 position;
+	float lifespan;
+	float radius;
+	float rate;
+	float accum;
+	bool fromPoint;
+	bool spread;
+	float spreadPower;
+	vec2 pvelocity;
+	vec4 pcolour;
+	float plifespan;
+	float psize;
+};
+
+struct Particle {
+	vec4 colour;
+	vec2 position;
+	vec2 velocity;
+	float lifespan;
+	float size;
+};
+
 // anything that occupies space in game
 struct InSpace
 {

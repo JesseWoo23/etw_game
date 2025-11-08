@@ -41,7 +41,10 @@ public:
 	ComponentContainer<Golem> golems;
 	ComponentContainer<BakedText> bakedtexts;
 	ComponentContainer<DeathPit> deathPits;
+	ComponentContainer<ParticleEmitter> particleEmitters;
+	ComponentContainer<Particle> particles;
 	ComponentContainer<Item> items;
+  
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -75,6 +78,8 @@ public:
 		registry_list.push_back(&meshes);
 		registry_list.push_back(&golems);
 		registry_list.push_back(&deathPits);
+		registry_list.push_back(&particleEmitters);
+		registry_list.push_back(&particles);
 	}
 
 	void clear_all_components()
