@@ -43,11 +43,13 @@ public:
 	ComponentContainer<DeathPit> deathPits;
 	ComponentContainer<ParticleEmitter> particleEmitters;
 	ComponentContainer<Particle> particles;
-
+	ComponentContainer<Item> items;
+  
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
 	{
+		registry_list.push_back(&items);
 		registry_list.push_back(&bakedtexts);
 		registry_list.push_back(&bats);
 		registry_list.push_back(&motions);

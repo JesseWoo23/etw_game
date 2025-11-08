@@ -44,3 +44,4 @@ Entity createBakedText(const std::string& content, float scale, vec2 position, v
 Entity createDeathPit(RenderSystem* renderer, float y);
 Entity createParticleEmitter(RenderSystem* renderer, vec2 position, float lifespan, float radius, float rate, bool fromPoint, bool spread, float spreadPower, vec2 pvelocity, vec4 colour, float plifespan, float psize);
 Entity createParticle(RenderSystem* renderer, vec2 position, vec2 velocity, vec4 colour, float lifespan, float size);
+Entity createItem(RenderSystem* renderer, vec2 position, enum ItemType type);

@@ -43,6 +43,7 @@ public:
 private:
 	Entity pause_screen;
 	// Input callback functions
+    void set_player_color(Player player, Entity entity);
     void minor_death(Entity entity);
 	void major_death(Entity entity);
 	void on_key(int key, int, int action, int mod);
@@ -101,6 +102,7 @@ private:
 	Mix_Chunk* chunk_jump;
 	Mix_Chunk* chunk_key;
 	Mix_Chunk* chunk_gate;
+	Mix_Chunk* chunk_hourglass;
 
 	// C++ random number generator
 	std::default_random_engine rng;
