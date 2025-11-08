@@ -122,6 +122,10 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 vec3 color = { first_value["color"][0], first_value["color"][1], first_value["color"][2] };
                 createBakedText(content, scale, position, color);
                 std::cout << "Baked text " << i << " created" << std::endl;
+            } else if (first_key == "Golem") {
+                vec2 position = {first_value["position"][0], first_value["position"][1]};
+                createGolem(renderer, position);
+                std::cout << "Golem " << i << " created" << std::endl;
             } else if (first_key == "Item") {
                 vec2 position = { first_value["position"][0], first_value["position"][1] };
                 ItemType type;
