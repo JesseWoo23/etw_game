@@ -65,7 +65,8 @@ enum class TEXTURE_ASSET_ID
 	KEY_DOOR = 32,
 	DEATHPIT = 33,
     HOURGLASS = 34,
-	TEXTURE_COUNT = HOURGLASS + 1,
+    JUMPER = 35,
+	TEXTURE_COUNT = JUMPER + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -121,6 +122,7 @@ struct HourGlass {
 enum ItemType {
     NONE,
     HOURGLASS,
+    JUMPER,
     FIREBALL
 };
 
