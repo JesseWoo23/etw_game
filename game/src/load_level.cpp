@@ -122,6 +122,10 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 vec3 color = { first_value["color"][0], first_value["color"][1], first_value["color"][2] };
                 createBakedText(content, scale, position, color);
                 std::cout << "Baked text " << i << " created" << std::endl;
+            } else if (first_key == "Slime") {
+                vec2 position = {first_value["position"][0], first_value["position"][1]};
+                createSlime(renderer, position);
+                std::cout << "Slime " << i << " created" << std::endl;
             }
         }
     } else {
