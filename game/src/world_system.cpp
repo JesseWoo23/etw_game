@@ -137,6 +137,7 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_key = Mix_LoadWAV(audio_path("key.wav").c_str());
 	chunk_gate = Mix_LoadWAV(audio_path("gate.wav").c_str());
 	chunk_hourglass = Mix_LoadWAV(audio_path("hourglass.wav").c_str());
+	chunk_jumper = Mix_LoadWAV(audio_path("jumper.wav").c_str());
 	checkSound(chunk_coin1);
 	checkSound(chunk_coin2);
 	checkSound(chunk_coin3);
@@ -149,6 +150,7 @@ GLFWwindow *WorldSystem::create_window()
 	checkSound(chunk_key);
 	checkSound(chunk_gate);
 	checkSound(chunk_hourglass);
+	checkSound(chunk_jumper);
 
 	return window;
 }
@@ -192,7 +194,8 @@ enum SOUNDS {
 	jump,
 	key,
 	gate,
-    hourglass
+    hourglass,
+    jumper
 };
 
 void WorldSystem::playMusic(int id) {
@@ -240,6 +243,9 @@ void WorldSystem::playSound(int id) {
 	}
     else if (id == hourglass) {
 		Mix_PlayChannel(-1, chunk_hourglass, 0);
+	}
+    else if (id == jumper) {
+		Mix_PlayChannel(-1, chunk_jumper, 0);
 	}
 }
 
@@ -1417,6 +1423,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
             case JUMPER:
                 p.is_jumping = true;
                 m.velocity.y = -600;
+                playSound(jumper);
                 break;
             default:
                 break;

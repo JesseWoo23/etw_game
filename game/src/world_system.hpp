@@ -103,6 +103,7 @@ private:
 	Mix_Chunk* chunk_key;
 	Mix_Chunk* chunk_gate;
 	Mix_Chunk* chunk_hourglass;
+	Mix_Chunk* chunk_jumper;
 
 	// C++ random number generator
 	std::default_random_engine rng;
