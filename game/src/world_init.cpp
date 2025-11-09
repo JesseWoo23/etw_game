@@ -490,7 +490,7 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 	InSpace &inspace = registry.inspaces.emplace(entity);
 	inspace.position = position;
 	inspace.angle = 0.f;
-	inspace.scale = vec2({GLOBAL_PIXEL_SCALE, GLOBAL_PIXEL_SCALE});
+	inspace.scale = vec2({1280, 640});
 
 	registry.pauseScreens.emplace(entity);
 
