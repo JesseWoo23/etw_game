@@ -131,6 +131,8 @@ struct Player
 	float slide_timer = 100.0f;
 	bool is_invincible = false; // i-frames after taking damage
 	float invincibility_timer_ms = 0.0f;
+	bool is_knockback = false; // true when player is being knocked back
+	float knockback_timer_ms = 0.0f; // duration of knockback
 };
 
 struct Animation

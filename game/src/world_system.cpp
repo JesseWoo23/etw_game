@@ -520,26 +520,39 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
 }
 
 void WorldSystem::stepIframes(float elapsed_ms_since_last_update) {
-	for (Entity entity : registry.players.entities) 
+	for (Entity entity : registry.players.entities)
 	{
 		Player& player = registry.players.get(entity);
-		if (player.is_invincible) 
+
+		// Handle knockback timer
+		if (player.is_knockback)
+		{
+			player.knockback_timer_ms -= elapsed_ms_since_last_update;
+
+			if (player.knockback_timer_ms <= 0.0f)
+			{
+				player.is_knockback = false;
+				player.knockback_timer_ms = 0.0f;
+			}
+		}
+
+		if (player.is_invincible)
 		{
 			player.invincibility_timer_ms -= elapsed_ms_since_last_update;
 
 			// Visual blinking effect during i-frames
-			if (registry.colors.has(entity)) 
+			if (registry.colors.has(entity))
 			{
 				vec3& color = registry.colors.get(entity);
 				float blink_frequency = 200.0f;
 				float time_in_cycle = fmod(player.invincibility_timer_ms, blink_frequency);
 				bool is_visible = time_in_cycle < blink_frequency / 2.0f;
 
-				if (is_visible) 
+				if (is_visible)
 				{
 					color = {1.0f, 1.0f, 1.0f};
-				} 
-				else 
+				}
+				else
 				{
 					color = {0, 1.0f, 1.0f};
 				}
@@ -554,12 +567,12 @@ void WorldSystem::stepIframes(float elapsed_ms_since_last_update) {
 				}
 			}
 
-			if (player.invincibility_timer_ms <= 0.0f) 
+			if (player.invincibility_timer_ms <= 0.0f)
 			{
 				player.is_invincible = false;
 				player.invincibility_timer_ms = 0.0f;
 				// Reset color to normal when invincibility ends
-				if (registry.colors.has(entity)) 
+				if (registry.colors.has(entity))
 				{
 					vec3& color = registry.colors.get(entity);
 					color = {1.0f, 1.0f, 1.0f};
@@ -1024,6 +1037,10 @@ void WorldSystem::handle_collisions()
 					player_motion.velocity.x = 300.0f;
 					player_motion.velocity.y = -100.0f;
 				}
+
+				// Lock player input during knockback
+				player.is_knockback = true;
+				player.knockback_timer_ms = 300.0f;
 			}
 		}
 
