@@ -64,8 +64,10 @@ enum class TEXTURE_ASSET_ID
 	GOLEM_REST = 31,
 	KEY_DOOR = 32,
 	DEATHPIT = 33,
-	SLIME_1 = 34,
-	SLIME_2 = 35,
+    HOURGLASS = 34,
+    JUMPER = 35,
+	SLIME_1 = 36,
+	SLIME_2 = 37,
 	TEXTURE_COUNT = SLIME_2 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -111,9 +113,50 @@ struct Motion
 	bool blockDown = false;
 };
 
+struct Fireball {
+
+};
+
+struct HourGlass {
+    float freeze_time;
+};
+
+enum ItemType {
+    NONE,
+    HOURGLASS,
+    JUMPER,
+    FIREBALL
+};
+
+struct Item {
+    enum ItemType type;
+    union {
+        Fireball fb;
+        HourGlass hg;
+    } item;
+	// Hermite interpolation for smooth floating motion
+	float time = 0.f;           // Current time in the animation cycle
+	float duration = 2000.f;    // Duration of one complete cycle in ms
+	float base_y = 0.f;         // The base Y position around which to float
+	float amplitude = 2.5f;     // How far up/down the object floats
+
+	// Hermite keyframes for smooth looping motion
+	// Segment 0 (t: 0.0 -> 0.5): bottom to top
+	// Segment 1 (t: 0.5 -> 1.0): top to bottom
+
+	vec2 p0 = {0.0f, -1.0f};     // Position at t=0 (bottom - initial position)
+	vec2 m0 = {0.0f, 2.0f};      // Tangent at t=0 (upward velocity)
+	vec2 p1 = {0.5f, 1.0f};      // Position at t=0.5 (peak)
+	vec2 m1 = {0.0f, 0.0f};      // Tangent at t=0.5 (zero velocity at peak for smooth turn)
+	vec2 p2 = {1.0f, -1.0f};     // Position at t=1.0 (back to bottom)
+	vec2 m2 = {0.0f, 2.0f};      // Tangent at t=1.0 (upward velocity for smooth loop)
+};
+
+
 // Player component
 struct Player
 {
+    Item current_item;
 	bool is_dead = false;
 	bool is_major_dead = false;
 	bool is_jumping = false;
@@ -218,6 +261,31 @@ struct Aggro
 // anything the player can eat
 struct Eatable
 {
+};
+
+
+struct ParticleEmitter
+{
+	vec2 position;
+	float lifespan;
+	float radius;
+	float rate;
+	float accum;
+	bool fromPoint;
+	bool spread;
+	float spreadPower;
+	vec2 pvelocity;
+	vec4 pcolour;
+	float plifespan;
+	float psize;
+};
+
+struct Particle {
+	vec4 colour;
+	vec2 position;
+	vec2 velocity;
+	float lifespan;
+	float size;
 };
 
 // anything that occupies space in game
@@ -391,4 +459,5 @@ struct BakedText
 struct DeathPit
 {
 	float speed = -30.f; // rise rate
+    float freeze_time = 0.f;
 };

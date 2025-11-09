@@ -41,12 +41,16 @@ public:
 	ComponentContainer<Golem> golems;
 	ComponentContainer<BakedText> bakedtexts;
 	ComponentContainer<DeathPit> deathPits;
-	ComponentContainer<Slime> slimes;
+	ComponentContainer<ParticleEmitter> particleEmitters;
+	ComponentContainer<Particle> particles;
+	ComponentContainer<Item> items;
+  	ComponentContainer<Slime> slimes;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
 	{
+		registry_list.push_back(&items);
 		registry_list.push_back(&bakedtexts);
 		registry_list.push_back(&bats);
 		registry_list.push_back(&motions);
@@ -75,6 +79,8 @@ public:
 		registry_list.push_back(&meshes);
 		registry_list.push_back(&golems);
 		registry_list.push_back(&deathPits);
+		registry_list.push_back(&particleEmitters);
+		registry_list.push_back(&particles);
 		registry_list.push_back(&slimes);
 	}
 

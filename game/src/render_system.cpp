@@ -427,6 +427,8 @@ void RenderSystem::draw()
                     text.scale, text.color, worldTrans, &projection_2D);
 	}
 
+	renderParticles(projection_2D);
+
 	// Truely render to the screen
 	drawToScreen();
 
@@ -494,4 +496,44 @@ mat3 RenderSystem::createProjectionMatrix()
 	float ty = -(camera_pos.y * sy);
 
 	return {{sx, 0.f, 0.f}, {0.f, sy, 0.f}, {tx, ty, 1.f}};
+}
+
+void RenderSystem::renderParticles(const mat3& projection)
+{
+	auto& particles = registry.particles.components;
+
+	if (particles.empty()) {
+		return;
+	}
+
+	//glDisable(GL_DEPTH_TEST);
+	//glEnable(GL_BLEND);
+	//glDisable(GL_CULL_FACE);
+	//glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+	//std::cout << particles.size() << std::endl;
+
+	glUseProgram(m_particle_shaderProgram);
+
+	//std::cout << "TEST1" << std::endl;
+
+	glBindVertexArray(m_particle_VAO);
+
+	glBindBuffer(GL_ARRAY_BUFFER, m_particle_VBO);
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 0, (void*) 0);
+	glVertexAttribDivisor(0, 0);
+
+	glBindBuffer(GL_ARRAY_BUFFER, m_particle_instanceVBO);
+	glBufferSubData(GL_ARRAY_BUFFER, 0, particles.size() * sizeof(Particle), particles.data());
+
+	//std::cout << "TEST2" << std::endl;
+
+	GLint projection_location = glGetUniformLocation(m_particle_shaderProgram, "projection");
+	glUniformMatrix3fv(projection_location, 1, GL_FALSE, glm::value_ptr(projection));
+
+	glDrawArraysInstanced(GL_TRIANGLES, 0, 6, particles.size());
+
+	//std::cout << "TEST3" << std::endl;
+
 }

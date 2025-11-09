@@ -1,5 +1,11 @@
 [
     {
+        "Item": {
+            "position": [1100, 250],
+            "type": "JUMPER"
+        }
+    },
+    {
         "Terrain": {
             "upLeft": [0, 670],
             "bottomRight": [1280, 1000]

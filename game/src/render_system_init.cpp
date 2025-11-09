@@ -58,6 +58,7 @@ bool RenderSystem::init(GLFWwindow* window_arg)
     initializeGlTextures();
 	initializeGlEffects();
 	initializeGlGeometryBuffers();
+	initParticleSystem();
 
 	std::string font_filename = PROJECT_SOURCE_DIR + std::string("data/fonts/Kenney_Pixel_Square.ttf");
 	unsigned int font_default_size = 24;
@@ -499,4 +500,80 @@ std::string readShaderFile(const std::string& filename)
 	oss << ifs.rdbuf();
 	std::cout << oss.str() << std::endl;
 	return oss.str();
+}
+
+void RenderSystem::initParticleSystem()
+{
+
+	float vertices[] = {
+		-0.5f,  0.5f, 
+		-0.5f, -0.5f,
+		 0.5f, -0.5f,
+		-0.5f,  0.5f,
+		 0.5f, -0.5f,
+		 0.5f,  0.5f,
+	};
+
+	glGenVertexArrays(1, &m_particle_VAO);
+	glBindVertexArray(m_particle_VAO);
+
+	glGenBuffers(1, &m_particle_VBO);
+	glBindBuffer(GL_ARRAY_BUFFER, m_particle_VBO);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+	glEnableVertexAttribArray(0);
+	glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void*)0);
+
+	glGenBuffers(1, &m_particle_instanceVBO);
+	glBindBuffer(GL_ARRAY_BUFFER, m_particle_instanceVBO);
+
+	glBufferData(GL_ARRAY_BUFFER, sizeof(Particle) * 10000, nullptr, GL_DYNAMIC_DRAW);
+
+	glEnableVertexAttribArray(1);
+	glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(Particle), (void*) offsetof(Particle, position));
+	glVertexAttribDivisor(1, 1);
+
+	glEnableVertexAttribArray(2);
+	glVertexAttribPointer(2, 4, GL_FLOAT, GL_FALSE, sizeof(Particle), (void*)offsetof(Particle, colour));
+	glVertexAttribDivisor(2, 1);
+
+	glEnableVertexAttribArray(3);
+	glVertexAttribPointer(3, 1, GL_FLOAT, GL_FALSE, sizeof(Particle), (void*)offsetof(Particle, size));
+	glVertexAttribDivisor(3, 1);
+
+	std::string vertexShaderSource = readShaderFile(PROJECT_SOURCE_DIR + std::string("shaders/particle.vs.glsl"));
+	std::string fragmentShaderSource = readShaderFile(PROJECT_SOURCE_DIR + std::string("shaders/particle.fs.glsl"));
+
+	const char* vertexShaderSource_c = vertexShaderSource.c_str();
+	const char* fragmentShaderSource_c = fragmentShaderSource.c_str();
+
+	unsigned int particle_vertexShader;
+	particle_vertexShader = glCreateShader(GL_VERTEX_SHADER);
+	glShaderSource(particle_vertexShader, 1, &vertexShaderSource_c, NULL);
+	glCompileShader(particle_vertexShader);
+
+	unsigned int particle_fragmentShader;
+	particle_fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+	glShaderSource(particle_fragmentShader, 1, &fragmentShaderSource_c, NULL);
+	glCompileShader(particle_fragmentShader);
+
+	m_particle_shaderProgram = glCreateProgram();
+	glAttachShader(m_particle_shaderProgram, particle_vertexShader);
+	glAttachShader(m_particle_shaderProgram, particle_fragmentShader);
+	glLinkProgram(m_particle_shaderProgram);
+
+	glDeleteShader(particle_vertexShader);
+	glDeleteShader(particle_fragmentShader);
+
+	// release buffers
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindVertexArray(0);
+
+	// Unbind the shader program to restore default state
+	glUseProgram(0);
+
+	// Re-bind the default VAO for regular geometry rendering
+	glBindVertexArray(m_default_VAO);
+
+	gl_has_errors();
 }

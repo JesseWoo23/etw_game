@@ -313,6 +313,7 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
 	motion.velocity = {0, 0};
 	inspace.position = position;
 
+    
 	auto &c = registry.colors.emplace(entity);
 	c.r = 1.0f;
 	c.g = 1.0f;
@@ -321,8 +322,8 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
 	// Setting initial values
 	inspace.scale = vec2({GLOBAL_PIXEL_SCALE, GLOBAL_PIXEL_SCALE});
 
-	registry.players.emplace(entity);
-
+	Player& player = registry.players.emplace(entity);
+    player.current_item = { NONE, {} };
 	registry.renderRequests.insert(
 		entity,
 		{TEXTURE_ASSET_ID::PLAYER_IDLE,
@@ -522,6 +523,40 @@ Entity createBackground(RenderSystem* renderer, float parallax, float darken, fl
 	return entity;
 }
 
+Entity createItem(RenderSystem* renderer, vec2 position, enum ItemType type)
+{
+   	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = position;
+	inspace.scale = vec2({40.f,40.f});
+
+	Item& item = registry.items.emplace(entity);
+    item.base_y = position.y;
+    TEXTURE_ASSET_ID texture_id;
+	item.type = type;
+    if (type == HOURGLASS) {
+        item.item.hg.freeze_time = 2000.f;
+        texture_id = TEXTURE_ASSET_ID::HOURGLASS;
+    } else if (type == FIREBALL) {
+        // todo
+    } else if (type == JUMPER) {
+        texture_id = TEXTURE_ASSET_ID::JUMPER;
+    }
+
+	registry.renderRequests.insert(
+		entity,
+		{ texture_id,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity; 
+}
+
 Entity createCoin(RenderSystem* renderer, vec2 position)
 {
 	auto entity = Entity();
@@ -697,6 +732,41 @@ Entity createDeathPit(RenderSystem *renderer, float y)
 		{TEXTURE_ASSET_ID::DEATHPIT,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}
+
+Entity createParticleEmitter(RenderSystem* renderer, vec2 position, float lifespan, float radius, float rate, bool fromPoint, bool spread, float spreadPower, vec2 pvelocity, vec4 pcolour, float plifespan, float psize) {
+	auto entity = Entity();
+
+	ParticleEmitter& pe = registry.particleEmitters.emplace(entity);
+	pe.position = position;
+	pe.lifespan = lifespan;
+	pe.radius = radius;
+	pe.rate = rate;
+	pe.accum = 0;
+	pe.fromPoint = fromPoint;
+	pe.spread = spread;
+	pe.spreadPower = spreadPower;
+	pe.pvelocity = pvelocity;
+	pe.pcolour = pcolour;
+	pe.plifespan = plifespan;
+	pe.psize = psize;
+
+
+	return entity;
+}
+
+Entity createParticle(RenderSystem* renderer, vec2 position, vec2 velocity, vec4 colour, float lifespan, float size) {
+	auto entity = Entity();
+
+	Particle& p = registry.particles.emplace(entity);
+
+	p.position = position;
+	p.velocity = velocity;
+	p.colour = colour;
+	p.lifespan = lifespan;
+	p.size = size;
 
 	return entity;
 }

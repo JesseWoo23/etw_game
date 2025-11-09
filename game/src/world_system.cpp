@@ -136,6 +136,8 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_jump = Mix_LoadWAV(audio_path("jump.wav").c_str());
 	chunk_key = Mix_LoadWAV(audio_path("key.wav").c_str());
 	chunk_gate = Mix_LoadWAV(audio_path("gate.wav").c_str());
+	chunk_hourglass = Mix_LoadWAV(audio_path("hourglass.wav").c_str());
+	chunk_jumper = Mix_LoadWAV(audio_path("jumper.wav").c_str());
 	checkSound(chunk_coin1);
 	checkSound(chunk_coin2);
 	checkSound(chunk_coin3);
@@ -147,6 +149,8 @@ GLFWwindow *WorldSystem::create_window()
 	checkSound(chunk_jump);
 	checkSound(chunk_key);
 	checkSound(chunk_gate);
+	checkSound(chunk_hourglass);
+	checkSound(chunk_jumper);
 
 	return window;
 }
@@ -190,6 +194,8 @@ enum SOUNDS {
 	jump,
 	key,
 	gate,
+    hourglass,
+    jumper
 };
 
 void WorldSystem::playMusic(int id) {
@@ -235,6 +241,12 @@ void WorldSystem::playSound(int id) {
 	else if (id == gate) {
 		Mix_PlayChannel(-1, chunk_gate, 0);
 	}
+    else if (id == hourglass) {
+		Mix_PlayChannel(-1, chunk_hourglass, 0);
+	}
+    else if (id == jumper) {
+		Mix_PlayChannel(-1, chunk_jumper, 0);
+	}
 }
 
 // Volume from 0-128
@@ -277,6 +289,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
     stepDoors(elapsed_ms_since_last_update);
     stepRockets(elapsed_ms_since_last_update);
 	stepIframes(elapsed_ms_since_last_update);
+	stepParticleEmitters(elapsed_ms_since_last_update);
+	stepParticles(elapsed_ms_since_last_update);
 
 	for (Entity entity : registry.deathtimers.entities)
 	{
@@ -425,6 +439,77 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	return true;
 }
 
+void WorldSystem::stepParticleEmitters(float elapsed_ms_since_last_update) {
+	for (Entity e : registry.particleEmitters.entities) {
+		ParticleEmitter& pe = registry.particleEmitters.get(e);
+
+		pe.lifespan -= elapsed_ms_since_last_update;
+		if (pe.lifespan <= 0) {
+			registry.remove_all_components_of(e);
+			//std::cout << "PE: " << e << " despawned" << std::endl;
+			continue;
+		}
+		
+		pe.accum += pe.rate * elapsed_ms_since_last_update / 1000.f;
+
+		int count = (int) floor(pe.accum);
+		pe.accum -= count;
+
+		std::uniform_real_distribution<float> angleDist(0.0f, 2.0f * 3.1415);
+		std::uniform_real_distribution<float> radiusDist(0.0f, 1.0f);
+
+		for (int i = 0; i < count; i++) {
+			float theta = angleDist(rng);
+			float r = pe.radius * std::sqrt(radiusDist(rng));
+
+			float x = pe.position.x + r * std::cos(theta);
+			float y = pe.position.y + r * std::sin(theta);
+
+			if (pe.fromPoint && pe.spread) {
+				vec2 dir = normalize(vec2(x, y) - pe.position);
+				vec2 velocity = pe.pvelocity + dir * pe.spreadPower;
+				createParticle(renderer, pe.position, velocity, pe.pcolour, pe.plifespan, pe.psize);
+			}
+			else if (pe.fromPoint && !pe.spread) {
+				createParticle(renderer, pe.position, pe.pvelocity, pe.pcolour, pe.plifespan, pe.psize);
+			}
+			else if (!pe.fromPoint && pe.spread) {
+				vec2 dir = normalize(vec2(x, y) - pe.position);
+				vec2 velocity = pe.pvelocity + dir * pe.spreadPower;
+				createParticle(renderer, { x, y }, velocity, pe.pcolour, pe.plifespan, pe.psize);
+			} 
+			else if (!pe.fromPoint && !pe.spread) {
+				createParticle(renderer, { x, y }, pe.pvelocity, pe.pcolour, pe.plifespan, pe.psize);
+			}
+		}
+
+	}
+}
+
+void WorldSystem::stepParticles(float elapsed_ms_since_last_update) {
+
+	std::uniform_real_distribution<float> jitter(-0.5f, 0.5f);
+
+	for (Entity e : registry.particles.entities) {
+		Particle& p = registry.particles.get(e);
+		
+		//std::cout << "test" << std::endl
+
+		p.lifespan -= elapsed_ms_since_last_update;
+
+		if (p.lifespan <= 0) {
+			registry.remove_all_components_of(e);
+			//std::cout << "P: " << e << " despawned" << std::endl;
+			continue;
+		}
+		p.velocity.x += jitter(rng);
+		p.velocity.y += jitter(rng);
+
+		p.position += p.velocity * (elapsed_ms_since_last_update / 1000.0f);
+
+	}
+}
+
 void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
 	for (Entity entity : registry.rockets.entities) {
 		Rocket& rocket = registry.rockets.get(entity);
@@ -571,12 +656,7 @@ void WorldSystem::stepIframes(float elapsed_ms_since_last_update) {
 			{
 				player.is_invincible = false;
 				player.invincibility_timer_ms = 0.0f;
-				// Reset color to normal when invincibility ends
-				if (registry.colors.has(entity))
-				{
-					vec3& color = registry.colors.get(entity);
-					color = {1.0f, 1.0f, 1.0f};
-				}
+                set_player_color(player, entity);
 			}
 		}
 	}
@@ -600,7 +680,8 @@ void WorldSystem::restart_game() {
 	playMusic(hallway);
 
 	// Background
-	createBackground(renderer, 0.25, 1.0, window_height_px * 2.5, window_width_px);
+	createBackground(renderer, 0.25, 1.0, window_height_px * 8, window_width_px);
+	/* createBackground(renderer, 0.25, 1.0, window_height_px * 2.5, window_width_px); */
 	//createBackground(renderer, 0.5, 0.9, window_height_px, window_width_px / 5.0f);
 
 	// hard-coding camera's X-position for now
@@ -611,57 +692,16 @@ void WorldSystem::restart_game() {
 		vec2(window_width_px / 2, window_height_px / 2));
 
 	//Player
-	player = createPlayer(renderer, vec2(100, 610));
-	/* player = createPlayer(renderer, vec2(600, -1150)); */
-
-	/* loadLevel(renderer, 1, levels_path("level_1.json")); */
-
-	// Level box
-	/* createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-	createTerrain(renderer, { 0, -100 }, { 50, 670 });
-	createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-	createTerrain(renderer, { 0, -500 }, { 1280, -100 });
-
-	// Crab Pen
-	//createTerrain(renderer, { 200, 570 }, { 250, 670 });
-	//createTerrain(renderer, { 800 , 570 }, { 850, 670 })
-	//createAggroCrab(renderer, vec2(600, 635));
-    //createBat(renderer, vec2(600, 500), vec2(400, 500), vec2(500, 400));
-
-  	// Locked gate and key
-	//createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
-	//createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
-	createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
-	createRocket(renderer, { 400, 600 }, 300, 65, 50, 35);
-
-	// Platforming section
-	createTerrain(renderer, { 1000, 225 }, { 1025, 350 });
-	createTerrain(renderer, { 800, 200 }, { 1025, 225 });
-	//createTerrain(renderer, { 425, 200 }, { 575, 225 });
-	createTerrain(renderer, { 50, 200 }, { 200, 225 });
-
-	createGolem(renderer, { 300, 600 });
-
-	// Level Door
-	createLevelDoor(renderer, vec2(900, 160), vec3(1.0f, 1.0f, 1.0f), 2, 2);
-	createLevelDoor(renderer, vec2(1000, 630), vec3(1.0f, 1.0f, 1.0f), 0, 4);
-    // Button and Door
-	createButton(renderer, vec2(250, 665), 1, vec3(0.f, 0.84f, 0.f));
-	createDoor(renderer, vec2(700, 500), vec2(725, 670), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
-	createTerrain(renderer, { 750, 400 }, { 775, 670 });
-
-	registry.list_all_components();
-
-	//createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
-	//createKillerBrick(renderer, { 900, 500 }, { 950, 650 });
-
-	createCoin(renderer, vec2(1100, 650));
-	createCoin(renderer, vec2(980, 250));
-	createCoin(renderer, vec2(500, 180));
-	createCoin(renderer, vec2(100, 180)); */
+	//player = createPlayer(renderer, vec2(800, -570));
+	//player = createPlayer(renderer, vec2(100, -1800));
+	player = createPlayer(renderer, vec2(100, 575));
+	//player = createPlayer(renderer, vec2(100, -1250));
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	current_level = 0;
+
+	//createParticleEmitter(renderer, { 500, 500 }, 10000.0f, 100, 15, true, true, 25.0f, { 0, -5 }, { 1, 1, 1, 1 }, 2000.0f, 5);
+	//createParticleEmitter(renderer, { 800, 500 }, 10000.0f, 100, 10, false, false, 25.0f, { 0, -5 }, { 0, 1, 0, 0.5 }, 2000.0f, 10);
 
 	// Mark level 0 as visited and trigger camera pan on first game start
 	bool is_first_visit = (visited_levels.find(0) == visited_levels.end());
@@ -703,8 +743,8 @@ void WorldSystem::switch_level(int level_number) {
 	camera = createCamera(vec2(640, 350), 1.f); */
 
 	//Player
-	createBackground(renderer, 0.5, 1, window_height_px * 8, window_width_px);
-	player = createPlayer(renderer, vec2(100, 610));
+	createBackground(renderer, 0.5, 1, window_height_px * 12, window_width_px);
+	player = createPlayer(renderer, vec2(100, 570));
 	float pit_y = 610 + 2 * window_height_px;
 	//camera = createCamera(vec2(640, 350), 1.f);
 	pause_screen = createPauseScreen(renderer,
@@ -766,11 +806,26 @@ void WorldSystem::switch_level(int level_number) {
 			
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
 			createDeathPit(renderer, pit_y);
+
 			start = vec2(640, -1600);
 
 			Text& text = registry.texts.get(score_text);
 			text.content = "Score: " + std::to_string(score);
 			current_level = 2;
+			break;
+		}
+		case 3: {
+			playMusic(level);
+			coins = 0;
+			score = 0;
+			
+			loadLevel(this, renderer, 2, levels_path("level_2.json"));
+			createDeathPit(renderer, pit_y);
+			start = vec2(640, -2400);
+
+			Text& text = registry.texts.get(score_text);
+			text.content = "Score: " + std::to_string(score);
+			current_level = 3;
 			break;
 		}
 		case 0:
@@ -818,10 +873,10 @@ void WorldSystem::switch_level(int level_number) {
             createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 
 
-			createBakedText("Try Again?", 1, { 125, 700 }, { 1, 1, 1 });
-			createBakedText("Tech demo room", 1, { 950, 700 }, { 1, 1, 1 });
-            createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), 2, 4);
-            createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), -2, 5); // next level, it's two for now
+			createBakedText("Try Level 1 Again?", 1, { 125, 700 }, { 1, 1, 1 });
+			createBakedText("Level 2", 1, { 950, 700 }, { 1, 1, 1 });
+            createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), 2, 4); // previous level
+            createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), 3, 5); // next level, it's two for now
 
             break;
         }
@@ -866,6 +921,7 @@ void WorldSystem::switch_level(int level_number) {
             // Button and Door
             createButton(renderer, vec2(300, 190), 1, vec3(0.f, 0.84f, 0.f));
             createDoor(renderer, vec2(125, -100), vec2(135, 200), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
+			
             //createTerrain(renderer, { 750, 400 }, { 775, 670 });
             //createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
             start = vec2(640, -100);
@@ -1103,6 +1159,15 @@ void WorldSystem::handle_collisions()
 				player.door_id = levelDoor.id;
 			}
 
+			// Checking Player - Item Collisions
+			if (registry.items.has(entity_other))
+			{
+                player.current_item = registry.items.get(entity_other);
+                set_player_color(player, entity);
+                registry.remove_all_components_of(entity_other);
+                playSound(coin1);
+			}
+
 			// Checking Player - Coin collisions
 			if (registry.coins.has(entity_other))
 			{
@@ -1127,6 +1192,21 @@ void WorldSystem::handle_collisions()
 	registry.collisions.clear();
 }
 
+void WorldSystem::set_player_color(Player player, Entity entity) {
+    auto& color = registry.colors.get(entity);
+    if (player.current_item.type == HOURGLASS) {
+        color.r = 0.3f;
+        color.g = 0.4f;
+        color.b = 1.0f;
+    } else if (player.current_item.type == JUMPER) {
+        color.r = 0.7f;
+        color.g = 0.1f;
+        color.b = 0.2f;
+    } else {
+        color = {1.0f, 1.0f, 1.0f};
+    }
+}
+
 void WorldSystem::minor_death(Entity entity_other) {
     if (!registry.deathtimers.has(entity_other)) {
         registry.deathtimers.emplace(entity_other);
@@ -1134,7 +1214,7 @@ void WorldSystem::minor_death(Entity entity_other) {
 		Player &p = registry.players.get(entity_other);
         Motion &m = registry.motions.get(entity_other);
         InSpace &is = registry.inspaces.get(entity_other);
-
+        
 		bool deathp = false;
 
 		if (registry.deathPits.entities.size() > 0) {
@@ -1229,6 +1309,7 @@ void WorldSystem::major_death(Entity entity_other)
 	p.is_dead = true;
 	p.is_major_dead = true;
 	p.is_jumping = false;
+    p.current_item = { NONE, {} };
 	p.is_moving_right = false;
 	p.is_moving_left = false;
 	p.is_wall_sliding = false;
@@ -1340,29 +1421,29 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	// if player is wall sliding, they can jump OFF the wall in the opposite direction of sliding
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE &&
-		(!p.is_jumping || p.is_wall_sliding))
-	{
+        (!p.is_jumping || p.is_wall_sliding || (p.is_moving_left && m.blockLeft && !m.blockDown) || (p.is_moving_right && m.blockRight && !m.blockDown)))
+    {
 
-		p.is_jumping = true;
-		playSound(jump);
-		
-		// with wall slide timer, give bigger boost for more precise timing of wall jump -- higher in the timer is bigger boost
+        p.is_jumping = true;
+        playSound(jump);
+        
+        // with wall slide timer, give bigger boost for more precise timing of wall jump -- higher in the timer is bigger boost
 
-		if (p.is_wall_sliding) // || timer 
-		{
-			p.is_wall_jumping = true;
-			p.is_wall_sliding = false;
+        if (p.is_wall_sliding || (p.is_moving_left && m.blockLeft && !m.blockDown) || (p.is_moving_right && m.blockRight && !m.blockDown))
+        {
+            p.is_wall_jumping = true;
+            p.is_wall_sliding = false;
 
-			if (p.is_moving_left || (m.blockLeft && p.slide_timer > 0))
-			{
-				m.velocity.x = 350;
-			}
-			else if (p.is_moving_right || (m.blockRight && p.slide_timer > 0))
-			{
-				m.velocity.x = -350;
-			}
+            if (p.is_moving_left || (m.blockLeft && p.slide_timer > 0))
+            {
+                m.velocity.x = 350;
+            }
+            else if (p.is_moving_right || (m.blockRight && p.slide_timer > 0))
+            {
+                m.velocity.x = -350;
+            }
 
-			m.velocity.y = -250;
+            m.velocity.y = -300;
 
 			/* std::cout << "wall jumping" << std::endl;
 			std::cout << "is_moving_left: " << p.is_moving_left << std::endl;
@@ -1380,6 +1461,27 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		p.is_wall_jumping = false;
 
 	} */
+
+    if (action == GLFW_PRESS && key == GLFW_KEY_R && p.current_item.type != NONE) {
+        switch (p.current_item.type) {
+            case HOURGLASS:
+                registry.deathPits.get(registry.deathPits.entities[0]).freeze_time = p.current_item.item.hg.freeze_time;
+                playSound(hourglass);
+                break;
+            case JUMPER:
+                p.is_jumping = true;
+                m.velocity.y = -600;
+                playSound(jumper);
+                break;
+            default:
+                break;
+        }
+        auto& color = registry.colors.get(player);
+        color.r = 1.f;
+        color.g = 1.f;
+        color.b = 1.f;
+        p.current_item.type = NONE; // consume item
+    }
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_F && p.on_door) {
 		auto &doorRegistry = registry.levelDoors;
