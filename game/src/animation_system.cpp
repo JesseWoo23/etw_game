@@ -107,7 +107,7 @@ void updatePlayer(float dt)
 
 void updateEnemies(float dt)
 {
-    for (auto group : {registry.crabs.entities, registry.bats.entities}) {
+    for (auto group : {registry.crabs.entities, registry.bats.entities, registry.slimes.entities}) {
         for (Entity e : group) {
             if (!registry.animations.has(e) || !registry.inspaces.has(e)) {
 				continue;
