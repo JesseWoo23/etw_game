@@ -828,7 +828,8 @@ void WorldSystem::switch_level(int level_number) {
             // Crab Pen
             createTerrain(renderer, { 200, 570 }, { 225, 670 });
             createTerrain(renderer, { 575 , 570 }, { 600, 670 });
-            createAggroCrab(renderer, vec2(350, 635));
+            // createAggroCrab(renderer, vec2(350, 635));
+			createSlime(renderer, vec2(350, 635));
 
             //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
             //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
@@ -994,6 +995,36 @@ void WorldSystem::handle_collisions()
 			}
 
 			minor_death(entity_other);
+		}
+
+		if (registry.slimes.has(entity) && registry.players.has(entity_other)) {
+			InSpace& slime_is = registry.inspaces.get(entity);
+			InSpace& player_is = registry.inspaces.get(entity_other);
+			Player& player = registry.players.get(entity_other);
+			Motion& player_motion = registry.motions.get(entity_other);
+
+			if (player.is_invincible) {
+				continue;
+			}
+
+			// Check if player is hitting the slime from above (bouncing on top)
+			if (PhysicsSystem::collideOnTop(entity_other, entity)) {
+				player_motion.velocity.y = -500.0f;
+				player.is_jumping = true;
+			}
+			else {
+				// Side collision - bounce player back horizontally
+				float player_center_x = player_is.position.x;
+				float slime_center_x = slime_is.position.x;
+
+				if (player_center_x < slime_center_x) {
+					player_motion.velocity.x = -300.0f;
+					player_motion.velocity.y = -100.0f;
+				} else {
+					player_motion.velocity.x = 300.0f;
+					player_motion.velocity.y = -100.0f;
+				}
+			}
 		}
 
 		if (registry.players.has(entity))
