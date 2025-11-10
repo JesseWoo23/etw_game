@@ -439,6 +439,9 @@ Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 
 
 	registry.colors.emplace(entity, color);
 
+	Motion& m = registry.motions.emplace(entity);
+	m.velocity = { 0, 0 };
+
 	registry.renderRequests.insert(
 		entity,
 		{TEXTURE_ASSET_ID::DOOR,

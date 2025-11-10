@@ -103,11 +103,13 @@ bool meshCollides(const Entity i, const Entity j) {
 }
 
 bool PhysicsSystem::collideOnTop(const Entity& entity, const Entity& entity_other) {
+
+
 	InSpace& is1 = registry.inspaces.get(entity);
 	InSpace& is2 = registry.inspaces.get(entity_other);
 
-	float entity1Bottom = is1.position.y + (std::abs(is1.scale.y) / 2) - 3;
-	float entity2Top = is2.position.y - (std::abs(is2.scale.y) / 2) + 3;
+	float entity1Bottom = is1.position.y + (std::abs(is1.scale.y) / 2) - 5;
+	float entity2Top = is2.position.y - (std::abs(is2.scale.y) / 2) + 5;
 
 	return entity1Bottom <= entity2Top;
 }
@@ -237,6 +239,7 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 			}
       
 			if (p.moving_platform != nullptr) {
+				//std::cout << "On Platform" << std::endl;
 				//std::cout << p.moving_platform->velocity.x << std::endl;
 				if ((motion.blockLeft && p.moving_platform->velocity.x < 0) || (motion.blockRight && p.moving_platform->velocity.x > 0)) {
 					inspace.position.y += p.moving_platform->velocity.y * step_seconds;
