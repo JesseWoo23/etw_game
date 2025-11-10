@@ -1286,6 +1286,24 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	} */
 
 	// if player is wall sliding, they can jump OFF the wall in the opposite direction of sliding
+	// this makes wall jumping too trivial when just pressing space makes you wall jump automatically.
+	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
+		if (p.is_jumping && !p.is_wall_jumping) { 
+			if (m.blockLeft && !m.blockDown ) {
+				m.velocity.x = 350;
+				m.velocity.y = -300;
+				p.is_wall_jumping = true;
+				playSound(jump);
+			}
+			else if (m.blockRight && !m.blockDown ) {
+				m.velocity.x = -350;
+				m.velocity.y = -300;
+				p.is_wall_jumping = true;
+				playSound(jump);
+			}
+		}
+	}
+
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE &&
         (!p.is_jumping || p.is_wall_sliding || (p.is_moving_left && m.blockLeft && !m.blockDown) || (p.is_moving_right && m.blockRight && !m.blockDown)))
     {
@@ -1310,23 +1328,13 @@ void WorldSystem::on_key(int key, int, int action, int mod)
             }
 
             m.velocity.y = -300;
-
-			/* std::cout << "wall jumping" << std::endl;
-			std::cout << "is_moving_left: " << p.is_moving_left << std::endl;
-			std::cout << "is_moving_right: " << p.is_moving_right << std::endl;
-			std::cout << "is_wall_sliding: " << p.is_wall_sliding << std::endl;
-			std::cout << "is_wall_jumping: " << p.is_wall_jumping << std::endl;
-			std::cout << "is_jumping: " << p.is_jumping << std::endl; */
 		}
 		else
 		{
 			m.velocity.y = -400;
 		}
 
-	} /* else if (action == GLFW_RELEASE && key == GLFW_KEY_SPACE) {
-		p.is_wall_jumping = false;
-
-	} */
+	} 
 
     if (action == GLFW_PRESS && key == GLFW_KEY_R && p.current_item.type != NONE) {
         switch (p.current_item.type) {
