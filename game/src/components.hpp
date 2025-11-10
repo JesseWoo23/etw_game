@@ -66,8 +66,9 @@ enum class TEXTURE_ASSET_ID
 	DEATHPIT = 33,
     HOURGLASS = 34,
     JUMPER = 35,
-	SLIME_1 = 36,
-	SLIME_2 = 37,
+	TITLE_SCREEN = 36,
+	SLIME_1 = 37,
+	SLIME_2 = 38,
 	TEXTURE_COUNT = SLIME_2 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;

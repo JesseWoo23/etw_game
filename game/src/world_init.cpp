@@ -490,7 +490,7 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 	InSpace &inspace = registry.inspaces.emplace(entity);
 	inspace.position = position;
 	inspace.angle = 0.f;
-	inspace.scale = vec2({GLOBAL_PIXEL_SCALE, GLOBAL_PIXEL_SCALE});
+	inspace.scale = vec2({1280, 640});
 
 	registry.pauseScreens.emplace(entity);
 
@@ -769,6 +769,27 @@ Entity createParticle(RenderSystem* renderer, vec2 position, vec2 velocity, vec4
 	p.size = size;
 
 	return entity;
+}
+
+Entity createTitleScreen(RenderSystem* renderer, vec2 position)
+{
+    auto entity = Entity();
+
+    Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+    registry.meshPtrs.emplace(entity, &mesh);
+
+    InSpace &inspace = registry.inspaces.emplace(entity);
+    inspace.angle = 0.f;
+    inspace.position = position;
+    inspace.scale = vec2({ (float)window_width_px, (float)window_height_px });
+
+    registry.renderRequests.insert(
+        entity,
+        {TEXTURE_ASSET_ID::TITLE_SCREEN,
+         EFFECT_ASSET_ID::TEXTURED,
+         GEOMETRY_BUFFER_ID::SPRITE});
+
+    return entity;
 }
 
 Entity createSlime(RenderSystem *renderer, vec2 position)

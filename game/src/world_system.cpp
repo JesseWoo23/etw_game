@@ -14,6 +14,7 @@
 
 bool isPaused = false;
 bool showFPS = false;
+bool isMuted = false;
 const float CAMERA_OFFSET = (window_height_px / 8);
 
 // create the underwater world
@@ -162,20 +163,6 @@ void WorldSystem::checkSound(Mix_Chunk* sound) {
 	}
 }
 
-void WorldSystem::init(RenderSystem *renderer_arg)
-{
-	this->renderer = renderer_arg;
-	// Playing background music indefinitely
-	//fprintf(stderr, "Loaded music\n");
-
-	// Set all states to default
-	restart_game();
-
-	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
-	fps_text = createText("FPS: 0", 1.0f, glm::vec2(5.0f, window_height_px - 25.0f), glm::vec3(0.0f, 1.0f, 0.3f));
-
-}
-
 enum MUSIC {
 	hallway,
 	level
@@ -252,6 +239,19 @@ void WorldSystem::playSound(int id) {
 // Volume from 0-128
 void setVolume(int volume) {
 	Mix_VolumeMusic(volume);
+}
+
+void WorldSystem::init(RenderSystem *renderer_arg)
+{
+	this->renderer = renderer_arg;
+	// Playing background music indefinitely
+	//fprintf(stderr, "Loaded music\n");
+
+	setVolume(32);
+	
+	title_screen = createTitleScreen(renderer, vec2(window_width_px / 2.0f, window_height_px / 2.0f));
+    showing_title = true;
+	playMusic(hallway);
 }
 
 // Update our game world
@@ -676,8 +676,8 @@ void WorldSystem::restart_game() {
 
 	//Hard-coded basic level
 
-	setVolume(32);
-	playMusic(hallway);
+	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
+	fps_text = createText("FPS: 0", 1.0f, glm::vec2(5.0f, window_height_px - 25.0f), glm::vec3(0.0f, 1.0f, 0.3f));
 
 	// Background
 	createBackground(renderer, 0.25, 1.0, window_height_px * 8, window_width_px);
@@ -933,6 +933,10 @@ void WorldSystem::switch_level(int level_number) {
 	if (is_first_visit && registry.inspaces.has(player)) {
 		InSpace &player_space = registry.inspaces.get(player);
 		target = vec2(640, player_space.position.y - CAMERA_OFFSET);
+		Camera &cam = registry.camera.get(camera);
+		cam.shown_pit = false;
+    	cam.returned_from_pit = false;
+		cam.pending_pan = 0;
 		start_camera_pan(start, target, 3000.f);
 		std::cout << "Starting camera pan-down animation for level " << level_number << std::endl;
 	}
@@ -1329,6 +1333,22 @@ bool WorldSystem::is_over() const
 
 void WorldSystem::on_key(int key, int, int action, int mod)
 {
+	// handle title before everything
+	if (showing_title && action == GLFW_PRESS) {
+        registry.remove_all_components_of(title_screen);
+        showing_title = false;
+
+        restart_game();
+        return;
+    }	
+	if (this->showing_title && action == GLFW_PRESS) 
+	{
+		registry.remove_all_components_of(title_screen);
+		this->showing_title = false;
+
+		restart_game();
+		return;
+	}
 
 	Player &p = registry.players.get(player);
 	Motion &m = registry.motions.get(player);
@@ -1347,6 +1367,83 @@ void WorldSystem::on_key(int key, int, int action, int mod)
             return;
         }
     }
+
+	// pause game
+	if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE)
+	{
+		isPaused = !isPaused;
+
+		if (isPaused)
+		{
+			// Show pause
+			if (!registry.renderRequests.has(pause_screen))
+			{
+				registry.renderRequests.insert(
+					pause_screen,
+					{TEXTURE_ASSET_ID::PAUSE,
+					 EFFECT_ASSET_ID::TEXTURED,
+					 GEOMETRY_BUFFER_ID::SPRITE});
+			}
+		}
+		else
+		{
+			// Hide pause
+			if (registry.renderRequests.has(pause_screen))
+			{
+				registry.renderRequests.remove(pause_screen);
+			}
+		}
+	}
+
+	// DURING PAUSE FUNCTIONS //
+	// restart game
+	if (action == GLFW_PRESS && key == GLFW_KEY_R)
+	{
+		if (isPaused)
+		{
+			isPaused = false;
+			// Hide pause
+			if (registry.renderRequests.has(pause_screen))
+			{
+				registry.renderRequests.remove(pause_screen);
+			}
+			visited_levels.erase(current_level);
+			switch_level(current_level);
+		}
+	}
+	// toggle volume
+	if (action == GLFW_PRESS && key == GLFW_KEY_M)
+	{
+		isMuted = !isMuted;
+		if (isMuted)
+		{
+			setVolume(0);
+			std::cout << "Volume: MUTED\n";
+		}
+		else
+		{
+			setVolume(32);
+			std::cout << "Volume: UNMUTED\n";
+		}
+	}
+	// quit game
+	if (action == GLFW_PRESS && key == GLFW_KEY_Q)
+	{
+		if (isPaused)
+		{
+			glfwSetWindowShouldClose(window, GLFW_TRUE);
+		}
+	}
+
+	// FPS toggle
+	if (action == GLFW_PRESS && key == GLFW_KEY_SEMICOLON)
+	{
+		showFPS = !showFPS; 
+		if (showFPS)
+			std::cout << "FPS counter: ON\n";
+		else
+			std::cout << "FPS counter: OFF\n";
+	}
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_D)
 	{
@@ -1377,47 +1474,6 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			p.slide_timer = 100.0f;
 		}
 	}
-
-	if (action == GLFW_PRESS && key == GLFW_KEY_ESCAPE)
-	{
-		isPaused = !isPaused;
-
-		if (isPaused)
-		{
-			// Show pause
-			if (!registry.renderRequests.has(pause_screen))
-			{
-				registry.renderRequests.insert(
-					pause_screen,
-					{TEXTURE_ASSET_ID::PAUSE,
-					 EFFECT_ASSET_ID::TEXTURED,
-					 GEOMETRY_BUFFER_ID::SPRITE});
-			}
-		}
-		else
-		{
-			// Hide pause
-			if (registry.renderRequests.has(pause_screen))
-			{
-				registry.renderRequests.remove(pause_screen);
-			}
-		}
-	}
-
-	// FPS toggle
-	if (action == GLFW_PRESS && key == GLFW_KEY_SEMICOLON)
-	{
-		showFPS = !showFPS; 
-		if (showFPS)
-			std::cout << "FPS counter: ON\n";
-		else
-			std::cout << "FPS counter: OFF\n";
-	}
-
-	/* if (action == GLFW_PRESS && key == GLFW_KEY_R) {
-
-		restart_game();
-	} */
 
 	// if player is wall sliding, they can jump OFF the wall in the opposite direction of sliding
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE &&
@@ -1558,7 +1614,7 @@ void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
 
 	if (cam.pan_timer_ms >= cam.pan_duration_ms)
 	{
-		if (current_level == 2)
+		if (current_level >= 2)
         {
             if (!cam.shown_pit)
             {
