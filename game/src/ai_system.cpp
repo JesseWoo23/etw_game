@@ -165,6 +165,11 @@ void AISystem::enemyBehaviour(float elapsed_ms) {
 
 		GolemTree->evaluate(entity, conditionMap, actionMap, fActionMap);
 	}
+
+	for (Entity entity : registry.slimes.entities)
+	{
+		SlimeTree->evaluate(entity, conditionMap, actionMap, fActionMap);
+	}
 }
 
 std::unique_ptr<AISystem::DecisionTree> AISystem::makeAggroCrabDecisionTree() {
@@ -265,6 +270,29 @@ std::unique_ptr<AISystem::DecisionTree> AISystem::makeCrabDecisionTree() {
 	return root;
 }
 
+std::unique_ptr<AISystem::DecisionTree> AISystem::makeSlimeDecisionTree() {
+	auto root = std::make_unique<AISystem::DecisionTree>();
+	root->condition = CONDITION::BlockLeft;
+
+	auto branch0 = std::make_unique<AISystem::DecisionTree>();
+	branch0->action = ACTION::TurnRight;
+	root->trueBranch = std::move(branch0);
+
+	auto branch1 = std::make_unique<AISystem::DecisionTree>();
+	branch1->condition = CONDITION::BlockRight;
+
+	auto branch2 = std::make_unique<AISystem::DecisionTree>();
+	branch2->action = ACTION::TurnLeft;
+	branch1->trueBranch = std::move(branch2);
+
+	auto branch3 = std::make_unique<AISystem::DecisionTree>();
+	branch1->falseBranch = std::move(branch3);
+
+	root->falseBranch = std::move(branch1);
+
+	return root;
+}
+
 void AISystem::step(float elapsed_ms)
 {
 	aggrosVisionCheck();
@@ -295,4 +323,5 @@ void AISystem::init() {
 	AggroCrabTree = makeAggroCrabDecisionTree();
 	CrabTree = makeCrabDecisionTree();
 	GolemTree = makeGolemDecisionTree();
+	SlimeTree = makeSlimeDecisionTree();
 }

@@ -67,7 +67,9 @@ enum class TEXTURE_ASSET_ID
     HOURGLASS = 34,
     JUMPER = 35,
 	TITLE_SCREEN = 36,
-	TEXTURE_COUNT = TITLE_SCREEN + 1,
+	SLIME_1 = 37,
+	SLIME_2 = 38,
+	TEXTURE_COUNT = SLIME_2 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -173,6 +175,8 @@ struct Player
 	float slide_timer = 100.0f;
 	bool is_invincible = false; // i-frames after taking damage
 	float invincibility_timer_ms = 0.0f;
+	bool is_knockback = false; // true when player is being knocked back
+	float knockback_timer_ms = 0.0f; // duration of knockback
 };
 
 struct Animation
@@ -232,6 +236,10 @@ struct Crazy
 };
 
 struct Golem
+{
+};
+
+struct Slime
 {
 };
 

@@ -152,7 +152,7 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 			motion.velocity.y += GRAVITY * step_seconds;
 		}
 
-		if (registry.crabs.has(entity) || registry.golems.has(entity)) {
+		if (registry.crabs.has(entity) || registry.golems.has(entity) || registry.slimes.has(entity)) {
 			if (motion.blockLeft) {
 				inspace.position.x += 1;
 			}
@@ -235,91 +235,94 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 				motion.velocity.y = 0;
 				move.y = 0;
 			}
-      
-			if (p.moving_platform != nullptr) {
-				//std::cout << p.moving_platform->velocity.x << std::endl;
-				if ((motion.blockLeft && p.moving_platform->velocity.x < 0) || (motion.blockRight && p.moving_platform->velocity.x > 0)) {
-					inspace.position.y += p.moving_platform->velocity.y * step_seconds;
-				}
-				else if (motion.blockDown == false) {
-					//On door
-				}
-				else 
-				{
-					inspace.position += p.moving_platform->velocity * step_seconds;
-                    //motion.velocity = p.moving_platform->velocity * step_seconds;
-			    }
-		    }
 
-
-		    if (!motion.blockDown) { // !!! IN THE AIR
-		
-				p.is_jumping = true;
-				if (p.is_moving_left) { // !!! we only want wall sliding when moving left and downwards
-					// if player is moving left and is on a wall
-					// wall slide here
-					if (motion.blockLeft && motion.velocity.y > 0) { 
-						motion.velocity.x = 0;
-						motion.velocity.y = 40;
-						p.is_wall_sliding = true;
+			// Skip all input processing during knockback
+			if (!p.is_knockback) {
+				if (p.moving_platform != nullptr) {
+					//std::cout << p.moving_platform->velocity.x << std::endl;
+					if ((motion.blockLeft && p.moving_platform->velocity.x < 0) || (motion.blockRight && p.moving_platform->velocity.x > 0)) {
+						inspace.position.y += p.moving_platform->velocity.y * step_seconds;
 					}
-
-					if (motion.velocity.x > -200) {
-						motion.velocity.x -= cos(inspace.angle) * 25;
+					else if (motion.blockDown == false) {
+						//On door
 					}
-				}
-				if (p.is_moving_right) {
-					if (motion.blockRight && motion.velocity.y > 0) {
-						motion.velocity.x = 0;
-						motion.velocity.y = 40;
-						p.is_wall_sliding = true;
-					}
-					if (motion.velocity.x < 200) {
-						motion.velocity.x += cos(inspace.angle) * 25;
+					else
+					{
+						inspace.position += p.moving_platform->velocity * step_seconds;
+						//motion.velocity = p.moving_platform->velocity * step_seconds;
 					}
 				}
 
-				if ((!p.is_moving_left && p.slide_timer > 0 && motion.blockLeft) || (!p.is_moving_right && p.slide_timer > 0 && motion.blockRight)) {
-					p.slide_timer -= elapsed_ms;
-					if (p.slide_timer <= 0) {
+
+				if (!motion.blockDown) { // !!! IN THE AIR
+
+					p.is_jumping = true;
+					if (p.is_moving_left) { // !!! we only want wall sliding when moving left and downwards
+						// if player is moving left and is on a wall
+						// wall slide here
+						if (motion.blockLeft && motion.velocity.y > 0) {
+							motion.velocity.x = 0;
+							motion.velocity.y = 40;
+							p.is_wall_sliding = true;
+						}
+
+						if (motion.velocity.x > -200) {
+							motion.velocity.x -= cos(inspace.angle) * 25;
+						}
+					}
+					if (p.is_moving_right) {
+						if (motion.blockRight && motion.velocity.y > 0) {
+							motion.velocity.x = 0;
+							motion.velocity.y = 40;
+							p.is_wall_sliding = true;
+						}
+						if (motion.velocity.x < 200) {
+							motion.velocity.x += cos(inspace.angle) * 25;
+						}
+					}
+
+					if ((!p.is_moving_left && p.slide_timer > 0 && motion.blockLeft) || (!p.is_moving_right && p.slide_timer > 0 && motion.blockRight)) {
+						p.slide_timer -= elapsed_ms;
+						if (p.slide_timer <= 0) {
+							p.is_wall_sliding = false;
+						}
+					}
+
+					if (p.is_wall_sliding && !motion.blockLeft && !motion.blockRight) {
 						p.is_wall_sliding = false;
 					}
 				}
-
-				if (p.is_wall_sliding && !motion.blockLeft && !motion.blockRight) {
+				else { // !!! ON GROUND
+					// when the player lands from a WALL JUMP, reset moving_left and moving_right
+					p.is_jumping = false;
 					p.is_wall_sliding = false;
-				}
-			}
-			else { // !!! ON GROUND
-				// when the player lands from a WALL JUMP, reset moving_left and moving_right
-				p.is_jumping = false;
-				p.is_wall_sliding = false;
-				if (p.is_moving_left) {
-					if (motion.velocity.x > -200) {
-						motion.velocity.x -= cos(inspace.angle) * 25;
+					if (p.is_moving_left) {
+						if (motion.velocity.x > -200) {
+							motion.velocity.x -= cos(inspace.angle) * 25;
+						}
 					}
-				}
-				if (p.is_moving_right) {
-					if (motion.velocity.x < 200) {
-						motion.velocity.x += cos(inspace.angle) * 25;
+					if (p.is_moving_right) {
+						if (motion.velocity.x < 200) {
+							motion.velocity.x += cos(inspace.angle) * 25;
+						}
 					}
-				}
-				
-				if (p.is_wall_jumping) {
-					p.is_wall_jumping = false;
-				}
 
-				if (!p.is_moving_left && !p.is_moving_right) { // player let go of controls of left and right
-					float deceleration = cos(inspace.angle) * 8;
-					if (motion.velocity.x > 0) {
-						motion.velocity.x = std::max(0.0f, motion.velocity.x - deceleration);
-					} else if (motion.velocity.x < 0) {
-						motion.velocity.x = std::min(0.0f, motion.velocity.x + deceleration);
+					if (p.is_wall_jumping) {
+						p.is_wall_jumping = false;
 					}
-				}
 
-				
-				//std::cout << "Player on land" << std::endl;
+					if (!p.is_moving_left && !p.is_moving_right) { // player let go of controls of left and right
+						float deceleration = cos(inspace.angle) * 8;
+						if (motion.velocity.x > 0) {
+							motion.velocity.x = std::max(0.0f, motion.velocity.x - deceleration);
+						} else if (motion.velocity.x < 0) {
+							motion.velocity.x = std::min(0.0f, motion.velocity.x + deceleration);
+						}
+					}
+
+
+					//std::cout << "Player on land" << std::endl;
+				}
 			}
 
 		} else if (registry.terrains.has(entity)) {

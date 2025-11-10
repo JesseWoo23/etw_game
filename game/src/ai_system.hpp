@@ -99,6 +99,9 @@ private:
 	std::unique_ptr<AISystem::DecisionTree> GolemTree;
 	std::unique_ptr<AISystem::DecisionTree> makeGolemDecisionTree();
 
+	std::unique_ptr<AISystem::DecisionTree> SlimeTree;
+	std::unique_ptr<AISystem::DecisionTree> makeSlimeDecisionTree();
+
 	void enemyBehaviour(float elapsed_ms);
 	
 public:
