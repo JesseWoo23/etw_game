@@ -163,20 +163,6 @@ void WorldSystem::checkSound(Mix_Chunk* sound) {
 	}
 }
 
-void WorldSystem::init(RenderSystem *renderer_arg)
-{
-	this->renderer = renderer_arg;
-	// Playing background music indefinitely
-	//fprintf(stderr, "Loaded music\n");
-
-	// Set all states to default
-	restart_game();
-
-	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
-	fps_text = createText("FPS: 0", 1.0f, glm::vec2(5.0f, window_height_px - 25.0f), glm::vec3(0.0f, 1.0f, 0.3f));
-
-}
-
 enum MUSIC {
 	hallway,
 	level
@@ -253,6 +239,19 @@ void WorldSystem::playSound(int id) {
 // Volume from 0-128
 void setVolume(int volume) {
 	Mix_VolumeMusic(volume);
+}
+
+void WorldSystem::init(RenderSystem *renderer_arg)
+{
+	this->renderer = renderer_arg;
+	// Playing background music indefinitely
+	//fprintf(stderr, "Loaded music\n");
+
+	setVolume(32);
+	
+	title_screen = createTitleScreen(renderer, vec2(window_width_px / 2.0f, window_height_px / 2.0f));
+    showing_title = true;
+	playMusic(hallway);
 }
 
 // Update our game world
@@ -664,8 +663,8 @@ void WorldSystem::restart_game() {
 
 	//Hard-coded basic level
 
-	setVolume(32);
-	playMusic(hallway);
+	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
+	fps_text = createText("FPS: 0", 1.0f, glm::vec2(5.0f, window_height_px - 25.0f), glm::vec3(0.0f, 1.0f, 0.3f));
 
 	// Background
 	createBackground(renderer, 0.25, 1.0, window_height_px * 8, window_width_px);
@@ -1286,6 +1285,22 @@ bool WorldSystem::is_over() const
 
 void WorldSystem::on_key(int key, int, int action, int mod)
 {
+	// handle title before everything
+	if (showing_title && action == GLFW_PRESS) {
+        registry.remove_all_components_of(title_screen);
+        showing_title = false;
+
+        restart_game();
+        return;
+    }	
+	if (this->showing_title && action == GLFW_PRESS) 
+	{
+		registry.remove_all_components_of(title_screen);
+		this->showing_title = false;
+
+		restart_game();
+		return;
+	}
 
 	Player &p = registry.players.get(player);
 	Motion &m = registry.motions.get(player);
