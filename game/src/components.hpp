@@ -245,6 +245,10 @@ struct Slime
 {
 };
 
+struct Peashooter {
+	float shoot_timer_ms = 0.0f;
+};
+
 struct Triangle {
 	vec2 v0;
 	vec2 v1;

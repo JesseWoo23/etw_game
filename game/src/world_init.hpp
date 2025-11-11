@@ -51,3 +51,4 @@ Entity createParticle(RenderSystem* renderer, vec2 position, vec2 velocity, vec4
 Entity createItem(RenderSystem* renderer, vec2 position, enum ItemType type);
 Entity createTitleScreen(RenderSystem* renderer, vec2 position);
 Entity createSlime(RenderSystem* renderer, vec2 position);
+Entity createPeashooter(RenderSystem* renderer, vec2 position);
