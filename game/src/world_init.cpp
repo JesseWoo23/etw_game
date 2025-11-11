@@ -569,8 +569,8 @@ Entity createCoin(RenderSystem* renderer, vec2 position)
 
 	InSpace& inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
-	inspace.position = position;
-	inspace.scale = vec2({50.f, 50.f});
+	inspace.position = { position.x + 5, position.y + 5};
+	inspace.scale = vec2({30, 30});
 
 	Coin& coin = registry.coins.emplace(entity);
 	coin.base_y = position.y;  // Store the initial Y position as the base

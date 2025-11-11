@@ -69,6 +69,10 @@ private:
 	void playSound(int id);
 	void checkSound(Mix_Chunk* sound);
 
+	void tutorialText();
+	int tutorialSection = 0;
+	std::vector<Entity> tutorialTexts;
+
 	// OpenGL window handle
 	GLFWwindow *window;
 
