@@ -72,7 +72,6 @@ void AISystem::shootPea(Entity e) {
 	if (registry.peashooters.has(e) && registry.players.size() > 0) {
 		Peashooter& ps = registry.peashooters.get(e);
 		if (ps.shoot_timer_ms > 0.f) { return; }
-		std::cout << "shooting pea..." << std::endl;
 		InSpace& psIs = registry.inspaces.get(e);
 
 		Entity player = registry.players.entities[0];
@@ -84,7 +83,7 @@ void AISystem::shootPea(Entity e) {
 
 		vec2 startPos = psIs.position + shootDir * (abs(psIs.scale.x) * 2.f / sqrtf(3.f));
 
-		Entity pea = createPea(this->renderer, startPos, velocity);
+		createPea(this->renderer, startPos, velocity);
 
 		ps.shoot_timer_ms = 2000.f;
 	}
@@ -186,7 +185,6 @@ void updateShootTimer(Entity e, float elapsed_ms) {
 	if (registry.peashooters.has(e)) {
 		Peashooter& ps = registry.peashooters.get(e);
 		ps.shoot_timer_ms = max(0.f, ps.shoot_timer_ms - elapsed_ms);
-		std::cout << "Shoot Timer: " << std::to_string(ps.shoot_timer_ms) << std::endl;
 	}
 }
 
@@ -195,8 +193,6 @@ void AISystem::enemyBehaviour(float elapsed_ms) {
 	for (uint i = 0; i < crabs_registry.size(); i++)
 	{
 		Entity entity = registry.crabs.entities[i];
-		Motion& motion = registry.motions.get(entity);
-		InSpace& inspace = registry.inspaces.get(entity);
 
 		if (registry.aggros.has(entity)) {
 			AggroCrabTree->evaluate(entity, conditionMap, actionMap, fActionMap);
@@ -208,9 +204,6 @@ void AISystem::enemyBehaviour(float elapsed_ms) {
 
 	for (Entity entity : registry.golems.entities)
 	{
-		Motion& motion = registry.motions.get(entity);
-		InSpace& inspace = registry.inspaces.get(entity);
-
 		GolemTree->evaluate(entity, conditionMap, actionMap, fActionMap);
 	}
 
