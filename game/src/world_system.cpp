@@ -691,6 +691,7 @@ void WorldSystem::restart_game() {
 	//player = createPlayer(renderer, vec2(100, -1800));
 	//player = createPlayer(renderer, vec2(500, -500));
 	//player = createPlayer(renderer, vec2(100, -1250));
+	player = createPlayer(renderer, vec2(100, 570));
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	//switch_level(4); 
@@ -888,7 +889,7 @@ void WorldSystem::switch_level(int level_number) {
 
             break;
         }
-		case -2: // mechanic room
+		case -2: { // mechanic room
 			playMusic(hallway);
 			coins = 0;
 			score = 0;
@@ -937,7 +938,49 @@ void WorldSystem::switch_level(int level_number) {
             start = vec2(640, -100);
 			current_level = -2;
 			break;
-	}
+		}
+		case -3: { // level 2 to 3 hallway
+			playMusic(hallway);
+
+            float scoreFraction = 0.0f;
+            if (coins != 0) {
+                scoreFraction = float(score) / float(coins);
+            }
+
+            start = vec2(640, -100);
+            char grade;
+            if (scoreFraction >= 1.0f) {
+                grade = 'A';
+            } else if (scoreFraction >= 0.8f) {
+                grade = 'B';
+            } else if (scoreFraction >= 0.6f) {
+                grade = 'C';
+            } else if (scoreFraction >= 0.4f) {
+                grade = 'D';
+            } else {
+                grade = 'F';
+            }
+
+            std::stringstream score_text;
+            score_text << "Grade: " << grade;
+            createBakedText(score_text.str(), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
+
+			current_level = -1;
+            
+            // level geometry / UI
+			createTerrain(renderer, { 0, -100}, { 1280, 250 });
+            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
+            createTerrain(renderer, { 0, -100 }, { 50, 670 });
+            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+
+
+			createBakedText("Try Level 2 Again?", 1, { 125, 700 }, { 1, 1, 1 });
+			createBakedText("Level 3", 1, { 1050, 700 }, { 1, 1, 1 });
+            createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), 3, 4); // previous level
+            createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), 4, 5); // next level, it's two for now
+			/* break; */
+		}
 
 	// Start camera pan-down animation on first visit
 	if (is_first_visit && registry.inspaces.has(player)) {
@@ -950,6 +993,7 @@ void WorldSystem::switch_level(int level_number) {
 		start_camera_pan(start, target, 3000.f);
 		std::cout << "Starting camera pan-down animation for level " << level_number << std::endl;
 	}
+}
 }
 
 // Compute collisions between entities
