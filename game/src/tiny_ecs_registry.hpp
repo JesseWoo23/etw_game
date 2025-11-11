@@ -45,6 +45,8 @@ public:
 	ComponentContainer<Particle> particles;
 	ComponentContainer<Item> items;
   	ComponentContainer<Slime> slimes;
+	ComponentContainer<Peashooter> peashooters;
+	ComponentContainer<Pea> peas;
 
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
@@ -82,6 +84,8 @@ public:
 		registry_list.push_back(&particleEmitters);
 		registry_list.push_back(&particles);
 		registry_list.push_back(&slimes);
+		registry_list.push_back(&peashooters);
+		registry_list.push_back(&peas);
 	}
 
 	void clear_all_components()

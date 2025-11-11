@@ -890,7 +890,8 @@ void WorldSystem::switch_level(int level_number) {
             createTerrain(renderer, { 200, 570 }, { 225, 670 });
             createTerrain(renderer, { 575 , 570 }, { 600, 670 });
             createAggroCrab(renderer, vec2(350, 635));
-			createSlime(renderer, vec2(800, 635));
+			// createSlime(renderer, vec2(800, 635));
+			createPeashooter(renderer, vec2(800, 635));
 
             //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
             //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
@@ -1094,6 +1095,22 @@ void WorldSystem::handle_collisions()
 				// Lock player input during knockback
 				player.is_knockback = true;
 				player.knockback_timer_ms = 300.0f;
+			}
+		}
+
+		if (registry.peashooters.has(entity) && registry.players.has(entity_other)) {
+			Player& player = registry.players.get(entity_other);
+			if (player.is_invincible) { continue; }
+			minor_death(entity_other);
+		}
+
+		if (registry.peas.has(entity)) {
+			if (registry.players.has(entity_other)) {
+				Player& player = registry.players.get(entity_other);
+				if (player.is_invincible) { continue; }
+				minor_death(entity_other);
+			} else if (registry.terrains.has(entity_other) || registry.deathPits.has(entity_other)) {
+				registry.remove_all_components_of(entity);
 			}
 		}
 

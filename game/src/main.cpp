@@ -38,7 +38,7 @@ int main()
 	glfwMakeContextCurrent(window);
 	glfwSwapInterval(1);
 	world.init(&renderer);
-	ai.init();
+	ai.init(&renderer);
 
 	// variable timestep loop
 	auto t = Clock::now();

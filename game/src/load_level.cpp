@@ -144,6 +144,10 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 vec2 position = {first_value["position"][0], first_value["position"][1]};
                 createSlime(renderer, position);
                 std::cout << "Slime " << i << " created" << std::endl;
+            } else if (first_key == "Peashooter") {
+                vec2 position = {first_value["position"][0], first_value["position"][1]};
+                createPeashooter(renderer, position);
+                std::cout << "Peashooter" << i << " created" << std::endl;
             }
         }
     } else {

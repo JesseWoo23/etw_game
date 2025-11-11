@@ -45,14 +45,18 @@ bool AISystem::seePlayerLeft(Entity e) {
 }
 
 void AISystem::turnLeft(Entity e) {
-	if (registry.motions.has(e)) {
+	if (registry.peashooters.has(e) && registry.inspaces.has(e)) {
+		registry.inspaces.get(e).scale.x = -abs(registry.inspaces.get(e).scale.x);
+	} else if (registry.motions.has(e)) {
 		//std::cout << "left" << std::endl;
 		registry.motions.get(e).velocity.x = -abs(registry.motions.get(e).velocity.x);
 	}
 }
 
 void AISystem::turnRight(Entity e) {
-	if (registry.motions.has(e)) {
+	if (registry.peashooters.has(e) && registry.inspaces.has(e)) {
+		registry.inspaces.get(e).scale.x = abs(registry.inspaces.get(e).scale.x);
+	} else if (registry.motions.has(e)) {
 		//std::cout << "right" << std::endl;
 		registry.motions.get(e).velocity.x = abs(registry.motions.get(e).velocity.x);
 	}
@@ -61,6 +65,27 @@ void AISystem::turnRight(Entity e) {
 void AISystem::changeXDir(Entity e) {
 	if (registry.motions.has(e)) {
 		registry.motions.get(e).velocity.x *= -1;
+	}
+}
+
+void AISystem::shootPea(Entity e) {
+	if (registry.peashooters.has(e) && registry.players.size() > 0) {
+		Peashooter& ps = registry.peashooters.get(e);
+		if (ps.shoot_timer_ms > 0.f) { return; }
+		InSpace& psIs = registry.inspaces.get(e);
+
+		Entity player = registry.players.entities[0];
+		InSpace& playerIs = registry.inspaces.get(player);
+
+		vec2 toPlayer = playerIs.position - psIs.position;
+		vec2 shootDir = glm::normalize(toPlayer);
+		vec2 velocity = shootDir * 90.0f;
+
+		vec2 startPos = psIs.position + shootDir * (abs(psIs.scale.x) * 2.f / sqrtf(3.f));
+
+		createPea(this->renderer, startPos, velocity);
+
+		ps.shoot_timer_ms = 2000.f;
 	}
 }
 
@@ -102,7 +127,7 @@ void aggrosVisionCheck() {
 		// List terrains once
 		std::vector<InSpace> terrains;
 		for (Entity e : registry.terrains.entities) {
-			if (!registry.crabs.has(e) && !registry.golems.has(e)) {
+			if (!registry.crabs.has(e) && !registry.golems.has(e) && !registry.peashooters.has(e)) {
 				terrains.push_back(registry.inspaces.get(e));
 			}
 		}
@@ -115,8 +140,22 @@ void aggrosVisionCheck() {
 		for (Entity e : registry.aggros.entities) {
 			InSpace& enemyIs = registry.inspaces.get(e);
 
-			if (playerIs.position.y < (enemyIs.position.y + (std::abs(enemyIs.scale.y) / 2.0f)) &&
-				playerIs.position.y > (enemyIs.position.y - (std::abs(enemyIs.scale.y) / 2.0f))) {
+			bool verticalCheck;
+			if (registry.peashooters.has(e)) {
+				// For peashooter: use angular vision (45 degrees up/down)
+				glm::vec2 toPlayer = playerIs.position - enemyIs.position;
+				float horizontalDist = toPlayer.x;
+				float verticalDist = toPlayer.y; 
+
+				float maxVerticalOffset = std::abs(horizontalDist) * 1.0f;  // tan(45) = 1.0
+
+				verticalCheck = std::abs(verticalDist) <= maxVerticalOffset;
+			} else {
+				verticalCheck = playerIs.position.y < (enemyIs.position.y + (std::abs(enemyIs.scale.y) / 2.0f)) &&
+					playerIs.position.y > (enemyIs.position.y - (std::abs(enemyIs.scale.y) / 2.0f));
+			}
+
+			if (verticalCheck) {
 
 				if (!wallBlock(playerIs, enemyIs, terrains)) {
 					if (playerIs.position.x > enemyIs.position.x) {
@@ -127,7 +166,7 @@ void aggrosVisionCheck() {
 						registry.aggros.get(e).seeLeft = true;
 						//std::cout << "Player left" << std::endl;
 					}
-					
+
 				}
 				else {
 					registry.aggros.get(e).seeRight = false;
@@ -142,13 +181,18 @@ void aggrosVisionCheck() {
 	}
 }
 
+void updateShootTimer(Entity e, float elapsed_ms) {
+	if (registry.peashooters.has(e)) {
+		Peashooter& ps = registry.peashooters.get(e);
+		ps.shoot_timer_ms = max(0.f, ps.shoot_timer_ms - elapsed_ms);
+	}
+}
+
 void AISystem::enemyBehaviour(float elapsed_ms) {
 	auto& crabs_registry = registry.crabs;
 	for (uint i = 0; i < crabs_registry.size(); i++)
 	{
 		Entity entity = registry.crabs.entities[i];
-		Motion& motion = registry.motions.get(entity);
-		InSpace& inspace = registry.inspaces.get(entity);
 
 		if (registry.aggros.has(entity)) {
 			AggroCrabTree->evaluate(entity, conditionMap, actionMap, fActionMap);
@@ -160,15 +204,18 @@ void AISystem::enemyBehaviour(float elapsed_ms) {
 
 	for (Entity entity : registry.golems.entities)
 	{
-		Motion& motion = registry.motions.get(entity);
-		InSpace& inspace = registry.inspaces.get(entity);
-
 		GolemTree->evaluate(entity, conditionMap, actionMap, fActionMap);
 	}
 
 	for (Entity entity : registry.slimes.entities)
 	{
 		SlimeTree->evaluate(entity, conditionMap, actionMap, fActionMap);
+	}
+
+	for (Entity entity : registry.peashooters.entities)
+	{
+		updateShootTimer(entity, elapsed_ms);
+		PeashooterTree->evaluate(entity, conditionMap, actionMap, fActionMap);
 	}
 }
 
@@ -293,6 +340,38 @@ std::unique_ptr<AISystem::DecisionTree> AISystem::makeSlimeDecisionTree() {
 	return root;
 }
 
+std::unique_ptr<AISystem::DecisionTree> AISystem::makePeashooterDecisionTree() {
+
+	auto root = std::make_unique<AISystem::DecisionTree>();
+	root->condition = CONDITION::SeePlayerLeft;
+
+	auto turnLeftBranch = std::make_unique<AISystem::DecisionTree>();
+	turnLeftBranch->action = ACTION::TurnLeft;
+
+	auto shootPeaBranch1 = std::make_unique<AISystem::DecisionTree>();
+	shootPeaBranch1->action = ACTION::ShootPea;
+	turnLeftBranch->followUpBranch = std::move(shootPeaBranch1);
+	root->trueBranch = std::move(turnLeftBranch);
+
+	auto checkRightBranch = std::make_unique<AISystem::DecisionTree>();
+	checkRightBranch->condition = CONDITION::SeePlayerRight;
+
+	auto turnRightBranch = std::make_unique<AISystem::DecisionTree>();
+	turnRightBranch->action = ACTION::TurnRight;
+
+	auto shootPeaBranch2 = std::make_unique<AISystem::DecisionTree>();
+	shootPeaBranch2->action = ACTION::ShootPea;
+	turnRightBranch->followUpBranch = std::move(shootPeaBranch2);
+	checkRightBranch->trueBranch = std::move(turnRightBranch);
+
+	auto doNothingBranch = std::make_unique<AISystem::DecisionTree>();
+	checkRightBranch->falseBranch = std::move(doNothingBranch);
+
+	root->falseBranch = std::move(checkRightBranch);
+
+	return root;
+}
+
 void AISystem::step(float elapsed_ms)
 {
 	aggrosVisionCheck();
@@ -301,7 +380,9 @@ void AISystem::step(float elapsed_ms)
 	(void)elapsed_ms; // placeholder to silence unused warning until implemented
 }
 
-void AISystem::init() {
+void AISystem::init(RenderSystem* renderer_arg) {
+	this->renderer = renderer_arg;
+
 	conditionMap = {
 		{ CONDITION::BlockLeft,      [this](Entity e) { return blockLeft(e); } },
 		{ CONDITION::BlockRight,     [this](Entity e) { return blockRight(e); } },
@@ -313,7 +394,8 @@ void AISystem::init() {
 	actionMap = {
 		{ ACTION::TurnLeft,   [this](Entity e) { turnLeft(e); } },
 		{ ACTION::TurnRight,  [this](Entity e) { turnRight(e); } },
-		{ ACTION::ChangeXDir, [this](Entity e) { changeXDir(e); } }
+		{ ACTION::ChangeXDir, [this](Entity e) { changeXDir(e); } },
+		{ ACTION::ShootPea,   [this](Entity e) { shootPea(e); } }
 	};
 
 	fActionMap = {
@@ -324,4 +406,5 @@ void AISystem::init() {
 	CrabTree = makeCrabDecisionTree();
 	GolemTree = makeGolemDecisionTree();
 	SlimeTree = makeSlimeDecisionTree();
+	PeashooterTree = makePeashooterDecisionTree();
 }
