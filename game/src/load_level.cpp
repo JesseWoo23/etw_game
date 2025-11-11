@@ -144,6 +144,20 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 vec2 position = {first_value["position"][0], first_value["position"][1]};
                 createSlime(renderer, position);
                 std::cout << "Slime " << i << " created" << std::endl;
+            } else if (first_key == "Rocket") {
+                vec2 start = {first_value["start"][0], first_value["start"][1]};
+                float end = first_value["end"];
+                float acceleration = first_value["acceleration"];
+                float up_speed = first_value["up_speed"];
+                float down_speed = first_value["down_speed"];
+                createRocket(renderer, start, end, acceleration, up_speed, down_speed);
+                std::cout << "Rocket " << i << " created" << std::endl;
+            } else if (first_key == "Bat") {
+                vec2 start = {first_value["start"][0], first_value["start"][1]};
+                vec2 end = {first_value["end"][0], first_value["end"][1]};
+                vec2 hit = {first_value["hit"][0], first_value["hit"][1]};
+                createBat(renderer, start, end, hit);
+                std::cout << "Bat " << i << " created" << std::endl;
             }
         }
     } else {

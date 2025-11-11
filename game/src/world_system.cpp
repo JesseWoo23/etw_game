@@ -689,10 +689,11 @@ void WorldSystem::restart_game() {
 	//Player
 	//player = createPlayer(renderer, vec2(800, -570));
 	//player = createPlayer(renderer, vec2(100, -1800));
-	player = createPlayer(renderer, vec2(100, 575));
+	//player = createPlayer(renderer, vec2(500, -500));
 	//player = createPlayer(renderer, vec2(100, -1250));
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+	//switch_level(4); 
 	current_level = 0;
 
 	// Mark level 0 as visited and trigger camera pan on first game start
@@ -737,6 +738,7 @@ void WorldSystem::switch_level(int level_number) {
 	//Player
 	createBackground(renderer, 0.5, 1, window_height_px * 12, window_width_px);
 	player = createPlayer(renderer, vec2(100, 570));
+	//player = createPlayer(renderer, vec2(500, -500));
 	float pit_y = 610 + 2 * window_height_px;
 	//camera = createCamera(vec2(640, 350), 1.f);
 	pause_screen = createPauseScreen(renderer,
@@ -818,6 +820,19 @@ void WorldSystem::switch_level(int level_number) {
 			Text& text = registry.texts.get(score_text);
 			text.content = "Score: " + std::to_string(score);
 			current_level = 3;
+			break;
+		}
+		case 4: {
+			playMusic(level);
+			coins = 0;
+			score = 0;
+			
+			loadLevel(this, renderer, 3, levels_path("level_3.json"));
+			createDeathPit(renderer, pit_y);
+			start = vec2(640, -2400);
+			Text& text = registry.texts.get(score_text);
+			text.content = "Score: " + std::to_string(score);
+			current_level = 4;
 			break;
 		}
 		case 0:
@@ -905,7 +920,9 @@ void WorldSystem::switch_level(int level_number) {
 			createTerrain(renderer, { 425, 110 }, { 450, 225 });
 			createGolem(renderer, { 375, 160 });
 
-			createBat(renderer, vec2(550, 200), vec2(750, 200), vec2(650, 250));
+			createItem(renderer, vec2(450, 550), JUMPER);
+			createItem(renderer, vec2(650, 450), JUMPER);
+			createBat(renderer, vec2(200, 600), vec2(450, 550),vec2(1000, 300) );
             //createTerrain(renderer, { 425, 200 }, { 575, 225 });
             //createTerrain(renderer, { 50, 200 }, { 200, 225 });
 
