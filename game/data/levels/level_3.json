@@ -280,8 +280,8 @@
     },
     {
         "Terrain": {
-            "upLeft": [1025, -2100],
-            "bottomRight": [1230, -2075]
+            "upLeft": [600, -2250],
+            "bottomRight": [1230, -2225]
         }
     },
     {
@@ -314,8 +314,8 @@
     {
         "Bat": {
             "start": [450, -1950],
-            "end": [800, -2100],
-            "hit": [700, -2200]
+            "end": [500, -2200],
+            "hit": [475, -2100]
         }
     },
     {
@@ -327,8 +327,8 @@
     },
     {
         "Gate": {
-            "upLeft": [1050, -2250],
-            "bottomRight": [1075, -2100],
+            "upLeft": [1050, -2400],
+            "bottomRight": [1075, -2250],
             "key_id": 2,
             "color": [1, 0, 1]
         }
@@ -341,22 +341,40 @@
     },
     {
         "Terrain": {
-            "upLeft": [50, -2250],
+            "upLeft": [50, -2400],
             "bottomRight": [350, -2150]
         }
     },
     {
         "Terrain": {
             "upLeft": [50, -2800],
-            "bottomRight": [1230, -2250]
+            "bottomRight": [1230, -2400]
         }
     },
     {
         "LevelDoor": {
-            "position": [1150, -2140],
+            "position": [1150, -2290],
             "color": [0.5, 0.5, 0.5],
             "next_level": -1,
             "door_id": 7
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [25, -1750],
+            "bottomRight": [50, -1425]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [1230, -1750],
+            "bottomRight": [1255, -1425]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [25, -1175],
+            "bottomRight": [50, -925]
         }
     }
 ]
