@@ -439,6 +439,9 @@ Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 
 
 	registry.colors.emplace(entity, color);
 
+	Motion& m = registry.motions.emplace(entity);
+	m.velocity = { 0, 0 };
+
 	registry.renderRequests.insert(
 		entity,
 		{TEXTURE_ASSET_ID::DOOR,
@@ -566,8 +569,8 @@ Entity createCoin(RenderSystem* renderer, vec2 position)
 
 	InSpace& inspace = registry.inspaces.emplace(entity);
 	inspace.angle = 0.f;
-	inspace.position = position;
-	inspace.scale = vec2({50.f, 50.f});
+	inspace.position = { position.x + 5, position.y + 5};
+	inspace.scale = vec2({30, 30});
 
 	Coin& coin = registry.coins.emplace(entity);
 	coin.base_y = position.y;  // Store the initial Y position as the base

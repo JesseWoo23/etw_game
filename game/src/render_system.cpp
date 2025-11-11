@@ -395,7 +395,7 @@ void RenderSystem::draw()
 	// Draw all textured meshes that have a position and size component
 	for (Entity entity : registry.renderRequests.entities)
 	{
-		if (registry.players.has(entity) || registry.deathPits.has(entity)) {
+		if (registry.players.has(entity) || registry.deathPits.has(entity) || registry.pauseScreens.has(entity)) {
 			continue;
 		}
 		// if (!registry.motions.has(entity))
@@ -428,6 +428,12 @@ void RenderSystem::draw()
 	}
 
 	renderParticles(projection_2D);
+
+	for (Entity e : registry.pauseScreens.entities) {
+		if (registry.renderRequests.has(e)) {
+			drawTexturedMesh(e, projection_2D);
+		}
+	}
 
 	// Truely render to the screen
 	drawToScreen();

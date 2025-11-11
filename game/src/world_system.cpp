@@ -436,6 +436,10 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	}
 
+	if (current_level == 0) {
+		tutorialText();
+	}
+
 	return true;
 }
 
@@ -555,20 +559,18 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
 
                 Terrain& terrain = registry.terrains.get(entityD);
 
+				Motion& motion = registry.motions.get(entityD);
+
                 if (button.is_pressed) {
                     if ((terrain.bottomRight.y - terrain.upLeft.y) > 0) {
                         InSpace& inspace = registry.inspaces.get(entityD);
                         float door_remove = door.open_speed * (elapsed_ms_since_last_update / 1000.f);
                         if (((terrain.bottomRight.y - terrain.upLeft.y) - door_remove) <= 0) {
-                            terrain.upLeft.y = terrain.bottomRight.y;
-                            registry.motions.remove(entityD);
+							motion.velocity = { 0, 0 };
                             inspace.scale.y = 0;
                             inspace.position.y = terrain.bottomRight.y;
                         } else {
-                            if (!registry.motions.has(entityD)) {
-                                Motion& motion = registry.motions.emplace(entityD);
-                                motion.velocity = {0, door.open_speed};
-                            }
+                            motion.velocity = {0, door.open_speed};
                             terrain.upLeft.y += door_remove;
                             inspace.scale.y -= door_remove;
                             inspace.position.y += door_remove / 2.0f;
@@ -579,18 +581,15 @@ void WorldSystem::stepDoors(float elapsed_ms_since_last_update) {
                         InSpace& inspace = registry.inspaces.get(entityD);
                          float door_remove = door.close_speed * (elapsed_ms_since_last_update / 1000.f);
 						 if (((terrain.upLeft.y - door.offset) - door_remove) <= 0) {
+							 motion.velocity = { 0, 0 };
 							 terrain.upLeft.y = door.offset;
-							 registry.motions.remove(entityD);
 							 inspace.scale.y = door.length;
 							 inspace.position.y = door.midY;
 							 if (registry.renderRequests.has(entity)) {
 								 registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::BUTTON_UP;
 							 }
                         } else {
-                            if (!registry.motions.has(entityD)) {
-                                Motion& motion = registry.motions.emplace(entityD);
-                                motion.velocity = {0, -door.close_speed};
-                            }
+                            motion.velocity = {0, -door.close_speed};  
                             terrain.upLeft.y -= door_remove;
                             inspace.scale.y += door_remove;
                             inspace.position.y -= door_remove / 2.0f;
@@ -674,15 +673,11 @@ void WorldSystem::restart_game() {
 	// Debugging for memory/component leaks
 	registry.list_all_components();
 
-	//Hard-coded basic level
-
 	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
 	fps_text = createText("FPS: 0", 1.0f, glm::vec2(5.0f, window_height_px - 25.0f), glm::vec3(0.0f, 1.0f, 0.3f));
 
 	// Background
 	createBackground(renderer, 0.25, 1.0, window_height_px * 8, window_width_px);
-	/* createBackground(renderer, 0.25, 1.0, window_height_px * 2.5, window_width_px); */
-	//createBackground(renderer, 0.5, 0.9, window_height_px, window_width_px / 5.0f);
 
 	// hard-coding camera's X-position for now
 	camera = createCamera(vec2(640, 350), 1.f);
@@ -699,9 +694,6 @@ void WorldSystem::restart_game() {
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	current_level = 0;
-
-	//createParticleEmitter(renderer, { 500, 500 }, 10000.0f, 100, 15, true, true, 25.0f, { 0, -5 }, { 1, 1, 1, 1 }, 2000.0f, 5);
-	//createParticleEmitter(renderer, { 800, 500 }, 10000.0f, 100, 10, false, false, 25.0f, { 0, -5 }, { 0, 1, 0, 0.5 }, 2000.0f, 10);
 
 	// Mark level 0 as visited and trigger camera pan on first game start
 	bool is_first_visit = (visited_levels.find(0) == visited_levels.end());
@@ -831,6 +823,7 @@ void WorldSystem::switch_level(int level_number) {
 		case 0:
 			playMusic(hallway);
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+
             start = vec2(640, 100);
 			current_level = 0;
 			break;
@@ -1656,5 +1649,75 @@ void WorldSystem::start_camera_pan(vec2 start_pos, vec2 target_pos, float durati
 		cam.pan_target_position = target_pos;
 		cam.pan_cooldown_ms = 0;
 		cam.position = start_pos; // Set camera to start position immediately
+	}
+}
+
+void WorldSystem::tutorialText() {
+
+	if (registry.players.entities.size() < 1) {
+		return;
+	}
+
+	InSpace& is = registry.inspaces.get(registry.players.entities[0]);
+
+	if (is.position.x < window_width_px / 2) {
+		if (is.position.y > 550) {
+			if (tutorialSection != 1) {
+				tutorialSection = 1;
+				for (Entity e : tutorialTexts) {
+					registry.remove_all_components_of(e);
+				}
+				tutorialTexts.clear();
+
+				tutorialTexts.push_back(createBakedText("Press A to go left", 0.8, { 100, 625 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("Press D to go right", 0.8, { 125, 600 }, { 1, 1, 1 }));
+			}
+		}
+		else {
+			if (tutorialSection != 4) {
+				tutorialSection = 4;
+				for (Entity e : tutorialTexts) {
+					registry.remove_all_components_of(e);
+				}
+				tutorialTexts.clear();
+
+				tutorialTexts.push_back(createBakedText("Motes increase score!", 0.8, { 250, 1000 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("f to enter, good luck!", 0.8, { 75, 1100 }, { 1, 1, 1 }));
+			}
+		}
+
+	}
+	else {
+		if (is.position.y > 550) {
+			if (tutorialSection != 2) {
+				tutorialSection = 2;
+				for (Entity e : tutorialTexts) {
+					registry.remove_all_components_of(e);
+				}
+				tutorialTexts.clear();
+
+				tutorialTexts.push_back(createBakedText("Press space to jump.", 0.8, { 750, 625 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("Hold d against", 0.8, {1050, 750}, {1, 1, 1}));
+				tutorialTexts.push_back(createBakedText("a wall to slide,", 0.8, { 1050, 725 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("then press space", 0.8, { 1050, 700 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("to wall jump up.", 0.8, { 1050, 675 }, { 1, 1, 1 }));
+			}
+		}
+		else {
+			if (tutorialSection != 3) {
+				tutorialSection = 3;
+				for (Entity e : tutorialTexts) {
+					registry.remove_all_components_of(e);
+				}
+				tutorialTexts.clear();
+
+				tutorialTexts.push_back(createBakedText("Let go of d and press space", 0.8, { 900, 1225 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("to wall jump to the side", 0.8, { 900, 1200 }, { 1, 1, 1 }));
+
+				tutorialTexts.push_back(createBakedText("a and left walls work the same,", 0.8, { 400, 1225 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("Try landing on top of the crab!", 0.8, { 400, 1200 }, { 1, 1, 1 }));
+			}
+		}
+
 	}
 }
