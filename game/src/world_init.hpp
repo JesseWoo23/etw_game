@@ -21,6 +21,8 @@ const float BUTTON_WIDTH = 50.0f;
 const float BUTTON_HEIGHT = 20.0f;
 const float GOLEM_WIDTH = 60.0f;
 const float GOLEM_HEIGHT = 80.0f;
+const float SLIME_WIDTH = 60.0f;
+const float SLIME_HEIGHT = 39.0f;
 
 Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed);
 Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br);
@@ -46,3 +48,4 @@ Entity createParticleEmitter(RenderSystem* renderer, vec2 position, float lifesp
 Entity createParticle(RenderSystem* renderer, vec2 position, vec2 velocity, vec4 colour, float lifespan, float size);
 Entity createItem(RenderSystem* renderer, vec2 position, enum ItemType type);
 Entity createTitleScreen(RenderSystem* renderer, vec2 position);
+Entity createSlime(RenderSystem* renderer, vec2 position);

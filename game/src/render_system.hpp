@@ -90,6 +90,8 @@ class RenderSystem {
         textures_path("hourglass.png"),    
         textures_path("jumper.png"),
 		textures_path("title_screen.png"),
+		textures_path("slime1.png"),
+		textures_path("slime2.png")
 	};
 
 	std::array<GLuint, effect_count> effects;

@@ -44,7 +44,8 @@ public:
 	ComponentContainer<ParticleEmitter> particleEmitters;
 	ComponentContainer<Particle> particles;
 	ComponentContainer<Item> items;
-  
+  	ComponentContainer<Slime> slimes;
+
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -80,6 +81,7 @@ public:
 		registry_list.push_back(&deathPits);
 		registry_list.push_back(&particleEmitters);
 		registry_list.push_back(&particles);
+		registry_list.push_back(&slimes);
 	}
 
 	void clear_all_components()
