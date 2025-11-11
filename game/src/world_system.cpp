@@ -1097,6 +1097,12 @@ void WorldSystem::handle_collisions()
 			}
 		}
 
+		if (registry.peashooters.has(entity) && registry.players.has(entity_other)) {
+			Player& player = registry.players.get(entity_other);
+			if (player.is_invincible) { continue; }
+			minor_death(entity_other);
+		}
+
 		if (registry.peas.has(entity)) {
 			if (registry.players.has(entity_other)) {
 				Player& player = registry.players.get(entity_other);
