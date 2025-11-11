@@ -1554,6 +1554,10 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			}
 		}
 	}
+
+	//if (action == GLFW_PRESS && key == GLFW_KEY_P) {
+	//	fireworks(1);
+	//}
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position)
@@ -1660,7 +1664,7 @@ void WorldSystem::tutorialText() {
 
 	InSpace& is = registry.inspaces.get(registry.players.entities[0]);
 
-	if (is.position.x < window_width_px / 2) {
+	if (is.position.x < window_width_px / 2 - 30) {
 		if (is.position.y > 550) {
 			if (tutorialSection != 1) {
 				tutorialSection = 1;
@@ -1719,5 +1723,13 @@ void WorldSystem::tutorialText() {
 			}
 		}
 
+	}
+}
+
+void WorldSystem::fireworks(int grade) {
+	if (grade == 1) {
+		createParticleEmitter(renderer, { 400, 575 }, 500, 1000, 100, true, true, 100, { 0, 25 }, { 1, 0.25, 0, 1 }, 2000, 3);
+		createParticleEmitter(renderer, { 400, 575 }, 500, 400, 75, true, true, 50, { 0, 25 }, { 1, 1, 0, 1 }, 3000, 3);
+		createParticleEmitter(renderer, { 400, 575 }, 500, 700, 50, true, true, 75, { 0, 25 }, {1, 0.5, 0, 1 }, 2500, 3);
 	}
 }

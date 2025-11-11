@@ -435,6 +435,8 @@ void RenderSystem::draw()
 		}
 	}
 
+
+
 	// Truely render to the screen
 	drawToScreen();
 
@@ -471,8 +473,6 @@ void RenderSystem::draw()
 
 		renderText(text.content, text.position.x, text.position.y, text.scale, text.color, trans);
 	}
-
-
 
 
 	// flicker-free display with a double buffer
@@ -542,4 +542,7 @@ void RenderSystem::renderParticles(const mat3& projection)
 
 	//std::cout << "TEST3" << std::endl;
 
+	glBindBuffer(GL_ARRAY_BUFFER, 0);
+	glBindVertexArray(m_default_VAO);
+	glBindTexture(GL_TEXTURE_2D, 0);
 }
