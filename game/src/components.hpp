@@ -71,7 +71,8 @@ enum class TEXTURE_ASSET_ID
 	SLIME_2 = 38,
 	PEASHOOTER_1 = 39,
 	PEASHOOTER_2 = 40,
-	TEXTURE_COUNT = PEASHOOTER_2 + 1,
+	PEA = 41,
+	TEXTURE_COUNT = PEA + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
