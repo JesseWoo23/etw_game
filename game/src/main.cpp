@@ -36,7 +36,7 @@ int main()
 	// initialize the main systems
 	renderer.init(window);
 	world.init(&renderer);
-	ai.init();
+	ai.init(&renderer);
 
 	// variable timestep loop
 	auto t = Clock::now();

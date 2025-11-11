@@ -7,6 +7,8 @@
 
 #include "tiny_ecs_registry.hpp"
 #include "common.hpp"
+#include "world_init.hpp"
+#include "render_system.hpp"
 
 class AISystem
 {
@@ -21,6 +23,7 @@ private:
 	void turnLeft(Entity e);
 	void turnRight(Entity e);
 	void changeXDir(Entity e);
+	void shootPea(Entity e);
 
 	void setSpeed(Entity e, float speed);
 
@@ -37,13 +40,16 @@ private:
 		TurnLeft = 1,
 		TurnRight = TurnLeft + 1,
 		ChangeXDir = TurnRight + 1,
-		NoAction = ChangeXDir + 1
+		ShootPea = ChangeXDir + 1,
+		NoAction = ShootPea + 1,
 	};
 
 	enum class FACTION {
 		SetSpeed = 1,
 		NoAction = SetSpeed + 1
 	};
+
+	RenderSystem* renderer;
 
 	std::map<CONDITION, std::function<bool(Entity)>> conditionMap;
 	std::map<ACTION, std::function<void(Entity)>> actionMap;
@@ -109,5 +115,5 @@ private:
 	
 public:
 	void step(float elapsed_ms);
-	void init();
+	void init(RenderSystem* renderer_arg);
 };

@@ -68,6 +68,25 @@ void AISystem::changeXDir(Entity e) {
 	}
 }
 
+void AISystem::shootPea(Entity e) {
+	if (registry.peashooters.has(e) && registry.players.size() > 0) {
+		Peashooter& ps = registry.peashooters.get(e);
+		if (ps.shoot_timer_ms > 0.f) { return; }
+		std::cout << "shooting pea..." << std::endl;
+		InSpace& psIs = registry.inspaces.get(e);
+
+		Entity player = registry.players.entities[0];
+		InSpace& playerIs = registry.inspaces.get(player);
+
+		vec2 toPlayer = playerIs.position - psIs.position;
+		vec2 shootDir = glm::normalize(toPlayer);
+		vec2 velocity = shootDir * 20.0f;
+
+		Entity pea = createPea(this->renderer, psIs.position, velocity);
+		ps.shoot_timer_ms = 2000.f;
+	}
+}
+
 void AISystem::setSpeed(Entity e, float speed) {
 	if (registry.motions.has(e)) {
 		registry.motions.get(e).velocity.x = speed;
@@ -160,6 +179,14 @@ void aggrosVisionCheck() {
 	}
 }
 
+void updateShootTimer(Entity e, float elapsed_ms) {
+	if (registry.peashooters.has(e)) {
+		Peashooter& ps = registry.peashooters.get(e);
+		ps.shoot_timer_ms = max(0.f, ps.shoot_timer_ms - elapsed_ms);
+		std::cout << "Shoot Timer: " << std::to_string(ps.shoot_timer_ms) << std::endl;
+	}
+}
+
 void AISystem::enemyBehaviour(float elapsed_ms) {
 	auto& crabs_registry = registry.crabs;
 	for (uint i = 0; i < crabs_registry.size(); i++)
@@ -191,6 +218,7 @@ void AISystem::enemyBehaviour(float elapsed_ms) {
 
 	for (Entity entity : registry.peashooters.entities)
 	{
+		updateShootTimer(entity, elapsed_ms);
 		PeashooterTree->evaluate(entity, conditionMap, actionMap, fActionMap);
 	}
 }
@@ -323,6 +351,10 @@ std::unique_ptr<AISystem::DecisionTree> AISystem::makePeashooterDecisionTree() {
 
 	auto turnLeftBranch = std::make_unique<AISystem::DecisionTree>();
 	turnLeftBranch->action = ACTION::TurnLeft;
+
+	auto shootPeaBranch1 = std::make_unique<AISystem::DecisionTree>();
+	shootPeaBranch1->action = ACTION::ShootPea;
+	turnLeftBranch->followUpBranch = std::move(shootPeaBranch1);
 	root->trueBranch = std::move(turnLeftBranch);
 
 	auto checkRightBranch = std::make_unique<AISystem::DecisionTree>();
@@ -330,6 +362,10 @@ std::unique_ptr<AISystem::DecisionTree> AISystem::makePeashooterDecisionTree() {
 
 	auto turnRightBranch = std::make_unique<AISystem::DecisionTree>();
 	turnRightBranch->action = ACTION::TurnRight;
+
+	auto shootPeaBranch2 = std::make_unique<AISystem::DecisionTree>();
+	shootPeaBranch2->action = ACTION::ShootPea;
+	turnRightBranch->followUpBranch = std::move(shootPeaBranch2);
 	checkRightBranch->trueBranch = std::move(turnRightBranch);
 
 	auto doNothingBranch = std::make_unique<AISystem::DecisionTree>();
@@ -348,7 +384,9 @@ void AISystem::step(float elapsed_ms)
 	(void)elapsed_ms; // placeholder to silence unused warning until implemented
 }
 
-void AISystem::init() {
+void AISystem::init(RenderSystem* renderer_arg) {
+	this->renderer = renderer_arg;
+
 	conditionMap = {
 		{ CONDITION::BlockLeft,      [this](Entity e) { return blockLeft(e); } },
 		{ CONDITION::BlockRight,     [this](Entity e) { return blockRight(e); } },
@@ -360,7 +398,8 @@ void AISystem::init() {
 	actionMap = {
 		{ ACTION::TurnLeft,   [this](Entity e) { turnLeft(e); } },
 		{ ACTION::TurnRight,  [this](Entity e) { turnRight(e); } },
-		{ ACTION::ChangeXDir, [this](Entity e) { changeXDir(e); } }
+		{ ACTION::ChangeXDir, [this](Entity e) { changeXDir(e); } },
+		{ ACTION::ShootPea,   [this](Entity e) { shootPea(e); } }
 	};
 
 	fActionMap = {
