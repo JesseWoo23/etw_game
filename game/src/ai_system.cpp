@@ -80,7 +80,7 @@ void AISystem::shootPea(Entity e) {
 
 		vec2 toPlayer = playerIs.position - psIs.position;
 		vec2 shootDir = glm::normalize(toPlayer);
-		vec2 velocity = shootDir * 20.0f;
+		vec2 velocity = shootDir * 90.0f;
 
 		Entity pea = createPea(this->renderer, psIs.position, velocity);
 		ps.shoot_timer_ms = 2000.f;

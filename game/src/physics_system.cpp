@@ -147,6 +147,12 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 
 		float step_seconds = elapsed_ms / 1000.f;
 
+		// peas ignore gravity
+		if (registry.peas.has(entity)) {
+			inspace.position += motion.velocity * step_seconds;
+			continue;
+		}
+
 		if (!motion.blockDown && 
 			!registry.bats.has(entity) && 
 			!registry.rockets.has(entity) &&
