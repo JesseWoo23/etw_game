@@ -865,9 +865,9 @@ Entity createPeashooter(RenderSystem *renderer, vec2 position)
 	terrain.bottomRight = { position.x + (std::abs(PEASHOOTER_WIDTH) / 2), position.y + (std::abs(PEASHOOTER_HEIGHT) / 2) };
 	terrain.upLeft = { position.x - (std::abs(PEASHOOTER_WIDTH) / 2), position.y - (std::abs(PEASHOOTER_HEIGHT) / 2) };
 
+	registry.aggros.emplace(entity);
 	registry.peashooters.emplace(entity);
 
-	// Setting initial values, scale is negative to make it face the opposite way
 	is.scale = vec2({ PEASHOOTER_WIDTH, PEASHOOTER_HEIGHT });
 
 	registry.renderRequests.insert(
@@ -879,7 +879,7 @@ Entity createPeashooter(RenderSystem *renderer, vec2 position)
 	auto& anim = registry.animations.emplace(entity);
 	anim.frames = { TEXTURE_ASSET_ID::PEASHOOTER_1,
 					TEXTURE_ASSET_ID::PEASHOOTER_2 };
-	anim.frame_duration_ms = 150.f;
+	anim.frame_duration_ms = 300.f;
 	anim.timer_ms = 0.f;
 	anim.current_frame = 0;
 	anim.looping = true;

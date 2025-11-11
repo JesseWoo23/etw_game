@@ -45,14 +45,18 @@ bool AISystem::seePlayerLeft(Entity e) {
 }
 
 void AISystem::turnLeft(Entity e) {
-	if (registry.motions.has(e)) {
+	if (registry.peashooters.has(e) && registry.inspaces.has(e)) {
+		registry.inspaces.get(e).scale.x = -abs(registry.inspaces.get(e).scale.x);
+	} else if (registry.motions.has(e)) {
 		//std::cout << "left" << std::endl;
 		registry.motions.get(e).velocity.x = -abs(registry.motions.get(e).velocity.x);
 	}
 }
 
 void AISystem::turnRight(Entity e) {
-	if (registry.motions.has(e)) {
+	if (registry.peashooters.has(e) && registry.inspaces.has(e)) {
+		registry.inspaces.get(e).scale.x = abs(registry.inspaces.get(e).scale.x);
+	} else if (registry.motions.has(e)) {
 		//std::cout << "right" << std::endl;
 		registry.motions.get(e).velocity.x = abs(registry.motions.get(e).velocity.x);
 	}
@@ -102,7 +106,7 @@ void aggrosVisionCheck() {
 		// List terrains once
 		std::vector<InSpace> terrains;
 		for (Entity e : registry.terrains.entities) {
-			if (!registry.crabs.has(e) && !registry.golems.has(e)) {
+			if (!registry.crabs.has(e) && !registry.golems.has(e) && !registry.peashooters.has(e)) {
 				terrains.push_back(registry.inspaces.get(e));
 			}
 		}
@@ -115,8 +119,22 @@ void aggrosVisionCheck() {
 		for (Entity e : registry.aggros.entities) {
 			InSpace& enemyIs = registry.inspaces.get(e);
 
-			if (playerIs.position.y < (enemyIs.position.y + (std::abs(enemyIs.scale.y) / 2.0f)) &&
-				playerIs.position.y > (enemyIs.position.y - (std::abs(enemyIs.scale.y) / 2.0f))) {
+			bool verticalCheck;
+			if (registry.peashooters.has(e)) {
+				// For peashooter: use angular vision (45 degrees up/down)
+				glm::vec2 toPlayer = playerIs.position - enemyIs.position;
+				float horizontalDist = toPlayer.x;
+				float verticalDist = toPlayer.y; 
+
+				float maxVerticalOffset = std::abs(horizontalDist) * 1.0f;  // tan(45) = 1.0
+
+				verticalCheck = std::abs(verticalDist) <= maxVerticalOffset;
+			} else {
+				verticalCheck = playerIs.position.y < (enemyIs.position.y + (std::abs(enemyIs.scale.y) / 2.0f)) &&
+					playerIs.position.y > (enemyIs.position.y - (std::abs(enemyIs.scale.y) / 2.0f));
+			}
+
+			if (verticalCheck) {
 
 				if (!wallBlock(playerIs, enemyIs, terrains)) {
 					if (playerIs.position.x > enemyIs.position.x) {
@@ -127,7 +145,7 @@ void aggrosVisionCheck() {
 						registry.aggros.get(e).seeLeft = true;
 						//std::cout << "Player left" << std::endl;
 					}
-					
+
 				}
 				else {
 					registry.aggros.get(e).seeRight = false;
@@ -169,6 +187,11 @@ void AISystem::enemyBehaviour(float elapsed_ms) {
 	for (Entity entity : registry.slimes.entities)
 	{
 		SlimeTree->evaluate(entity, conditionMap, actionMap, fActionMap);
+	}
+
+	for (Entity entity : registry.peashooters.entities)
+	{
+		PeashooterTree->evaluate(entity, conditionMap, actionMap, fActionMap);
 	}
 }
 
@@ -293,6 +316,30 @@ std::unique_ptr<AISystem::DecisionTree> AISystem::makeSlimeDecisionTree() {
 	return root;
 }
 
+std::unique_ptr<AISystem::DecisionTree> AISystem::makePeashooterDecisionTree() {
+
+	auto root = std::make_unique<AISystem::DecisionTree>();
+	root->condition = CONDITION::SeePlayerLeft;
+
+	auto turnLeftBranch = std::make_unique<AISystem::DecisionTree>();
+	turnLeftBranch->action = ACTION::TurnLeft;
+	root->trueBranch = std::move(turnLeftBranch);
+
+	auto checkRightBranch = std::make_unique<AISystem::DecisionTree>();
+	checkRightBranch->condition = CONDITION::SeePlayerRight;
+
+	auto turnRightBranch = std::make_unique<AISystem::DecisionTree>();
+	turnRightBranch->action = ACTION::TurnRight;
+	checkRightBranch->trueBranch = std::move(turnRightBranch);
+
+	auto doNothingBranch = std::make_unique<AISystem::DecisionTree>();
+	checkRightBranch->falseBranch = std::move(doNothingBranch);
+
+	root->falseBranch = std::move(checkRightBranch);
+
+	return root;
+}
+
 void AISystem::step(float elapsed_ms)
 {
 	aggrosVisionCheck();
@@ -324,4 +371,5 @@ void AISystem::init() {
 	CrabTree = makeCrabDecisionTree();
 	GolemTree = makeGolemDecisionTree();
 	SlimeTree = makeSlimeDecisionTree();
+	PeashooterTree = makePeashooterDecisionTree();
 }
