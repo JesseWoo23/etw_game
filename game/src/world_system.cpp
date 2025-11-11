@@ -526,6 +526,7 @@ void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
 
 		// std::cout << "START " << inspace.position.y << "a " << rocket.acceleration * (elapsed_ms_since_last_update / 1000.f) << std::endl;
 		if (motion.velocity.y < 0 && rocket.moving) {
+			//std::cout << inspace.position.y << std::endl;
 			if (inspace.position.y <= rocket.end_y) {
 				Entity& player_entity = registry.players.entities[0];
 				Player& player = registry.players.get(player_entity);
@@ -543,6 +544,7 @@ void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
 		}
 		else if (motion.velocity.y > 0 && inspace.position.y >= rocket.start_y && rocket.moving) {
 			rocket.moving = false;
+			motion.velocity.y = 0;
 			inspace.position.y = rocket.start_y;
 		}
 	}
@@ -694,6 +696,8 @@ void WorldSystem::restart_game() {
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	current_level = 0;
+
+	//createRocket(renderer, { 200,  700}, 600, 100, 50, 50);
 
 	// Mark level 0 as visited and trigger camera pan on first game start
 	bool is_first_visit = (visited_levels.find(0) == visited_levels.end());
