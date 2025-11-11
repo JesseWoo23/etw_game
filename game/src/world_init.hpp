@@ -23,6 +23,8 @@ const float GOLEM_WIDTH = 60.0f;
 const float GOLEM_HEIGHT = 80.0f;
 const float SLIME_WIDTH = 60.0f;
 const float SLIME_HEIGHT = 39.0f;
+const float PEASHOOTER_WIDTH = 40.0f;
+const float PEASHOOTER_HEIGHT = 60.0f;
 
 Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed);
 Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br);
