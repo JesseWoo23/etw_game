@@ -35,6 +35,8 @@ int main()
 
 	// initialize the main systems
 	renderer.init(window);
+	glfwMakeContextCurrent(window);
+	glfwSwapInterval(0);
 	world.init(&renderer);
 	ai.init();
 
