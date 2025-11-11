@@ -886,3 +886,30 @@ Entity createPeashooter(RenderSystem *renderer, vec2 position)
 
 	return entity;
 }
+
+Entity createPea(RenderSystem *renderer, vec2 position, vec2 velocity)
+{
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+	
+	auto& motion = registry.motions.emplace(entity);
+	motion.velocity = velocity;
+
+	auto& is = registry.inspaces.emplace(entity);
+	is.angle = 0.f;
+	is.position = position;
+	is.scale = { PEA_WIDTH, PEA_HEIGHT };
+
+	registry.peas.emplace(entity);
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::PEA,
+		EFFECT_ASSET_ID::TEXTURED,
+		GEOMETRY_BUFFER_ID::SPRITE });
+	
+	return entity;
+}
