@@ -1220,7 +1220,11 @@ void WorldSystem::set_player_color(Player player, Entity entity) {
         color.r = 0.7f;
         color.g = 0.1f;
         color.b = 0.2f;
-    } else {
+     else if (player.current_item.type == FIREBALL) {
+        color.r = 0.9f;
+        color.g = 0.1f;
+        color.b = 0.9f;
+    }} else {
         color = {1.0f, 1.0f, 1.0f};
     }
 }
@@ -1545,20 +1549,26 @@ void WorldSystem::on_key(int key, int, int action, int mod)
             case HOURGLASS:
                 registry.deathPits.get(registry.deathPits.entities[0]).freeze_time = p.current_item.item.hg.freeze_time;
                 playSound(hourglass);
+                p.current_item.type = NONE; // consume item
                 break;
             case JUMPER:
                 p.is_jumping = true;
                 m.velocity.y = -600;
                 playSound(jumper);
+                p.current_item.type = NONE; // consume item
                 break;
             default:
+                p.current_item.shots--;
+                if (p.current_item.shots == 0) {
+                    p.current_item.type = NONE;
+                }
                 break;
         }
         auto& color = registry.colors.get(player);
         color.r = 1.f;
         color.g = 1.f;
         color.b = 1.f;
-        p.current_item.type = NONE; // consume item
+
     }
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_F && p.on_door) {

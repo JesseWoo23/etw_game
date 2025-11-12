@@ -546,7 +546,8 @@ Entity createItem(RenderSystem* renderer, vec2 position, enum ItemType type)
         item.item.hg.freeze_time = 2000.f;
         texture_id = TEXTURE_ASSET_ID::HOURGLASS;
     } else if (type == FIREBALL) {
-        // todo
+        item.item.fb.shots = 3;
+        texture_id = TEXTURE_ASSET_ID::CIRCLET;
     } else if (type == JUMPER) {
         texture_id = TEXTURE_ASSET_ID::JUMPER;
     }
