@@ -355,7 +355,7 @@
         "LevelDoor": {
             "position": [1150, -2290],
             "color": [0.5, 0.5, 0.5],
-            "next_level": -1,
+            "next_level": -4,
             "door_id": 7
         }
     },

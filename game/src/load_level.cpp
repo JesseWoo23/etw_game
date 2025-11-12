@@ -194,7 +194,11 @@ void loadHallway(WorldSystem* world, RenderSystem *renderer, int previous_level,
     createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 
     createBakedText("Try Level " + std::to_string(previous_level - 1) + " Again?", 1, { 100, 700 }, { 1, 1, 1 });
-    createBakedText("Go to Level " + std::to_string(next_level - 1), 1, { 950, 700 }, { 1, 1, 1 });
+    if (next_level == -2) {
+        createBakedText("Go to Demo Room", 1, { 950, 700 }, { 1, 1, 1 });
+    } else {
+        createBakedText("Go to Level " + std::to_string(next_level - 1), 1, { 950, 700 }, { 1, 1, 1 });
+    }
     createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), previous_level, 4); 
     createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), next_level, 5);
 }

@@ -694,7 +694,7 @@ void WorldSystem::restart_game() {
 	player = createPlayer(renderer, vec2(100, 570));
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
-	//switch_level(-3); 
+	//switch_level(-4); 
 	current_level = 0;
 
 	// Mark level 0 as visited and trigger camera pan on first game start
@@ -908,6 +908,13 @@ void WorldSystem::switch_level(int level_number) {
 			start = vec2(640, -100);
 			current_level = -3;
 			loadHallway(this, renderer, 3, 4);
+			break;
+		}
+		case -4: { // level 3 to 4 hallway
+			playMusic(hallway);
+			start = vec2(640, -100);
+			current_level = -4;
+			loadHallway(this, renderer, 4, -2); // goes back to the demo room
 			break;
 		}
 
