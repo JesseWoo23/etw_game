@@ -694,7 +694,7 @@ void WorldSystem::restart_game() {
 	player = createPlayer(renderer, vec2(100, 570));
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
-	//switch_level(4); 
+	//switch_level(-3); 
 	current_level = 0;
 
 	// Mark level 0 as visited and trigger camera pan on first game start
@@ -739,6 +739,7 @@ void WorldSystem::switch_level(int level_number) {
 	//Player
 	createBackground(renderer, 0.5, 1, window_height_px * 12, window_width_px);
 	player = createPlayer(renderer, vec2(100, 570));
+	//player = createPlayer(renderer, vec2(100, -1570));
 	//player = createPlayer(renderer, vec2(500, -500));
 	float pit_y = 610 + 2 * window_height_px;
 	//camera = createCamera(vec2(640, 350), 1.f);
@@ -843,50 +844,13 @@ void WorldSystem::switch_level(int level_number) {
             start = vec2(640, 100);
 			current_level = 0;
 			break;
-        case -1: {
-            // guard: prevent divide-by-zero
+        case -1: { // level 1 to 2 hallway
 			playMusic(hallway);
 
-            float scoreFraction = 0.0f;
-            if (coins != 0) {
-                scoreFraction = float(score) / float(coins);
-            }
-
-			//std::cout << "Score: " << score << " Coins: " << coins << std::endl;
-
             start = vec2(640, -100);
-            char grade;
-            if (scoreFraction >= 1.0f) {
-                grade = 'A';
-            } else if (scoreFraction >= 0.8f) {
-                grade = 'B';
-            } else if (scoreFraction >= 0.6f) {
-                grade = 'C';
-            } else if (scoreFraction >= 0.4f) {
-                grade = 'D';
-            } else {
-                grade = 'F';
-            }
-
-            std::stringstream score_text;
-            score_text << "Grade: " << grade;
-            createBakedText(score_text.str(), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
-
 			current_level = -1;
-            
-            // level geometry / UI
-			createTerrain(renderer, { 0, -100}, { 1280, 250 });
-            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-            createTerrain(renderer, { 0, -100 }, { 50, 670 });
-            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 
-
-			createBakedText("Try Level 1 Again?", 1, { 125, 700 }, { 1, 1, 1 });
-			createBakedText("Level 2", 1, { 950, 700 }, { 1, 1, 1 });
-            createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), 2, 4); // previous level
-            createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), 3, 5); // next level, it's two for now
-
+			loadHallway(this, renderer, 2, 3);
             break;
         }
 		case -2: { // mechanic room
@@ -941,45 +905,10 @@ void WorldSystem::switch_level(int level_number) {
 		}
 		case -3: { // level 2 to 3 hallway
 			playMusic(hallway);
-
-            float scoreFraction = 0.0f;
-            if (coins != 0) {
-                scoreFraction = float(score) / float(coins);
-            }
-
-            start = vec2(640, -100);
-            char grade;
-            if (scoreFraction >= 1.0f) {
-                grade = 'A';
-            } else if (scoreFraction >= 0.8f) {
-                grade = 'B';
-            } else if (scoreFraction >= 0.6f) {
-                grade = 'C';
-            } else if (scoreFraction >= 0.4f) {
-                grade = 'D';
-            } else {
-                grade = 'F';
-            }
-
-            std::stringstream score_text;
-            score_text << "Grade: " << grade;
-            createBakedText(score_text.str(), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
-
-			current_level = -1;
-            
-            // level geometry / UI
-			createTerrain(renderer, { 0, -100}, { 1280, 250 });
-            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-            createTerrain(renderer, { 0, -100 }, { 50, 670 });
-            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
-
-
-			createBakedText("Try Level 2 Again?", 1, { 125, 700 }, { 1, 1, 1 });
-			createBakedText("Level 3", 1, { 1050, 700 }, { 1, 1, 1 });
-            createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), 3, 4); // previous level
-            createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), 4, 5); // next level, it's two for now
-			/* break; */
+			start = vec2(640, -100);
+			current_level = -3;
+			loadHallway(this, renderer, 3, 4);
+			break;
 		}
 
 	// Start camera pan-down animation on first visit

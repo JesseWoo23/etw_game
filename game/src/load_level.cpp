@@ -164,3 +164,37 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
         std::cout << "JSON is not an array" << std::endl;
     }
 }
+
+void loadHallway(WorldSystem* world, RenderSystem *renderer, int previous_level, int next_level) {
+
+    float scoreFraction = 0.0f;
+    if (world->coins != 0) {
+        scoreFraction = float(world->score) / float(world->coins);
+    }
+
+    char grade;
+    if (scoreFraction >= 1.0f) {
+        grade = 'A';
+    } else if (scoreFraction >= 0.8f) {
+        grade = 'B';
+    } else if (scoreFraction >= 0.6f) {
+        grade = 'C';
+    } else if (scoreFraction >= 0.4f) {
+        grade = 'D';
+    } else {
+        grade = 'F';
+    }
+
+    createBakedText("Grade: " + std::string(1, grade), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
+    
+    createTerrain(renderer, { 0, -100}, { 1280, 250 });
+    createTerrain(renderer, { 0, 670 }, { 1280, 1300 });
+    createTerrain(renderer, { 0, -100 }, { 50, 670 });
+    createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+    createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+
+    createBakedText("Try Level " + std::to_string(previous_level - 1) + " Again?", 1, { 100, 700 }, { 1, 1, 1 });
+    createBakedText("Go to Level " + std::to_string(next_level - 1), 1, { 950, 700 }, { 1, 1, 1 });
+    createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), previous_level, 4); 
+    createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), next_level, 5);
+}
