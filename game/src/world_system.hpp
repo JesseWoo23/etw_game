@@ -69,6 +69,8 @@ private:
 	void playSound(int id);
 	void checkSound(Mix_Chunk* sound);
 
+	void fireworks(int grade);
+
 	void tutorialText();
 	int tutorialSection = 0;
 	std::vector<Entity> tutorialTexts;

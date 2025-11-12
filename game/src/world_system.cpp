@@ -526,6 +526,7 @@ void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
 
 		// std::cout << "START " << inspace.position.y << "a " << rocket.acceleration * (elapsed_ms_since_last_update / 1000.f) << std::endl;
 		if (motion.velocity.y < 0 && rocket.moving) {
+			//std::cout << inspace.position.y << std::endl;
 			if (inspace.position.y <= rocket.end_y) {
 				Entity& player_entity = registry.players.entities[0];
 				Player& player = registry.players.get(player_entity);
@@ -543,6 +544,7 @@ void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
 		}
 		else if (motion.velocity.y > 0 && inspace.position.y >= rocket.start_y && rocket.moving) {
 			rocket.moving = false;
+			motion.velocity.y = 0;
 			inspace.position.y = rocket.start_y;
 		}
 	}
@@ -696,6 +698,8 @@ void WorldSystem::restart_game() {
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	//switch_level(-4); 
 	current_level = 0;
+
+	//createRocket(renderer, { 200,  700}, 600, 100, 50, 50);
 
 	// Mark level 0 as visited and trigger camera pan on first game start
 	bool is_first_visit = (visited_levels.find(0) == visited_levels.end());
@@ -870,7 +874,8 @@ void WorldSystem::switch_level(int level_number) {
             createTerrain(renderer, { 200, 570 }, { 225, 670 });
             createTerrain(renderer, { 575 , 570 }, { 600, 670 });
             createAggroCrab(renderer, vec2(350, 635));
-			createSlime(renderer, vec2(800, 635));
+			// createSlime(renderer, vec2(800, 635));
+			createPeashooter(renderer, vec2(800, 635));
 
             //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
             //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
@@ -1091,6 +1096,22 @@ void WorldSystem::handle_collisions()
 				// Lock player input during knockback
 				player.is_knockback = true;
 				player.knockback_timer_ms = 300.0f;
+			}
+		}
+
+		if (registry.peashooters.has(entity) && registry.players.has(entity_other)) {
+			Player& player = registry.players.get(entity_other);
+			if (player.is_invincible) { continue; }
+			minor_death(entity_other);
+		}
+
+		if (registry.peas.has(entity)) {
+			if (registry.players.has(entity_other)) {
+				Player& player = registry.players.get(entity_other);
+				if (player.is_invincible) { continue; }
+				minor_death(entity_other);
+			} else if (registry.terrains.has(entity_other) || registry.deathPits.has(entity_other)) {
+				registry.remove_all_components_of(entity);
 			}
 		}
 
@@ -1466,6 +1487,24 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	}
 
 	// if player is wall sliding, they can jump OFF the wall in the opposite direction of sliding
+	// this makes wall jumping too trivial when just pressing space makes you wall jump automatically.
+	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE) {
+		if (p.is_jumping && !p.is_wall_jumping) { 
+			if (m.blockLeft && !m.blockDown ) {
+				m.velocity.x = 350;
+				m.velocity.y = -300;
+				p.is_wall_jumping = true;
+				playSound(jump);
+			}
+			else if (m.blockRight && !m.blockDown ) {
+				m.velocity.x = -350;
+				m.velocity.y = -300;
+				p.is_wall_jumping = true;
+				playSound(jump);
+			}
+		}
+	}
+
 	if (action == GLFW_PRESS && key == GLFW_KEY_SPACE &&
         (!p.is_jumping || p.is_wall_sliding || (p.is_moving_left && m.blockLeft && !m.blockDown) || (p.is_moving_right && m.blockRight && !m.blockDown)))
     {
@@ -1490,23 +1529,13 @@ void WorldSystem::on_key(int key, int, int action, int mod)
             }
 
             m.velocity.y = -300;
-
-			/* std::cout << "wall jumping" << std::endl;
-			std::cout << "is_moving_left: " << p.is_moving_left << std::endl;
-			std::cout << "is_moving_right: " << p.is_moving_right << std::endl;
-			std::cout << "is_wall_sliding: " << p.is_wall_sliding << std::endl;
-			std::cout << "is_wall_jumping: " << p.is_wall_jumping << std::endl;
-			std::cout << "is_jumping: " << p.is_jumping << std::endl; */
 		}
 		else
 		{
 			m.velocity.y = -400;
 		}
 
-	} /* else if (action == GLFW_RELEASE && key == GLFW_KEY_SPACE) {
-		p.is_wall_jumping = false;
-
-	} */
+	} 
 
     if (action == GLFW_PRESS && key == GLFW_KEY_R && p.current_item.type != NONE) {
         switch (p.current_item.type) {
@@ -1551,6 +1580,10 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 			}
 		}
 	}
+
+	//if (action == GLFW_PRESS && key == GLFW_KEY_P) {
+	//	fireworks(1);
+	//}
 }
 
 void WorldSystem::on_mouse_move(vec2 mouse_position)
@@ -1657,7 +1690,7 @@ void WorldSystem::tutorialText() {
 
 	InSpace& is = registry.inspaces.get(registry.players.entities[0]);
 
-	if (is.position.x < window_width_px / 2) {
+	if (is.position.x < window_width_px / 2 - 30) {
 		if (is.position.y > 550) {
 			if (tutorialSection != 1) {
 				tutorialSection = 1;
@@ -1716,5 +1749,13 @@ void WorldSystem::tutorialText() {
 			}
 		}
 
+	}
+}
+
+void WorldSystem::fireworks(int grade) {
+	if (grade == 1) {
+		createParticleEmitter(renderer, { 400, 575 }, 500, 1000, 100, true, true, 100, { 0, 25 }, { 1, 0.25, 0, 1 }, 2000, 3);
+		createParticleEmitter(renderer, { 400, 575 }, 500, 400, 75, true, true, 50, { 0, 25 }, { 1, 1, 0, 1 }, 3000, 3);
+		createParticleEmitter(renderer, { 400, 575 }, 500, 700, 50, true, true, 75, { 0, 25 }, {1, 0.5, 0, 1 }, 2500, 3);
 	}
 }

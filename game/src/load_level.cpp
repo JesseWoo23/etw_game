@@ -158,6 +158,10 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 vec2 hit = {first_value["hit"][0], first_value["hit"][1]};
                 createBat(renderer, start, end, hit);
                 std::cout << "Bat " << i << " created" << std::endl;
+            } else if (first_key == "Peashooter") {
+                vec2 position = {first_value["position"][0], first_value["position"][1]};
+                createPeashooter(renderer, position);
+                std::cout << "Peashooter" << i << " created" << std::endl;
             }
         }
     } else {
