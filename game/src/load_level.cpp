@@ -144,6 +144,20 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 vec2 position = {first_value["position"][0], first_value["position"][1]};
                 createSlime(renderer, position);
                 std::cout << "Slime " << i << " created" << std::endl;
+            } else if (first_key == "Rocket") {
+                vec2 start = {first_value["start"][0], first_value["start"][1]};
+                float end = first_value["end"];
+                float acceleration = first_value["acceleration"];
+                float up_speed = first_value["up_speed"];
+                float down_speed = first_value["down_speed"];
+                createRocket(renderer, start, end, acceleration, up_speed, down_speed);
+                std::cout << "Rocket " << i << " created" << std::endl;
+            } else if (first_key == "Bat") {
+                vec2 start = {first_value["start"][0], first_value["start"][1]};
+                vec2 end = {first_value["end"][0], first_value["end"][1]};
+                vec2 hit = {first_value["hit"][0], first_value["hit"][1]};
+                createBat(renderer, start, end, hit);
+                std::cout << "Bat " << i << " created" << std::endl;
             } else if (first_key == "Peashooter") {
                 vec2 position = {first_value["position"][0], first_value["position"][1]};
                 createPeashooter(renderer, position);
@@ -153,4 +167,42 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
     } else {
         std::cout << "JSON is not an array" << std::endl;
     }
+}
+
+void loadHallway(WorldSystem* world, RenderSystem *renderer, int previous_level, int next_level) {
+
+    float scoreFraction = 0.0f;
+    if (world->coins != 0) {
+        scoreFraction = float(world->score) / float(world->coins);
+    }
+
+    char grade;
+    if (scoreFraction >= 1.0f) {
+        grade = 'A';
+    } else if (scoreFraction >= 0.8f) {
+        grade = 'B';
+    } else if (scoreFraction >= 0.6f) {
+        grade = 'C';
+    } else if (scoreFraction >= 0.4f) {
+        grade = 'D';
+    } else {
+        grade = 'F';
+    }
+
+    createBakedText("Grade: " + std::string(1, grade), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
+    
+    createTerrain(renderer, { 0, -100}, { 1280, 250 });
+    createTerrain(renderer, { 0, 670 }, { 1280, 1300 });
+    createTerrain(renderer, { 0, -100 }, { 50, 670 });
+    createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
+    createTerrain(renderer, { 0, -500 }, { 1280, -100 });
+
+    createBakedText("Try Level " + std::to_string(previous_level - 1) + " Again?", 1, { 100, 700 }, { 1, 1, 1 });
+    if (next_level == -2) {
+        createBakedText("Go to Demo Room", 1, { 950, 700 }, { 1, 1, 1 });
+    } else {
+        createBakedText("Go to Level " + std::to_string(next_level - 1), 1, { 950, 700 }, { 1, 1, 1 });
+    }
+    createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), previous_level, 4); 
+    createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), next_level, 5);
 }

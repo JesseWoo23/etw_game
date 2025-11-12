@@ -691,10 +691,12 @@ void WorldSystem::restart_game() {
 	//Player
 	//player = createPlayer(renderer, vec2(800, -570));
 	//player = createPlayer(renderer, vec2(100, -1800));
-	player = createPlayer(renderer, vec2(100, 575));
+	//player = createPlayer(renderer, vec2(500, -500));
 	//player = createPlayer(renderer, vec2(100, -1250));
+	player = createPlayer(renderer, vec2(100, 570));
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+	//switch_level(-4); 
 	current_level = 0;
 
 	//createRocket(renderer, { 200,  700}, 600, 100, 50, 50);
@@ -741,6 +743,8 @@ void WorldSystem::switch_level(int level_number) {
 	//Player
 	createBackground(renderer, 0.5, 1, window_height_px * 12, window_width_px);
 	player = createPlayer(renderer, vec2(100, 570));
+	//player = createPlayer(renderer, vec2(100, -1570));
+	//player = createPlayer(renderer, vec2(500, -500));
 	float pit_y = 610 + 2 * window_height_px;
 	//camera = createCamera(vec2(640, 350), 1.f);
 	pause_screen = createPauseScreen(renderer,
@@ -757,15 +761,12 @@ void WorldSystem::switch_level(int level_number) {
             createTerrain(renderer, { 0, -100 }, { 50, 670 });
             createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
             createTerrain(renderer, { 0, -500 }, { 1280, -100 });
-
             std::cout << "Created terrain" << std::endl;
         
             // Crab Pen
-            //createTerrain(renderer, { 200, 570 }, { 250, 670 });
-            //createTerrain(renderer, { 800 , 570 }, { 850, 670 });
             createAggroCrab(renderer, vec2(600, 645));
-
             std::cout << "Created aggro crab" << std::endl;
+
             // Locked gate and key
             //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
             //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
@@ -824,6 +825,19 @@ void WorldSystem::switch_level(int level_number) {
 			current_level = 3;
 			break;
 		}
+		case 4: {
+			playMusic(level);
+			coins = 0;
+			score = 0;
+			
+			loadLevel(this, renderer, 3, levels_path("level_3.json"));
+			createDeathPit(renderer, pit_y);
+			start = vec2(640, -2400);
+			Text& text = registry.texts.get(score_text);
+			text.content = "Score: " + std::to_string(score);
+			current_level = 4;
+			break;
+		}
 		case 0:
 			playMusic(hallway);
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
@@ -831,53 +845,16 @@ void WorldSystem::switch_level(int level_number) {
             start = vec2(640, 100);
 			current_level = 0;
 			break;
-        case -1: {
-            // guard: prevent divide-by-zero
+        case -1: { // level 1 to 2 hallway
 			playMusic(hallway);
 
-            float scoreFraction = 0.0f;
-            if (coins != 0) {
-                scoreFraction = float(score) / float(coins);
-            }
-
-			//std::cout << "Score: " << score << " Coins: " << coins << std::endl;
-
             start = vec2(640, -100);
-            char grade;
-            if (scoreFraction >= 1.0f) {
-                grade = 'A';
-            } else if (scoreFraction >= 0.8f) {
-                grade = 'B';
-            } else if (scoreFraction >= 0.6f) {
-                grade = 'C';
-            } else if (scoreFraction >= 0.4f) {
-                grade = 'D';
-            } else {
-                grade = 'F';
-            }
-
-            std::stringstream score_text;
-            score_text << "Grade: " << grade;
-            createBakedText(score_text.str(), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
-
 			current_level = -1;
-            
-            // level geometry / UI
-			createTerrain(renderer, { 0, -100}, { 1280, 250 });
-            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-            createTerrain(renderer, { 0, -100 }, { 50, 670 });
-            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 
-
-			createBakedText("Try Level 1 Again?", 1, { 125, 700 }, { 1, 1, 1 });
-			createBakedText("Level 2", 1, { 950, 700 }, { 1, 1, 1 });
-            createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), 2, 4); // previous level
-            createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), 3, 5); // next level, it's two for now
-
+			loadHallway(this, renderer, 2, 3);
             break;
         }
-		case -2: // mechanic room
+		case -2: { // mechanic room
 			playMusic(hallway);
 			coins = 0;
 			score = 0;
@@ -910,7 +887,9 @@ void WorldSystem::switch_level(int level_number) {
 			createTerrain(renderer, { 425, 110 }, { 450, 225 });
 			createGolem(renderer, { 375, 160 });
 
-			createBat(renderer, vec2(550, 200), vec2(750, 200), vec2(650, 250));
+			createItem(renderer, vec2(450, 550), JUMPER);
+			createItem(renderer, vec2(650, 450), JUMPER);
+			createBat(renderer, vec2(200, 600), vec2(450, 550),vec2(1000, 300) );
             //createTerrain(renderer, { 425, 200 }, { 575, 225 });
             //createTerrain(renderer, { 50, 200 }, { 200, 225 });
 
@@ -925,8 +904,22 @@ void WorldSystem::switch_level(int level_number) {
             start = vec2(640, -100);
 			current_level = -2;
 			break;
+		}
+		case -3: { // level 2 to 3 hallway
+			playMusic(hallway);
+			start = vec2(640, -100);
+			current_level = -3;
+			loadHallway(this, renderer, 3, 4);
+			break;
+		}
+		case -4: { // level 3 to 4 hallway
+			playMusic(hallway);
+			start = vec2(640, -100);
+			current_level = -4;
+			loadHallway(this, renderer, 4, -2); // goes back to the demo room
+			break;
+		}
 	}
-
 	// Start camera pan-down animation on first visit
 	if (is_first_visit && registry.inspaces.has(player)) {
 		InSpace &player_space = registry.inspaces.get(player);
