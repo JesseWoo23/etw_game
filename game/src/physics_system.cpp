@@ -153,6 +153,11 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 			inspace.position += motion.velocity * step_seconds;
 			continue;
 		}
+		if (registry.fireProj.has(entity)) {
+			inspace.position += motion.velocity * step_seconds;
+			continue;
+		}
+
 
 		if (!motion.blockDown && 
 			!registry.bats.has(entity) && 
