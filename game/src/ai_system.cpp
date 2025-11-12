@@ -160,10 +160,12 @@ void aggrosVisionCheck() {
 				if (!wallBlock(playerIs, enemyIs, terrains)) {
 					if (playerIs.position.x > enemyIs.position.x) {
 						registry.aggros.get(e).seeRight = true;
+						registry.aggros.get(e).seeLeft = false;
 						//std::cout << "Player right" << std::endl;
 					}
 					else {
 						registry.aggros.get(e).seeLeft = true;
+						registry.aggros.get(e).seeRight = false;
 						//std::cout << "Player left" << std::endl;
 					}
 
