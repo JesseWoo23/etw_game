@@ -1220,11 +1220,11 @@ void WorldSystem::set_player_color(Player player, Entity entity) {
         color.r = 0.7f;
         color.g = 0.1f;
         color.b = 0.2f;
-     else if (player.current_item.type == FIREBALL) {
+    } else if (player.current_item.type == FIREBALL) {
         color.r = 0.9f;
         color.g = 0.1f;
         color.b = 0.9f;
-    }} else {
+    } else {
         color = {1.0f, 1.0f, 1.0f};
     }
 }
@@ -1465,6 +1465,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_D)
 	{
+        p.direction = 1;
 		p.is_moving_right = true;
 		p.is_moving_left = false;
 	}
@@ -1481,6 +1482,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 	if (action == GLFW_PRESS && key == GLFW_KEY_A)
 	{
+        p.direction = -1;
 		p.is_moving_left = true;
 		p.is_moving_right = false;
 	}
@@ -1557,11 +1559,25 @@ void WorldSystem::on_key(int key, int, int action, int mod)
                 playSound(jumper);
                 p.current_item.type = NONE; // consume item
                 break;
-            default:
-                p.current_item.shots--;
-                if (p.current_item.shots == 0) {
+            case FIREBALL:
+                p.current_item.item.fb.shots--;
+                if (p.current_item.item.fb.shots == 0) {
                     p.current_item.type = NONE;
                 }
+                
+                createFireball(
+                    renderer,
+                    {
+                        inSpace.position.x + (p.direction * abs(inSpace.scale.x)),
+                        inSpace.position.y
+                    },
+                    {
+                        110 * p.direction,
+                        0
+                    }
+                );
+                break;
+            default:
                 break;
         }
         auto& color = registry.colors.get(player);

@@ -55,3 +55,4 @@ Entity createTitleScreen(RenderSystem* renderer, vec2 position);
 Entity createSlime(RenderSystem* renderer, vec2 position);
 Entity createPeashooter(RenderSystem* renderer, vec2 position);
 Entity createPea(RenderSystem* renderer, vec2 position, vec2 velocity);
+Entity createFireball(RenderSystem* renderer, vec2 position, vec2 velocity);
