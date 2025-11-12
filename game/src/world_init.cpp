@@ -902,7 +902,7 @@ Entity createFireball(RenderSystem *renderer, vec2 position, vec2 velocity)
 	auto& is = registry.inspaces.emplace(entity);
 	is.angle = 0.f;
 	is.position = position;
-	is.scale = { PEA_WIDTH, PEA_HEIGHT };
+	is.scale = { 20, 20 };
 
     registry.fireProj.emplace(entity);
 	registry.renderRequests.insert(

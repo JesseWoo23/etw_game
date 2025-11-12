@@ -139,6 +139,7 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_gate = Mix_LoadWAV(audio_path("gate.wav").c_str());
 	chunk_hourglass = Mix_LoadWAV(audio_path("hourglass.wav").c_str());
 	chunk_jumper = Mix_LoadWAV(audio_path("jumper.wav").c_str());
+	chunk_fireball = Mix_LoadWAV(audio_path("fireball.wav").c_str());
 	checkSound(chunk_coin1);
 	checkSound(chunk_coin2);
 	checkSound(chunk_coin3);
@@ -152,7 +153,7 @@ GLFWwindow *WorldSystem::create_window()
 	checkSound(chunk_gate);
 	checkSound(chunk_hourglass);
 	checkSound(chunk_jumper);
-
+	checkSound(chunk_fireball);
 	return window;
 }
 
@@ -182,7 +183,8 @@ enum SOUNDS {
 	key,
 	gate,
     hourglass,
-    jumper
+    jumper,
+    fireball
 };
 
 void WorldSystem::playMusic(int id) {
@@ -233,6 +235,9 @@ void WorldSystem::playSound(int id) {
 	}
     else if (id == jumper) {
 		Mix_PlayChannel(-1, chunk_jumper, 0);
+	}
+    else if (id == fireball) {
+		Mix_PlayChannel(-1, chunk_fireball, 0);
 	}
 }
 
@@ -966,7 +971,15 @@ void WorldSystem::handle_collisions()
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
 
-
+        if (registry.fireProj.has(entity_other)) {
+            if (registry.crabs.has(entity) || registry.bats.has(entity) || registry.golems.has(entity) || registry.peashooters.has(entity)) {
+                Motion& motion_e = registry.motions.get(entity);
+                motion_e.stunned = 2000;
+                registry.remove_all_components_of(entity_other);
+            } else if (registry.terrains.has(entity)) {
+                registry.remove_all_components_of(entity_other);
+            }
+        }
         if (
             registry.buttons.has(entity) &&
             (registry.players.has(entity_other) || registry.crabs.has(entity_other) || registry.golems.has(entity_other))
@@ -1564,7 +1577,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
                 if (p.current_item.item.fb.shots == 0) {
                     p.current_item.type = NONE;
                 }
-                
+                playSound(fireball);
                 createFireball(
                     renderer,
                     {
@@ -1572,7 +1585,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
                         inSpace.position.y
                     },
                     {
-                        110 * p.direction,
+                        200 * p.direction,
                         0
                     }
                 );
