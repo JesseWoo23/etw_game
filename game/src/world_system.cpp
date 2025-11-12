@@ -1565,6 +1565,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
                 registry.deathPits.get(registry.deathPits.entities[0]).freeze_time = p.current_item.item.hg.freeze_time;
                 playSound(hourglass);
                 p.current_item.type = NONE; // consume item
+
                 break;
             case JUMPER:
                 p.is_jumping = true;
@@ -1593,10 +1594,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
             default:
                 break;
         }
-        auto& color = registry.colors.get(player);
-        color.r = 1.f;
-        color.g = 1.f;
-        color.b = 1.f;
+        set_player_color(p, player);
 
     }
 
