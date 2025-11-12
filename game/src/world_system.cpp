@@ -761,15 +761,12 @@ void WorldSystem::switch_level(int level_number) {
             createTerrain(renderer, { 0, -100 }, { 50, 670 });
             createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
             createTerrain(renderer, { 0, -500 }, { 1280, -100 });
-
             std::cout << "Created terrain" << std::endl;
         
             // Crab Pen
-            //createTerrain(renderer, { 200, 570 }, { 250, 670 });
-            //createTerrain(renderer, { 800 , 570 }, { 850, 670 });
             createAggroCrab(renderer, vec2(600, 645));
-
             std::cout << "Created aggro crab" << std::endl;
+
             // Locked gate and key
             //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
             //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
@@ -922,7 +919,7 @@ void WorldSystem::switch_level(int level_number) {
 			loadHallway(this, renderer, 4, -2); // goes back to the demo room
 			break;
 		}
-
+	}
 	// Start camera pan-down animation on first visit
 	if (is_first_visit && registry.inspaces.has(player)) {
 		InSpace &player_space = registry.inspaces.get(player);
@@ -934,7 +931,6 @@ void WorldSystem::switch_level(int level_number) {
 		start_camera_pan(start, target, 3000.f);
 		std::cout << "Starting camera pan-down animation for level " << level_number << std::endl;
 	}
-}
 }
 
 // Compute collisions between entities
