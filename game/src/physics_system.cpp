@@ -126,6 +126,15 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 	for(uint i = 0; i< motion_registry.size(); i++)
 	{
 		Motion& motion = motion_registry.components[i];
+        if (motion.stunned != 0) {
+            motion.stunned -= elapsed_ms;
+            if (motion.stunned < 0) {
+                motion.stunned = 0.0;
+            } else {
+                continue;
+            }
+            
+        }
 		Entity entity = motion_registry.entities[i];
 
         if (registry.doors.has(entity)) { // special case for doors

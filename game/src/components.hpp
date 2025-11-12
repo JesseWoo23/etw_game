@@ -117,6 +117,7 @@ struct Motion
 	bool blockRight = false;
 	bool blockUp = false;
 	bool blockDown = false;
+    float stunned = 0.0;
 };
 
 struct Fireball {
