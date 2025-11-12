@@ -72,7 +72,8 @@ enum class TEXTURE_ASSET_ID
 	PEASHOOTER_1 = 39,
 	PEASHOOTER_2 = 40,
 	PEA = 41,
-	TEXTURE_COUNT = PEA + 1,
+    CIRCLET = 42,
+	TEXTURE_COUNT = CIRCLET + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -118,7 +119,7 @@ struct Motion
 };
 
 struct Fireball {
-
+    int shots;
 };
 
 struct HourGlass {
@@ -216,6 +217,7 @@ struct Camera
 	float smoothFactor = 0.03f;
 
 };
+
 
 struct Background {
 	float parallax = 0.5f;
