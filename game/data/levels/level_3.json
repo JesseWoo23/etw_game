@@ -376,5 +376,130 @@
             "upLeft": [25, -1175],
             "bottomRight": [50, -925]
         }
+    },
+    {
+        "Coin": {
+            "position": [75, -1230]
+        }
+    },
+    {
+        "Coin": {
+            "position": [125, -1230]
+        }
+    },
+    {
+        "Coin": {
+            "position": [75, -1280]
+        }
+    },
+    {
+        "Coin": {
+            "position": [125, -1280]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1180, -1700]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1180, -1600]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1180, -1500]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1180, -1400]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1180, -1300]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1180, -1200]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1180, -1100]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1180, -1000]
+        }
+    },
+    {
+        "Coin": {
+            "position": [630, -1830]
+        }
+    },
+    {
+        "Coin": {
+            "position": [680, -1830]
+        }
+    },
+    {
+        "Coin": {
+            "position": [630, -1880]
+        }
+    },
+    {
+        "Coin": {
+            "position": [680, -1880]
+        }
+    },
+    {
+        "Coin": {
+            "position": [680, -1880]
+        }
+    },
+    {
+        "Coin": {
+            "position": [770, 450]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1070, 450]
+        }
+    },
+    {
+        "Coin": {
+            "position": [770, 400]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1070, 400]
+        }
+    },
+    {
+        "Coin": {
+            "position": [770, 350]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1070, 350]
+        }
+    },
+    {
+        "Coin": {
+            "position": [100, 300]
+        }
+    },
+    {
+        "Coin": {
+            "position": [150, 300]
+        }
     }
 ]
