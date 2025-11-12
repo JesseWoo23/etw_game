@@ -840,3 +840,76 @@ Entity createSlime(RenderSystem *renderer, vec2 position)
 
 	return entity;
 }
+
+Entity createPeashooter(RenderSystem *renderer, vec2 position)
+{
+	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+	auto& c = registry.colors.emplace(entity);
+	c.r = 0.0f;
+	c.g = 1.0f;
+	c.b = 0.0f;
+
+	// Initialize the position, scale, and physics components
+	auto& motion = registry.motions.emplace(entity);
+	auto& is = registry.inspaces.emplace(entity);
+	is.angle = 0.f;
+	motion.velocity = { 0, 0 }; // stationary
+	is.position = position;
+
+	auto& terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = { position.x + (std::abs(PEASHOOTER_WIDTH) / 2), position.y + (std::abs(PEASHOOTER_HEIGHT) / 2) };
+	terrain.upLeft = { position.x - (std::abs(PEASHOOTER_WIDTH) / 2), position.y - (std::abs(PEASHOOTER_HEIGHT) / 2) };
+
+	registry.aggros.emplace(entity);
+	registry.peashooters.emplace(entity);
+
+	is.scale = vec2({ PEASHOOTER_WIDTH, PEASHOOTER_HEIGHT });
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::PEASHOOTER_1,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::PEASHOOTER_1,
+					TEXTURE_ASSET_ID::PEASHOOTER_2 };
+	anim.frame_duration_ms = 300.f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
+
+	return entity;
+}
+
+Entity createPea(RenderSystem *renderer, vec2 position, vec2 velocity)
+{
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+	
+	auto& motion = registry.motions.emplace(entity);
+	motion.velocity = velocity;
+
+	auto& is = registry.inspaces.emplace(entity);
+	is.angle = 0.f;
+	is.position = position;
+	is.scale = { PEA_WIDTH, PEA_HEIGHT };
+
+	registry.peas.emplace(entity);
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::PEA,
+		EFFECT_ASSET_ID::TEXTURED,
+		GEOMETRY_BUFFER_ID::SPRITE });
+	
+	return entity;
+}

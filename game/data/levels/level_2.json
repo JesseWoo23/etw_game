@@ -265,15 +265,15 @@
     },
     {
         "Button": {
-            "position": [775, -1260],
+            "position": [675, -1260],
             "id": 3,
             "color": [0, 0.84, 0]
         }
     },
     {
         "Door": {
-            "upLeft": [1000, -1400],
-            "bottomRight": [1025, -1250],
+            "upLeft": [900, -1425],
+            "bottomRight": [925, -1250],
             "button_id": 3,
             "color": [0, 0.84, 0],
             "open_speed": 500,
@@ -282,7 +282,7 @@
     },
     {
         "Key": {
-            "position": [1150, -1350],
+            "position": [1050, -1350],
             "id": 30,
             "color": [0.84, 0.84, 0.84]
         }
@@ -297,13 +297,19 @@
     },
     {
         "Crab": {
-            "position": [1100, -1300]
+            "position": [1000, -1300]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1130, -1425],
+            "bottomRight": [1230, -1250]
         }
     },
     {
         "Terrain": {
             "upLeft": [475, -1450],
-            "bottomRight": [1230, -1400]
+            "bottomRight": [1230, -1425]
         }
     },
     {

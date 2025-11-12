@@ -23,6 +23,10 @@ const float GOLEM_WIDTH = 60.0f;
 const float GOLEM_HEIGHT = 80.0f;
 const float SLIME_WIDTH = 60.0f;
 const float SLIME_HEIGHT = 39.0f;
+const float PEASHOOTER_WIDTH = 64.0f;
+const float PEASHOOTER_HEIGHT = 64.0f;
+const float PEA_WIDTH = 15.0f;
+const float PEA_HEIGHT = 15.0f;
 
 Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed);
 Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br);
@@ -49,3 +53,5 @@ Entity createParticle(RenderSystem* renderer, vec2 position, vec2 velocity, vec4
 Entity createItem(RenderSystem* renderer, vec2 position, enum ItemType type);
 Entity createTitleScreen(RenderSystem* renderer, vec2 position);
 Entity createSlime(RenderSystem* renderer, vec2 position);
+Entity createPeashooter(RenderSystem* renderer, vec2 position);
+Entity createPea(RenderSystem* renderer, vec2 position, vec2 velocity);

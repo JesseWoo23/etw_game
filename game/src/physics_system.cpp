@@ -131,6 +131,7 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
         if (registry.doors.has(entity)) { // special case for doors
             continue;
         }
+
         if (registry.deathPits.has(entity)) {
             DeathPit& dp = registry.deathPits.get(entity);
             if (dp.freeze_time > 0.f) {
@@ -147,6 +148,12 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 
 		float step_seconds = elapsed_ms / 1000.f;
 
+		// peas ignore gravity
+		if (registry.peas.has(entity)) {
+			inspace.position += motion.velocity * step_seconds;
+			continue;
+		}
+
 		if (!motion.blockDown && 
 			!registry.bats.has(entity) && 
 			!registry.rockets.has(entity) &&
@@ -154,7 +161,7 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 			motion.velocity.y += GRAVITY * step_seconds;
 		}
 
-		if (registry.crabs.has(entity) || registry.golems.has(entity) || registry.slimes.has(entity)) {
+		if (registry.crabs.has(entity) || registry.golems.has(entity) || registry.slimes.has(entity) || registry.peashooters.has(entity)) {
 			if (motion.blockLeft) {
 				inspace.position.x += 1;
 			}

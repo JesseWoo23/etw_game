@@ -35,8 +35,10 @@ int main()
 
 	// initialize the main systems
 	renderer.init(window);
+	glfwMakeContextCurrent(window);
+	glfwSwapInterval(1);
 	world.init(&renderer);
-	ai.init();
+	ai.init(&renderer);
 
 	// variable timestep loop
 	auto t = Clock::now();

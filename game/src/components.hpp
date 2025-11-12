@@ -69,7 +69,10 @@ enum class TEXTURE_ASSET_ID
 	TITLE_SCREEN = 36,
 	SLIME_1 = 37,
 	SLIME_2 = 38,
-	TEXTURE_COUNT = SLIME_2 + 1,
+	PEASHOOTER_1 = 39,
+	PEASHOOTER_2 = 40,
+	PEA = 41,
+	TEXTURE_COUNT = PEA + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -241,6 +244,10 @@ struct Golem
 
 struct Slime
 {
+};
+
+struct Peashooter {
+	float shoot_timer_ms = 0.0f;
 };
 
 struct Triangle {
@@ -461,4 +468,8 @@ struct DeathPit
 {
 	float speed = -30.f; // rise rate
     float freeze_time = 0.f;
+};
+
+struct Pea
+{	
 };
