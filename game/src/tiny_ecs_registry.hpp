@@ -10,6 +10,7 @@ class ECSRegistry
 	std::vector<ContainerInterface *> registry_list;
 
 public:
+	ComponentContainer<FireProj> fireProj;
 	ComponentContainer<PauseScreen> pauseScreens;
 	ComponentContainer<Motion> motions;
 	ComponentContainer<Collision> collisions;
@@ -52,6 +53,7 @@ public:
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
 	{
+		registry_list.push_back(&fireProj);
 		registry_list.push_back(&items);
 		registry_list.push_back(&bakedtexts);
 		registry_list.push_back(&bats);

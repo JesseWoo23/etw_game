@@ -95,7 +95,8 @@ class RenderSystem {
 		textures_path("peashooter1.png"),
 		textures_path("peashooter2.png"),
 		textures_path("pea.png"),
-        textures_path("circlet.png")
+        textures_path("circlet.png"),
+        textures_path("fireball.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
