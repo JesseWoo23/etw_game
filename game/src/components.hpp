@@ -73,7 +73,8 @@ enum class TEXTURE_ASSET_ID
 	PEASHOOTER_2 = 40,
 	PEA = 41,
     CIRCLET = 42,
-	TEXTURE_COUNT = CIRCLET + 1,
+    FIREBALL = 43,
+	TEXTURE_COUNT = FIREBALL + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -133,6 +134,10 @@ enum ItemType {
     FIREBALL
 };
 
+struct FireProj {
+
+};
+
 struct Item {
     enum ItemType type;
     union {
@@ -169,6 +174,7 @@ struct Player
 	bool is_moving_left = false;
 	bool is_wall_sliding = false;
 	bool is_wall_jumping = false;
+    int direction = 1;
 	Motion *moving_platform = nullptr;
     bool is_rocket_platform = false;
 	bool has_key = false;
