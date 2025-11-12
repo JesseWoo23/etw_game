@@ -72,7 +72,9 @@ enum class TEXTURE_ASSET_ID
 	PEASHOOTER_1 = 39,
 	PEASHOOTER_2 = 40,
 	PEA = 41,
-	TEXTURE_COUNT = PEA + 1,
+    CIRCLET = 42,
+    FIREBALL = 43,
+	TEXTURE_COUNT = FIREBALL + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -115,10 +117,11 @@ struct Motion
 	bool blockRight = false;
 	bool blockUp = false;
 	bool blockDown = false;
+    float stunned = 0.0;
 };
 
 struct Fireball {
-
+    int shots;
 };
 
 struct HourGlass {
@@ -130,6 +133,10 @@ enum ItemType {
     HOURGLASS,
     JUMPER,
     FIREBALL
+};
+
+struct FireProj {
+
 };
 
 struct Item {
@@ -168,6 +175,7 @@ struct Player
 	bool is_moving_left = false;
 	bool is_wall_sliding = false;
 	bool is_wall_jumping = false;
+    int direction = 1;
 	Motion *moving_platform = nullptr;
     bool is_rocket_platform = false;
 	bool has_key = false;
@@ -216,6 +224,7 @@ struct Camera
 	float smoothFactor = 0.03f;
 
 };
+
 
 struct Background {
 	float parallax = 0.5f;
