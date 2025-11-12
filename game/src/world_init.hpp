@@ -23,8 +23,8 @@ const float GOLEM_WIDTH = 60.0f;
 const float GOLEM_HEIGHT = 80.0f;
 const float SLIME_WIDTH = 60.0f;
 const float SLIME_HEIGHT = 39.0f;
-const float PEASHOOTER_WIDTH = 40.0f;
-const float PEASHOOTER_HEIGHT = 75.0f;
+const float PEASHOOTER_WIDTH = 64.0f;
+const float PEASHOOTER_HEIGHT = 64.0f;
 const float PEA_WIDTH = 15.0f;
 const float PEA_HEIGHT = 15.0f;
 
