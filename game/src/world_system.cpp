@@ -452,7 +452,10 @@ void WorldSystem::stepParticleEmitters(float elapsed_ms_since_last_update) {
 	for (Entity e : registry.particleEmitters.entities) {
 		ParticleEmitter& pe = registry.particleEmitters.get(e);
 
-		pe.lifespan -= elapsed_ms_since_last_update;
+		if (pe.lifespan != 9999999.f) {
+			pe.lifespan -= elapsed_ms_since_last_update;
+		}
+
 		if (pe.lifespan <= 0) {
 			registry.remove_all_components_of(e);
 			//std::cout << "PE: " << e << " despawned" << std::endl;
@@ -517,6 +520,7 @@ void WorldSystem::stepParticles(float elapsed_ms_since_last_update) {
 		p.position += p.velocity * (elapsed_ms_since_last_update / 1000.0f);
 
 	}
+	
 }
 
 void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
@@ -700,6 +704,8 @@ void WorldSystem::restart_game() {
 	//player = createPlayer(renderer, vec2(100, -1250));
 	player = createPlayer(renderer, vec2(100, 570));
 
+	createItem(renderer, { 200, 600 }, ItemType::FIREBALL);
+
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	//switch_level(-4); 
 	current_level = 0;
@@ -759,6 +765,7 @@ void WorldSystem::switch_level(int level_number) {
 	vec2 start, target;
 	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
 	visited_levels.insert(level_number);
+	level_number = -2;
 
 	switch (level_number) {
 		case 1:
@@ -848,6 +855,7 @@ void WorldSystem::switch_level(int level_number) {
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 
             start = vec2(640, 100);
+			createItem(renderer, vec2(500, 200), JUMPER);
 			current_level = 0;
 			break;
         case -1: { // level 1 to 2 hallway
@@ -891,6 +899,7 @@ void WorldSystem::switch_level(int level_number) {
 			createTerrain(renderer, { 425, 110 }, { 450, 225 });
 			createGolem(renderer, { 375, 160 });
 
+			createItem(renderer, vec2(300, 300), FIREBALL);
 			createItem(renderer, vec2(450, 550), JUMPER);
 			createItem(renderer, vec2(650, 450), JUMPER);
 			createBat(renderer, vec2(200, 600), vec2(450, 550),vec2(1000, 300) );
@@ -967,9 +976,53 @@ void WorldSystem::handle_collisions()
             if (registry.crabs.has(entity) || registry.bats.has(entity) || registry.golems.has(entity) || registry.peashooters.has(entity)) {
                 Motion& motion_e = registry.motions.get(entity);
                 motion_e.stunned = 2000;
+				InSpace& fbSpace = registry.inspaces.get(entity_other);
+
+				createParticleEmitter(renderer, fbSpace.position, 100, 200, 300, true, true, 150, { 0, 0 }, { 1.f, 0.3f, 1.f, 1.f }, 350.0f, 4);
+
+				//std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
+				//std::uniform_real_distribution<float> speedDist(80.f, 200.f);
+
+				//for (int n = 0; n < 30; n++) {
+				//	float th = angleDist(rng);
+				//	float sp = speedDist(rng);
+
+				//	vec2 vel = { cos(th) * sp, sin(th) * sp };
+
+				//	createParticle(
+				//		renderer,
+				//		fbSpace.position,            
+				//		vel,                           
+				//		{1.f, 0.3f, 1.f, 1.f},         
+				//		350.f,                         
+				//		4.f                           
+				//	);
+    //			}
                 registry.remove_all_components_of(entity_other);
             } else if (registry.terrains.has(entity)) {
-                registry.remove_all_components_of(entity_other);
+				InSpace& fbSpace = registry.inspaces.get(entity_other);
+
+				createParticleEmitter(renderer, fbSpace.position, 100, 200, 300, true, true, 150, { 0, 0 }, { 1.f, 0.3f, 1.f, 1.f }, 350.0f, 4);
+
+				//std::uniform_real_distribution<float> angledist(0.f, 2.f * 3.14159f);
+				//std::uniform_real_distribution<float> speeddist(80.f, 200.f);
+
+				//for (int n = 0; n < 30; n++) {
+				//	float th = angledist(rng);
+				//	float sp = speeddist(rng);
+
+				//	vec2 vel = { cos(th) * sp, sin(th) * sp };
+
+				//	createParticle(
+				//		renderer,
+				//		fbSpace.position,            
+				//		vel,                           
+				//		{1.f, 0.3f, 1.f, 1.f},         
+				//		350.f,                         
+				//		4.f                           
+				//	);
+    //			}
+				registry.remove_all_components_of(entity_other);
             }
         }
         if (
@@ -1117,6 +1170,7 @@ void WorldSystem::handle_collisions()
 		}
 
 		if (registry.peashooters.has(entity) && registry.players.has(entity_other)) {
+			
 			Player& player = registry.players.get(entity_other);
 			if (player.is_invincible) { continue; }
 			minor_death(entity_other);
@@ -1124,10 +1178,55 @@ void WorldSystem::handle_collisions()
 
 		if (registry.peas.has(entity)) {
 			if (registry.players.has(entity_other)) {
+				InSpace& ps = registry.inspaces.get(entity_other);
+
+				createParticleEmitter(renderer, ps.position, 100, 100, 100, true, true, 50, { 0, 0 }, { 0.3f, 1.f, 0.3f, 1.f }, 350.0f, 3);
+
+				//std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
+				//std::uniform_real_distribution<float> speedDist(30.f, 90.f);
+
+				//for (int i = 0; i < 10; i++) {
+				//	float th = angleDist(rng);
+				//	float sp = speedDist(rng);
+
+				//	vec2 vel = { cos(th) * sp, sin(th) * sp };
+
+				//	createParticle(
+				//		renderer,
+				//		ps.position,
+				//		vel,
+				//		{0.3f, 1.f, 0.3f, 1.f},
+				//		200.f,
+				//		3.f
+				//	);
+				//}
+				registry.remove_all_components_of(entity);
 				Player& player = registry.players.get(entity_other);
 				if (player.is_invincible) { continue; }
 				minor_death(entity_other);
 			} else if (registry.terrains.has(entity_other) || registry.deathPits.has(entity_other)) {
+				InSpace& ps = registry.inspaces.get(entity);
+
+				createParticleEmitter(renderer, ps.position, 100, 100, 100, true, true, 100, { 0, 0 }, { 0.3f, 1.f, 0.3f, 1.f }, 350.0f, 3);
+
+				//std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
+				//std::uniform_real_distribution<float> speedDist(30.f, 90.f);
+
+				//for (int i = 0; i < 10; i++) {
+				//	float th = angleDist(rng);
+				//	float sp = speedDist(rng);
+
+				//	vec2 vel = { cos(th) * sp, sin(th) * sp };
+
+				//	createParticle(
+				//		renderer,
+				//		ps.position,
+				//		vel,
+				//		{0.3f, 1.f, 0.3f, 1.f},
+				//		200.f,
+				//		3.f
+				//	);
+				//}
 				registry.remove_all_components_of(entity);
 			}
 		}
@@ -1353,6 +1452,63 @@ void WorldSystem::major_death(Entity entity_other)
 	m.velocity = {0, 0};
 }
 
+void WorldSystem::updateWallSlideEmitter(float elapsed_ms) {
+    for (Entity e : registry.players.entities) {
+        Player& p = registry.players.get(e);
+        ParticleEmitter& pe = registry.particleEmitters.get(e);
+        InSpace& is = registry.inspaces.get(e);
+
+        pe.rate = 0.f;
+
+        if (!p.is_wall_sliding)
+            continue;
+
+        pe.rate = 100.f;
+
+        float halfW = std::abs(is.scale.x) * 0.5f;
+        float halfH = std::abs(is.scale.y) * 0.5f;
+
+        if (p.is_moving_left) {
+            pe.position = {
+                is.position.x - halfW - 3.f,
+                is.position.y + halfH * 0.2f
+            };
+        }
+        else if (p.is_moving_right) {
+            pe.position = {
+                is.position.x + halfW + 3.f,
+                is.position.y + halfH * 0.2f
+            };
+        }
+    }
+}
+
+void WorldSystem::updateFireballEmitters(float elapsed_ms)
+{
+    for (Entity e : registry.fireProj.entities)
+    {
+        FireProj& fp = registry.fireProj.get(e);
+        ParticleEmitter& pe = registry.particleEmitters.get(e);
+        InSpace& is = registry.inspaces.get(e);
+
+        pe.position = is.position;
+
+        fp.emit_timer -= elapsed_ms;
+
+        if (fp.emit_timer <= 0.f)
+        {
+            pe.rate = 1000.f;
+            fp.emit_timer = 200.f + (rand() % 100);
+        }
+        else
+        {
+            pe.rate = 0.f;
+        }
+    }
+}
+
+
+
 // Should the game be over ?
 bool WorldSystem::is_over() const
 {
@@ -1568,12 +1724,17 @@ void WorldSystem::on_key(int key, int, int action, int mod)
                 p.current_item.type = NONE; // consume item
 
                 break;
-            case JUMPER:
+            case JUMPER: {
                 p.is_jumping = true;
                 m.velocity.y = -600;
                 playSound(jumper);
+				
+				// Spawn cloud burst when using the jumper
+				vec2 feet = {inSpace.position.x, inSpace.position.y + (abs(inSpace.scale.y) / 2) - 5};
+				createParticleEmitter(renderer, feet, 200, 15, 120, false, true, 80, {0, 50}, {1, 1, 1, 1}, 300, 5);
                 p.current_item.type = NONE; // consume item
                 break;
+			}
             case FIREBALL:
                 p.current_item.item.fb.shots--;
                 if (p.current_item.item.fb.shots == 0) {
