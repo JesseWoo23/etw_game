@@ -1181,6 +1181,7 @@ void WorldSystem::handle_collisions()
 						3.f
 					);
 				}
+				registry.remove_all_components_of(entity);
 				Player& player = registry.players.get(entity_other);
 				if (player.is_invincible) { continue; }
 				minor_death(entity_other);
