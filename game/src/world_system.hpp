@@ -71,6 +71,8 @@ private:
 
 	void fireworks(int grade);
 
+	void updateSlimeDestination(Entity slime, Entity terrain, int blockDir);
+
 	void tutorialText();
 	int tutorialSection = 0;
 	std::vector<Entity> tutorialTexts;

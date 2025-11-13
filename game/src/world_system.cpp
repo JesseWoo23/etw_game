@@ -876,8 +876,7 @@ void WorldSystem::switch_level(int level_number) {
             createTerrain(renderer, { 200, 570 }, { 225, 670 });
             createTerrain(renderer, { 575 , 570 }, { 600, 670 });
             createAggroCrab(renderer, vec2(350, 635));
-			// createSlime(renderer, vec2(800, 635));
-			createPeashooter(renderer, vec2(800, 635));
+			createSlime(renderer, vec2(850, 635));
 
             //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
             //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
@@ -1017,14 +1016,18 @@ void WorldSystem::handle_collisions()
 
 				/* std::cout << closest << std::endl; */
 
+				int blockDir = -1;
+
 				if (leftDist == closest)
 				{
 					m.blockLeft = true;
+					blockDir = 1;
 					//std::cout << "left" << std::endl;
 				}
 				if (rightDist == closest)
 				{
 					m.blockRight = true;
+					blockDir = 2;
 					//std::cout << "right" << std::endl;
 				}
 				if (upDist == closest)
@@ -1035,9 +1038,14 @@ void WorldSystem::handle_collisions()
 				if (downDist == closest)
 				{
 					m.blockDown = true;
+					blockDir = 0;
 					// m.velocity.y = 0;
 					//  !!! this may or may not be needed here, test it!!
 					/* std::cout << "down" << std::endl; */
+				}
+
+				if (registry.slimes.has(entity_other) && blockDir >= 0) {
+					updateSlimeDestination(entity_other, entity, blockDir);
 				}
 			}
 		}
@@ -1790,5 +1798,36 @@ void WorldSystem::fireworks(int grade) {
 		createParticleEmitter(renderer, { 400, 575 }, 500, 1000, 100, true, true, 100, { 0, 25 }, { 1, 0.25, 0, 1 }, 2000, 3);
 		createParticleEmitter(renderer, { 400, 575 }, 500, 400, 75, true, true, 50, { 0, 25 }, { 1, 1, 0, 1 }, 3000, 3);
 		createParticleEmitter(renderer, { 400, 575 }, 500, 700, 50, true, true, 75, { 0, 25 }, {1, 0.5, 0, 1 }, 2500, 3);
+	}
+}
+
+void WorldSystem::updateSlimeDestination(Entity slime, Entity terrain, int blockDir) {
+
+	Motion& sMotion = registry.motions.get(slime);
+	Slime& s = registry.slimes.get(slime);
+	Terrain& t = registry.terrains.get(terrain);
+
+	switch (blockDir) {
+		case 0: // bottom wall
+			if (s.state == SlimeState::HORIZONTAL_LEFT) {
+				s.destination = { t.upLeft.x, t.upLeft.y };
+			} else if (s.state == SlimeState::HORIZONTAL_RIGHT) {
+				s.destination = { t.bottomRight.x, t.upLeft.y };
+			}
+			break;
+		case 1: // left wall
+			if (s.state == SlimeState::CLIMBING_UP) {
+				s.destination = { t.bottomRight.x, t.upLeft.y };
+			} else if (s.state == SlimeState::CLIMBING_DOWN) {
+				s.destination = { t.bottomRight.x, t.bottomRight.y };
+			}
+			break;
+		case 2: // right wall
+			if (s.state == SlimeState::CLIMBING_UP) {
+				s.destination = { t.upLeft.x, t.upLeft.y };
+			} else if (s.state == SlimeState::CLIMBING_DOWN) {
+				s.destination = { t.upLeft.x, t.bottomRight.y };
+			}
+			break;
 	}
 }

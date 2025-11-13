@@ -820,7 +820,9 @@ Entity createSlime(RenderSystem *renderer, vec2 position)
 	terrain.bottomRight = { position.x + (std::abs(SLIME_WIDTH) / 2), position.y + (std::abs(SLIME_HEIGHT) / 2) };
 	terrain.upLeft = { position.x - (std::abs(SLIME_WIDTH) / 2), position.y - (std::abs(SLIME_HEIGHT) / 2) };
 
-	registry.slimes.emplace(entity);
+	auto& slime = registry.slimes.emplace(entity);
+	slime.state = SlimeState::HORIZONTAL_LEFT;
+	slime.destination = { position.x - 100, position.y }; // Initial destination to the left
 
 	// Setting initial values, scale is negative to make it face the opposite way
 	is.scale = vec2({ SLIME_WIDTH, SLIME_HEIGHT });

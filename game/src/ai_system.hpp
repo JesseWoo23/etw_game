@@ -19,11 +19,20 @@ private:
 	bool atLedge(Entity e);
 	bool seePlayerRight(Entity e);
 	bool seePlayerLeft(Entity e);
+	bool reachDestination(Entity e);
+	bool shouldClimbUp(Entity e);
+	bool shouldClimbDown(Entity e);
+	bool shouldMoveLeft(Entity e);
+	bool shouldMoveRight(Entity e);
 
 	void turnLeft(Entity e);
 	void turnRight(Entity e);
 	void changeXDir(Entity e);
 	void shootPea(Entity e);
+	void climbUp(Entity e);
+	void climbDown(Entity e);
+	void moveLeft(Entity e);
+	void moveRight(Entity e);
 
 	void setSpeed(Entity e, float speed);
 
@@ -33,7 +42,12 @@ private:
 		AtLedge = BlockRight + 1,
 		SeePlayerRight = AtLedge + 1,
 		SeePlayerLeft = SeePlayerRight + 1,
-		NoCondition = SeePlayerLeft + 1
+		ReachDestination = SeePlayerLeft + 1,
+		ShouldClimbUp = ReachDestination + 1,
+		ShouldClimbDown = ShouldClimbUp + 1,
+		ShouldMoveLeft = ShouldClimbDown + 1,
+		ShouldMoveRight = ShouldMoveLeft + 1,
+		NoCondition = ShouldMoveRight + 1
 	};
 
 	enum class ACTION {
@@ -41,7 +55,11 @@ private:
 		TurnRight = TurnLeft + 1,
 		ChangeXDir = TurnRight + 1,
 		ShootPea = ChangeXDir + 1,
-		NoAction = ShootPea + 1,
+		ClimbUp = ShootPea + 1,
+		ClimbDown = ClimbUp + 1,
+		MoveLeft = ClimbDown + 1,
+		MoveRight = MoveLeft + 1,
+		NoAction = MoveRight + 1,
 	};
 
 	enum class FACTION {

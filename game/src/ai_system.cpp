@@ -44,11 +44,79 @@ bool AISystem::seePlayerLeft(Entity e) {
 	}
 }
 
+bool AISystem::reachDestination(Entity e) {
+	if (!registry.slimes.has(e) || !registry.slimes.has(e) || !registry.motions.has(e)) {
+		return false;
+	}
+
+	InSpace& in = registry.inspaces.get(e);
+	Slime& s = registry.slimes.get(e);
+	Motion& m = registry.motions.get(e);
+
+	float l = in.position.x + (in.scale.x / 2.f - 1);
+	float r = in.position.x - (in.scale.x / 2.f - 1);
+	float t = in.position.y - (in.scale.y / 2.f - 1);
+	float b = in.position.y + (in.scale.y / 2.f - 1);
+
+
+	switch (s.state) {
+		case SlimeState::HORIZONTAL_LEFT:
+			return l <= s.destination.x || m.blockLeft;
+		case SlimeState::HORIZONTAL_RIGHT:
+			return r >= s.destination.x || m.blockRight;
+		case SlimeState::CLIMBING_UP:
+			return t <= s.destination.y || m.blockUp;
+		case SlimeState::CLIMBING_DOWN:
+			return b >= s.destination.y || m.blockDown;
+		default:
+			return false;
+	}
+}
+
+bool AISystem::shouldClimbUp(Entity e) {
+	if (!registry.slimes.has(e) || !registry.motions.has(e)) {
+		return false;
+	}
+
+	Motion& m = registry.motions.get(e);
+	Slime& s = registry.slimes.get(e);
+
+	bool isHorizontal = s.state == SlimeState::HORIZONTAL_LEFT || s.state == SlimeState::HORIZONTAL_RIGHT;
+	
+	return isHorizontal && (m.blockLeft || m.blockRight);
+}
+
+bool AISystem::shouldClimbDown(Entity e) {
+	if (!registry.slimes.has(e)) { return false; }
+	return registry.slimes.get(e).state == SlimeState::CLIMBING_UP;
+}
+
+bool AISystem::shouldMoveLeft(Entity e) {
+	if (!registry.slimes.has(e) || !registry.motions.has(e)) {
+		return false;
+	}
+
+	Motion& m = registry.motions.get(e);
+	Slime& s = registry.slimes.get(e);
+	
+	return s.state == SlimeState::CLIMBING_DOWN && s.wall_side == 2;
+}
+
+bool AISystem::shouldMoveRight(Entity e) {
+	if (!registry.slimes.has(e) || !registry.motions.has(e)) {
+		return false;
+	}
+
+	Motion& m = registry.motions.get(e);
+	Slime& s = registry.slimes.get(e);
+	
+	return s.state == SlimeState::CLIMBING_DOWN && s.wall_side == 1;
+}
+
 void AISystem::turnLeft(Entity e) {
 	if (registry.peashooters.has(e) && registry.inspaces.has(e)) {
 		registry.inspaces.get(e).scale.x = -abs(registry.inspaces.get(e).scale.x);
 	} else if (registry.motions.has(e)) {
-		//std::cout << "left" << std::endl;
 		registry.motions.get(e).velocity.x = -abs(registry.motions.get(e).velocity.x);
 	}
 }
@@ -57,7 +125,6 @@ void AISystem::turnRight(Entity e) {
 	if (registry.peashooters.has(e) && registry.inspaces.has(e)) {
 		registry.inspaces.get(e).scale.x = abs(registry.inspaces.get(e).scale.x);
 	} else if (registry.motions.has(e)) {
-		//std::cout << "right" << std::endl;
 		registry.motions.get(e).velocity.x = abs(registry.motions.get(e).velocity.x);
 	}
 }
@@ -87,6 +154,61 @@ void AISystem::shootPea(Entity e) {
 
 		ps.shoot_timer_ms = 2000.f;
 	}
+}
+
+void AISystem::climbUp(Entity e) {
+	if (!registry.slimes.has(e) || !registry.motions.has(e) || !registry.inspaces.has(e)) {
+		return;
+	}
+
+	Slime& s = registry.slimes.get(e);
+	Motion& m = registry.motions.get(e);
+	InSpace& is = registry.inspaces.get(e);
+
+	m.velocity = { 0, -60 };
+	s.state = SlimeState::CLIMBING_UP;
+	if (m.blockLeft) { s.wall_side = 1; is.angle = M_PI / 2; is.position.x -= is.scale.y / 2.f; }
+	if (m.blockRight) { s.wall_side = 2; is.angle = - M_PI / 2; is.position.x += is.scale.y / 2.f;}
+}
+
+void AISystem::climbDown(Entity e) {
+	if (!registry.slimes.has(e) || !registry.motions.has(e) || !registry.inspaces.has(e)) {
+		return;
+	}
+
+	Slime& s = registry.slimes.get(e);
+	Motion& m = registry.motions.get(e);
+
+	m.velocity = { 0, 60 };
+	s.state = SlimeState::CLIMBING_DOWN;
+}
+
+void AISystem::moveLeft(Entity e) {
+	if (!registry.slimes.has(e) || !registry.motions.has(e) || !registry.inspaces.has(e)) {
+		return;
+	}
+
+	Slime& s = registry.slimes.get(e);
+	Motion& m = registry.motions.get(e);
+	InSpace& is = registry.inspaces.get(e);
+
+	m.velocity = { -60, 0 };
+	is.angle = 0;
+	s.state = SlimeState::HORIZONTAL_LEFT;
+}
+
+void AISystem::moveRight(Entity e) {
+	if (!registry.slimes.has(e) || !registry.motions.has(e) || !registry.inspaces.has(e)) {
+		return;
+	}
+
+	Slime& s = registry.slimes.get(e);
+	Motion& m = registry.motions.get(e);
+	InSpace& is = registry.inspaces.get(e);
+
+	m.velocity = { 60, 0 };
+	is.angle = 0;
+	s.state = SlimeState::HORIZONTAL_RIGHT;
 }
 
 void AISystem::setSpeed(Entity e, float speed) {
@@ -321,23 +443,46 @@ std::unique_ptr<AISystem::DecisionTree> AISystem::makeCrabDecisionTree() {
 
 std::unique_ptr<AISystem::DecisionTree> AISystem::makeSlimeDecisionTree() {
 	auto root = std::make_unique<AISystem::DecisionTree>();
-	root->condition = CONDITION::BlockLeft;
+	root->condition = CONDITION::ReachDestination;
 
-	auto branch0 = std::make_unique<AISystem::DecisionTree>();
-	branch0->action = ACTION::TurnRight;
-	root->trueBranch = std::move(branch0);
+	auto doNothingBranch = std::make_unique<AISystem::DecisionTree>();
+	root->falseBranch = std::move(doNothingBranch);
 
-	auto branch1 = std::make_unique<AISystem::DecisionTree>();
-	branch1->condition = CONDITION::BlockRight;
+	auto shouldClimbUpBranch = std::make_unique<AISystem::DecisionTree>();
+	shouldClimbUpBranch->condition = CONDITION::ShouldClimbUp;
 
-	auto branch2 = std::make_unique<AISystem::DecisionTree>();
-	branch2->action = ACTION::TurnLeft;
-	branch1->trueBranch = std::move(branch2);
+	auto climbUpBranch = std::make_unique<AISystem::DecisionTree>();
+	climbUpBranch->action = ACTION::ClimbUp;
+	shouldClimbUpBranch->trueBranch = std::move(climbUpBranch);
 
-	auto branch3 = std::make_unique<AISystem::DecisionTree>();
-	branch1->falseBranch = std::move(branch3);
+	auto shouldClimbDownBranch = std::make_unique<AISystem::DecisionTree>();
+	shouldClimbDownBranch->condition = CONDITION::ShouldClimbDown;
+	
+	auto climbDownBranch = std::make_unique<AISystem::DecisionTree>();
+	climbDownBranch->action = ACTION::ClimbDown;
+	shouldClimbDownBranch->trueBranch = std::move(climbDownBranch);
 
-	root->falseBranch = std::move(branch1);
+	auto shouldMoveLeftBranch = std::make_unique<AISystem::DecisionTree>();
+	shouldMoveLeftBranch->condition = CONDITION::ShouldMoveLeft;
+
+	auto moveLeftBranch = std::make_unique<AISystem::DecisionTree>();
+	moveLeftBranch->action = ACTION::MoveLeft;
+	shouldMoveLeftBranch->trueBranch = std::move(moveLeftBranch);
+
+	auto shouldMoveRightBranch = std::make_unique<AISystem::DecisionTree>();
+	shouldMoveRightBranch->condition = CONDITION::ShouldMoveRight;
+
+	auto moveRightBranch = std::make_unique<AISystem::DecisionTree>();
+	moveRightBranch->action = ACTION::MoveRight;
+	shouldMoveRightBranch->trueBranch = std::move(moveRightBranch);
+
+	auto invalidBranch = std::make_unique<AISystem::DecisionTree>();
+	shouldMoveRightBranch->falseBranch = std::move(invalidBranch);
+
+	shouldMoveLeftBranch->falseBranch = std::move(shouldMoveRightBranch);
+	shouldClimbDownBranch->falseBranch = std::move(shouldMoveLeftBranch);
+	shouldClimbUpBranch->falseBranch = std::move(shouldClimbDownBranch);
+	root->trueBranch = std::move(shouldClimbUpBranch);
 
 	return root;
 }
@@ -390,14 +535,23 @@ void AISystem::init(RenderSystem* renderer_arg) {
 		{ CONDITION::BlockRight,     [this](Entity e) { return blockRight(e); } },
 		{ CONDITION::AtLedge,        [this](Entity e) { return atLedge(e); } },
 		{ CONDITION::SeePlayerRight, [this](Entity e) { return seePlayerRight(e); } },
-		{ CONDITION::SeePlayerLeft,  [this](Entity e) { return seePlayerLeft(e); } }
+		{ CONDITION::SeePlayerLeft,  [this](Entity e) { return seePlayerLeft(e); } },
+		{ CONDITION::ReachDestination,  [this](Entity e) { return reachDestination(e); } },
+		{ CONDITION::ShouldClimbUp,     [this](Entity e) { return shouldClimbUp(e); } },
+		{ CONDITION::ShouldClimbDown,   [this](Entity e) { return shouldClimbDown(e); } },
+		{ CONDITION::ShouldMoveLeft,    [this](Entity e) { return shouldMoveLeft(e); } },
+		{ CONDITION::ShouldMoveRight,   [this](Entity e) { return shouldMoveRight(e); } }
 	};
 
 	actionMap = {
 		{ ACTION::TurnLeft,   [this](Entity e) { turnLeft(e); } },
 		{ ACTION::TurnRight,  [this](Entity e) { turnRight(e); } },
 		{ ACTION::ChangeXDir, [this](Entity e) { changeXDir(e); } },
-		{ ACTION::ShootPea,   [this](Entity e) { shootPea(e); } }
+		{ ACTION::ShootPea,   [this](Entity e) { shootPea(e); } },
+		{ ACTION::ClimbUp,    [this](Entity e) { climbUp(e); } },
+		{ ACTION::ClimbDown,  [this](Entity e) { climbDown(e); } },
+		{ ACTION::MoveLeft,   [this](Entity e) { moveLeft(e); } },
+		{ ACTION::MoveRight,  [this](Entity e) { moveRight(e); } }
 	};
 
 	fActionMap = {
