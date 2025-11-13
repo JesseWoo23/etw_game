@@ -55,7 +55,11 @@ private:
 		TurnRight = TurnLeft + 1,
 		ChangeXDir = TurnRight + 1,
 		ShootPea = ChangeXDir + 1,
-		NoAction = ShootPea + 1,
+		ClimbUp = ShootPea + 1,
+		ClimbDown = ClimbUp + 1,
+		MoveLeft = ClimbDown + 1,
+		MoveRight = MoveLeft + 1,
+		NoAction = MoveRight + 1,
 	};
 
 	enum class FACTION {

@@ -167,15 +167,21 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 			continue;
 		}
 
+		bool isSlimeHorizontal = true;
+		if (registry.slimes.has(entity)) {
+			Slime& s = registry.slimes.get(entity);
+			isSlimeHorizontal = s.state == SlimeState::HORIZONTAL_LEFT || s.state == SlimeState::HORIZONTAL_RIGHT;
+		}
+
 
 		if (!motion.blockDown && 
 			!registry.bats.has(entity) && 
 			!registry.rockets.has(entity) &&
-			!registry.deathPits.has(entity)) { 
+			!registry.deathPits.has(entity) && isSlimeHorizontal) { 
 			motion.velocity.y += GRAVITY * step_seconds;
 		}
 
-		if (registry.crabs.has(entity) || registry.golems.has(entity) || registry.slimes.has(entity) || registry.peashooters.has(entity)) {
+		if (registry.crabs.has(entity) || registry.golems.has(entity) || (registry.slimes.has(entity) && isSlimeHorizontal) || registry.peashooters.has(entity)) {
 			if (motion.blockLeft) {
 				inspace.position.x += 1;
 			}

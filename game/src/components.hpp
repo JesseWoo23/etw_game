@@ -262,6 +262,7 @@ struct Slime
 {
 	SlimeState state = SlimeState::HORIZONTAL_LEFT;
 	vec2 destination = {0, 0};           // Current destination point
+	int wall_side = -1;
 };
 
 struct Peashooter {

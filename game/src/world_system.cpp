@@ -876,7 +876,7 @@ void WorldSystem::switch_level(int level_number) {
             createTerrain(renderer, { 200, 570 }, { 225, 670 });
             createTerrain(renderer, { 575 , 570 }, { 600, 670 });
             createAggroCrab(renderer, vec2(350, 635));
-			createSlime(renderer, vec2(800, 635));
+			createSlime(renderer, vec2(850, 635));
 
             //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
             //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
