@@ -29,6 +29,10 @@ private:
 	void turnRight(Entity e);
 	void changeXDir(Entity e);
 	void shootPea(Entity e);
+	void climbUp(Entity e);
+	void climbDown(Entity e);
+	void moveLeft(Entity e);
+	void moveRight(Entity e);
 
 	void setSpeed(Entity e, float speed);
 
