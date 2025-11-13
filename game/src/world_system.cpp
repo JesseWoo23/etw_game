@@ -517,6 +517,7 @@ void WorldSystem::stepParticles(float elapsed_ms_since_last_update) {
 		p.position += p.velocity * (elapsed_ms_since_last_update / 1000.0f);
 
 	}
+	
 }
 
 void WorldSystem::stepRockets(float elapsed_ms_since_last_update) {
@@ -759,6 +760,7 @@ void WorldSystem::switch_level(int level_number) {
 	vec2 start, target;
 	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
 	visited_levels.insert(level_number);
+	level_number = -2;
 
 	switch (level_number) {
 		case 1:
@@ -848,6 +850,7 @@ void WorldSystem::switch_level(int level_number) {
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 
             start = vec2(640, 100);
+			createItem(renderer, vec2(500, 200), JUMPER);
 			current_level = 0;
 			break;
         case -1: { // level 1 to 2 hallway
@@ -892,6 +895,7 @@ void WorldSystem::switch_level(int level_number) {
 			createTerrain(renderer, { 425, 110 }, { 450, 225 });
 			createGolem(renderer, { 375, 160 });
 
+			createItem(renderer, vec2(300, 300), FIREBALL);
 			createItem(renderer, vec2(450, 550), JUMPER);
 			createItem(renderer, vec2(650, 450), JUMPER);
 			createBat(renderer, vec2(200, 600), vec2(450, 550),vec2(1000, 300) );
@@ -968,8 +972,10 @@ void WorldSystem::handle_collisions()
             if (registry.crabs.has(entity) || registry.bats.has(entity) || registry.golems.has(entity) || registry.peashooters.has(entity)) {
                 Motion& motion_e = registry.motions.get(entity);
                 motion_e.stunned = 2000;
+				
                 registry.remove_all_components_of(entity_other);
             } else if (registry.terrains.has(entity)) {
+
                 registry.remove_all_components_of(entity_other);
             }
         }
@@ -1560,12 +1566,17 @@ void WorldSystem::on_key(int key, int, int action, int mod)
                 p.current_item.type = NONE; // consume item
 
                 break;
-            case JUMPER:
+            case JUMPER: {
                 p.is_jumping = true;
                 m.velocity.y = -600;
                 playSound(jumper);
+				
+				// Spawn cloud burst when using the jumper
+				vec2 feet = {inSpace.position.x, inSpace.position.y + (abs(inSpace.scale.y) / 2) - 5};
+				createParticleEmitter(renderer, feet, 200, 15, 120, false, true, 80, {0, 50}, {1, 1, 1, 1}, 300, 5);
                 p.current_item.type = NONE; // consume item
                 break;
+			}
             case FIREBALL:
                 p.current_item.item.fb.shots--;
                 if (p.current_item.item.fb.shots == 0) {
