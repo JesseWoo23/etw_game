@@ -1153,6 +1153,7 @@ void WorldSystem::handle_collisions()
 		}
 
 		if (registry.peashooters.has(entity) && registry.players.has(entity_other)) {
+			
 			Player& player = registry.players.get(entity_other);
 			if (player.is_invincible) { continue; }
 			minor_death(entity_other);
@@ -1160,10 +1161,50 @@ void WorldSystem::handle_collisions()
 
 		if (registry.peas.has(entity)) {
 			if (registry.players.has(entity_other)) {
+				InSpace& ps = registry.inspaces.get(entity_other);
+
+				std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
+				std::uniform_real_distribution<float> speedDist(30.f, 90.f);
+
+				for (int i = 0; i < 10; i++) {
+					float th = angleDist(rng);
+					float sp = speedDist(rng);
+
+					vec2 vel = { cos(th) * sp, sin(th) * sp };
+
+					createParticle(
+						renderer,
+						ps.position,
+						vel,
+						{0.3f, 1.f, 0.3f, 1.f},
+						200.f,
+						3.f
+					);
+				}
 				Player& player = registry.players.get(entity_other);
 				if (player.is_invincible) { continue; }
 				minor_death(entity_other);
 			} else if (registry.terrains.has(entity_other) || registry.deathPits.has(entity_other)) {
+				InSpace& ps = registry.inspaces.get(entity_other);
+
+				std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
+				std::uniform_real_distribution<float> speedDist(30.f, 90.f);
+
+				for (int i = 0; i < 10; i++) {
+					float th = angleDist(rng);
+					float sp = speedDist(rng);
+
+					vec2 vel = { cos(th) * sp, sin(th) * sp };
+
+					createParticle(
+						renderer,
+						ps.position,
+						vel,
+						{0.3f, 1.f, 0.3f, 1.f},
+						200.f,
+						3.f
+					);
+				}
 				registry.remove_all_components_of(entity);
 			}
 		}
@@ -1435,7 +1476,6 @@ void WorldSystem::updateFireballEmitters(float elapsed_ms)
         if (fp.emit_timer <= 0.f)
         {
             pe.rate = 1000.f;
-
             fp.emit_timer = 200.f + (rand() % 100);
         }
         else
