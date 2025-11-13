@@ -452,7 +452,10 @@ void WorldSystem::stepParticleEmitters(float elapsed_ms_since_last_update) {
 	for (Entity e : registry.particleEmitters.entities) {
 		ParticleEmitter& pe = registry.particleEmitters.get(e);
 
-		pe.lifespan -= elapsed_ms_since_last_update;
+		if (pe.lifespan != 9999999.f) {
+			pe.lifespan -= elapsed_ms_since_last_update;
+		}
+
 		if (pe.lifespan <= 0) {
 			registry.remove_all_components_of(e);
 			//std::cout << "PE: " << e << " despawned" << std::endl;
@@ -700,6 +703,8 @@ void WorldSystem::restart_game() {
 	//player = createPlayer(renderer, vec2(500, -500));
 	//player = createPlayer(renderer, vec2(100, -1250));
 	player = createPlayer(renderer, vec2(100, 570));
+
+	createItem(renderer, { 200, 600 }, ItemType::FIREBALL);
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	//switch_level(-4); 
@@ -974,47 +979,51 @@ void WorldSystem::handle_collisions()
                 motion_e.stunned = 2000;
 				InSpace& fbSpace = registry.inspaces.get(entity_other);
 
-				std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
-				std::uniform_real_distribution<float> speedDist(80.f, 200.f);
+				createParticleEmitter(renderer, fbSpace.position, 100, 200, 300, true, true, 150, { 0, 0 }, { 1.f, 0.3f, 1.f, 1.f }, 350.0f, 4);
 
-				for (int n = 0; n < 30; n++) {
-					float th = angleDist(rng);
-					float sp = speedDist(rng);
+				//std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
+				//std::uniform_real_distribution<float> speedDist(80.f, 200.f);
 
-					vec2 vel = { cos(th) * sp, sin(th) * sp };
+				//for (int n = 0; n < 30; n++) {
+				//	float th = angleDist(rng);
+				//	float sp = speedDist(rng);
 
-					createParticle(
-						renderer,
-						fbSpace.position,            
-						vel,                           
-						{1.f, 0.3f, 1.f, 1.f},         
-						350.f,                         
-						4.f                           
-					);
-    			}
+				//	vec2 vel = { cos(th) * sp, sin(th) * sp };
+
+				//	createParticle(
+				//		renderer,
+				//		fbSpace.position,            
+				//		vel,                           
+				//		{1.f, 0.3f, 1.f, 1.f},         
+				//		350.f,                         
+				//		4.f                           
+				//	);
+    //			}
                 registry.remove_all_components_of(entity_other);
             } else if (registry.terrains.has(entity)) {
 				InSpace& fbSpace = registry.inspaces.get(entity_other);
 
-				std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
-				std::uniform_real_distribution<float> speedDist(80.f, 200.f);
+				createParticleEmitter(renderer, fbSpace.position, 100, 200, 300, true, true, 150, { 0, 0 }, { 1.f, 0.3f, 1.f, 1.f }, 350.0f, 4);
 
-				for (int n = 0; n < 30; n++) {
-					float th = angleDist(rng);
-					float sp = speedDist(rng);
+				//std::uniform_real_distribution<float> angledist(0.f, 2.f * 3.14159f);
+				//std::uniform_real_distribution<float> speeddist(80.f, 200.f);
 
-					vec2 vel = { cos(th) * sp, sin(th) * sp };
+				//for (int n = 0; n < 30; n++) {
+				//	float th = angledist(rng);
+				//	float sp = speeddist(rng);
 
-					createParticle(
-						renderer,
-						fbSpace.position,            
-						vel,                           
-						{1.f, 0.3f, 1.f, 1.f},         
-						350.f,                         
-						4.f                           
-					);
-    			}
-                registry.remove_all_components_of(entity_other);
+				//	vec2 vel = { cos(th) * sp, sin(th) * sp };
+
+				//	createParticle(
+				//		renderer,
+				//		fbSpace.position,            
+				//		vel,                           
+				//		{1.f, 0.3f, 1.f, 1.f},         
+				//		350.f,                         
+				//		4.f                           
+				//	);
+    //			}
+				registry.remove_all_components_of(entity_other);
             }
         }
         if (
@@ -1163,49 +1172,53 @@ void WorldSystem::handle_collisions()
 			if (registry.players.has(entity_other)) {
 				InSpace& ps = registry.inspaces.get(entity_other);
 
-				std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
-				std::uniform_real_distribution<float> speedDist(30.f, 90.f);
+				createParticleEmitter(renderer, ps.position, 100, 100, 100, true, true, 50, { 0, 0 }, { 0.3f, 1.f, 0.3f, 1.f }, 350.0f, 3);
 
-				for (int i = 0; i < 10; i++) {
-					float th = angleDist(rng);
-					float sp = speedDist(rng);
+				//std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
+				//std::uniform_real_distribution<float> speedDist(30.f, 90.f);
 
-					vec2 vel = { cos(th) * sp, sin(th) * sp };
+				//for (int i = 0; i < 10; i++) {
+				//	float th = angleDist(rng);
+				//	float sp = speedDist(rng);
 
-					createParticle(
-						renderer,
-						ps.position,
-						vel,
-						{0.3f, 1.f, 0.3f, 1.f},
-						200.f,
-						3.f
-					);
-				}
+				//	vec2 vel = { cos(th) * sp, sin(th) * sp };
+
+				//	createParticle(
+				//		renderer,
+				//		ps.position,
+				//		vel,
+				//		{0.3f, 1.f, 0.3f, 1.f},
+				//		200.f,
+				//		3.f
+				//	);
+				//}
 				registry.remove_all_components_of(entity);
 				Player& player = registry.players.get(entity_other);
 				if (player.is_invincible) { continue; }
 				minor_death(entity_other);
 			} else if (registry.terrains.has(entity_other) || registry.deathPits.has(entity_other)) {
-				InSpace& ps = registry.inspaces.get(entity_other);
+				InSpace& ps = registry.inspaces.get(entity);
 
-				std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
-				std::uniform_real_distribution<float> speedDist(30.f, 90.f);
+				createParticleEmitter(renderer, ps.position, 100, 100, 100, true, true, 100, { 0, 0 }, { 0.3f, 1.f, 0.3f, 1.f }, 350.0f, 3);
 
-				for (int i = 0; i < 10; i++) {
-					float th = angleDist(rng);
-					float sp = speedDist(rng);
+				//std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
+				//std::uniform_real_distribution<float> speedDist(30.f, 90.f);
 
-					vec2 vel = { cos(th) * sp, sin(th) * sp };
+				//for (int i = 0; i < 10; i++) {
+				//	float th = angleDist(rng);
+				//	float sp = speedDist(rng);
 
-					createParticle(
-						renderer,
-						ps.position,
-						vel,
-						{0.3f, 1.f, 0.3f, 1.f},
-						200.f,
-						3.f
-					);
-				}
+				//	vec2 vel = { cos(th) * sp, sin(th) * sp };
+
+				//	createParticle(
+				//		renderer,
+				//		ps.position,
+				//		vel,
+				//		{0.3f, 1.f, 0.3f, 1.f},
+				//		200.f,
+				//		3.f
+				//	);
+				//}
 				registry.remove_all_components_of(entity);
 			}
 		}
@@ -1442,7 +1455,7 @@ void WorldSystem::updateWallSlideEmitter(float elapsed_ms) {
         if (!p.is_wall_sliding)
             continue;
 
-        pe.rate = 400.f;
+        pe.rate = 100.f;
 
         float halfW = std::abs(is.scale.x) * 0.5f;
         float halfH = std::abs(is.scale.y) * 0.5f;
