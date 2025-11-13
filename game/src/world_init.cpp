@@ -338,6 +338,20 @@ Entity createPlayer(RenderSystem *renderer, vec2 position)
 	anim.current_frame = 0;
 	anim.looping = true;
 
+	ParticleEmitter& wallSlideEmitter = registry.particleEmitters.emplace(entity);
+
+	wallSlideEmitter.lifespan = 9999999.f;  // lives as long as the player
+	wallSlideEmitter.rate = 0.f;            // off by default
+	wallSlideEmitter.radius = 10.f;
+	wallSlideEmitter.fromPoint = false;
+	wallSlideEmitter.spread = true;
+	wallSlideEmitter.spreadPower = 20.f;
+	wallSlideEmitter.pvelocity = {0.f, 80.f};  // downward drift
+	wallSlideEmitter.pcolour = {0.75f, 0.75f, 0.75f, 0.8f}; // dusty light grey
+	wallSlideEmitter.plifespan = 250.f;
+	wallSlideEmitter.psize = 5.f;
+	wallSlideEmitter.accum = 0.f;
+
 	return entity;
 }
 
@@ -907,10 +921,10 @@ Entity createFireball(RenderSystem *renderer, vec2 position, vec2 velocity)
     registry.fireProj.emplace(entity);
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::FIREBALL,
+		{TEXTURE_ASSET_ID::FIREBALL,
 		EFFECT_ASSET_ID::TEXTURED,
 		GEOMETRY_BUFFER_ID::SPRITE });
-	
+
 	return entity;
 }
 

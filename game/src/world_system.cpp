@@ -972,10 +972,48 @@ void WorldSystem::handle_collisions()
             if (registry.crabs.has(entity) || registry.bats.has(entity) || registry.golems.has(entity) || registry.peashooters.has(entity)) {
                 Motion& motion_e = registry.motions.get(entity);
                 motion_e.stunned = 2000;
-				
+				InSpace& fbSpace = registry.inspaces.get(entity_other);
+
+				std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
+				std::uniform_real_distribution<float> speedDist(80.f, 200.f);
+
+				for (int n = 0; n < 30; n++) {
+					float th = angleDist(rng);
+					float sp = speedDist(rng);
+
+					vec2 vel = { cos(th) * sp, sin(th) * sp };
+
+					createParticle(
+						renderer,
+						fbSpace.position,            
+						vel,                           
+						{1.f, 0.3f, 1.f, 1.f},         
+						350.f,                         
+						4.f                           
+					);
+    			}
                 registry.remove_all_components_of(entity_other);
             } else if (registry.terrains.has(entity)) {
+				InSpace& fbSpace = registry.inspaces.get(entity_other);
 
+				std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
+				std::uniform_real_distribution<float> speedDist(80.f, 200.f);
+
+				for (int n = 0; n < 30; n++) {
+					float th = angleDist(rng);
+					float sp = speedDist(rng);
+
+					vec2 vel = { cos(th) * sp, sin(th) * sp };
+
+					createParticle(
+						renderer,
+						fbSpace.position,            
+						vel,                           
+						{1.f, 0.3f, 1.f, 1.f},         
+						350.f,                         
+						4.f                           
+					);
+    			}
                 registry.remove_all_components_of(entity_other);
             }
         }
@@ -1350,6 +1388,43 @@ void WorldSystem::major_death(Entity entity_other)
 	p.is_wall_jumping = false;
 	m.velocity = {0, 0};
 }
+
+void WorldSystem::updateWallSlideEmitter(float elapsed_ms) {
+    for (Entity e : registry.players.entities) {
+        Player& p = registry.players.get(e);
+        ParticleEmitter& pe = registry.particleEmitters.get(e);
+        InSpace& is = registry.inspaces.get(e);
+
+        // Default: emitter OFF
+        pe.rate = 0.f;
+
+        if (!p.is_wall_sliding)
+            continue;
+
+        // TURN EMITTER ON (about 40 particles/sec)
+        pe.rate = 300.f;
+
+        // Calculate wall contact point
+        float halfW = std::abs(is.scale.x) * 0.5f;
+        float halfH = std::abs(is.scale.y) * 0.5f;
+
+        if (p.is_moving_left) {
+            // Attach emitter JUST inside left wall
+            pe.position = {
+                is.position.x - halfW - 3.f,
+                is.position.y + halfH * 0.2f
+            };
+        }
+        else if (p.is_moving_right) {
+            pe.position = {
+                is.position.x + halfW + 3.f,
+                is.position.y + halfH * 0.2f
+            };
+        }
+    }
+}
+
+
 
 // Should the game be over ?
 bool WorldSystem::is_over() const
