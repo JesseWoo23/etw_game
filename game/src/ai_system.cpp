@@ -167,8 +167,8 @@ void AISystem::climbUp(Entity e) {
 
 	m.velocity = { 0, -60 };
 	s.state = SlimeState::CLIMBING_UP;
-	if (m.blockLeft) { s.wall_side = 1; is.angle = M_PI / 2; is.position -= is.scale.y / 2.f; }
-	if (m.blockRight) { s.wall_side = 2; is.angle = - M_PI / 2; is.position += is.scale.y / 2.f;}
+	if (m.blockLeft) { s.wall_side = 1; is.angle = M_PI / 2; is.position.x -= is.scale.y / 2.f; }
+	if (m.blockRight) { s.wall_side = 2; is.angle = - M_PI / 2; is.position.x += is.scale.y / 2.f;}
 }
 
 void AISystem::climbDown(Entity e) {
