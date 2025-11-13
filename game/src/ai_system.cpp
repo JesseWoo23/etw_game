@@ -44,6 +44,68 @@ bool AISystem::seePlayerLeft(Entity e) {
 	}
 }
 
+bool AISystem::reachDestination(Entity e) {
+	if (!registry.slimes.has(e) || !registry.slimes.has(e)) {
+		return false;
+	}
+
+	InSpace& in = registry.inspaces.get(e);
+	Slime& s = registry.slimes.get(e);
+
+	switch (s.state) {
+		case SlimeState::HORIZONTAL_LEFT:
+			return in.position.x <= s.destination.x;
+		case SlimeState::HORIZONTAL_RIGHT:
+			return in.position.x >= s.destination.x;
+		case SlimeState::CLIMBING_UP:
+			return in.position.y <= s.destination.y;
+		case SlimeState::CLIMBING_DOWN:
+			return in.position.y >= s.destination.y;
+		default:
+			return false;
+	}
+}
+
+bool AISystem::shouldClimbUp(Entity e) {
+	if (!registry.slimes.has(e) || !registry.motions.has(e)) {
+		return false;
+	}
+
+	Motion& m = registry.motions.get(e);
+	Slime& s = registry.slimes.get(e);
+
+	bool isHorizontal = s.state == SlimeState::HORIZONTAL_LEFT || s.state == SlimeState::HORIZONTAL_RIGHT;
+	
+	return isHorizontal && m.blockDown && (m.blockLeft || m.blockRight);
+}
+
+bool AISystem::shouldClimbDown(Entity e) {
+	if (!registry.slimes.has(e)) { return false; }
+	return registry.slimes.get(e).state == SlimeState::CLIMBING_UP;
+}
+
+bool AISystem::shouldMoveLeft(Entity e) {
+	if (!registry.slimes.has(e) || !registry.motions.has(e)) {
+		return false;
+	}
+
+	Motion& m = registry.motions.get(e);
+	Slime& s = registry.slimes.get(e);
+	
+	return s.state == SlimeState::CLIMBING_DOWN && m.blockDown && m.blockRight;
+}
+
+bool AISystem::shouldMoveRight(Entity e) {
+	if (!registry.slimes.has(e) || !registry.motions.has(e)) {
+		return false;
+	}
+
+	Motion& m = registry.motions.get(e);
+	Slime& s = registry.slimes.get(e);
+	
+	return s.state == SlimeState::CLIMBING_DOWN && m.blockDown && m.blockLeft;
+}
+
 void AISystem::turnLeft(Entity e) {
 	if (registry.peashooters.has(e) && registry.inspaces.has(e)) {
 		registry.inspaces.get(e).scale.x = -abs(registry.inspaces.get(e).scale.x);

@@ -19,6 +19,11 @@ private:
 	bool atLedge(Entity e);
 	bool seePlayerRight(Entity e);
 	bool seePlayerLeft(Entity e);
+	bool reachDestination(Entity e);
+	bool shouldClimbUp(Entity e);
+	bool shouldClimbDown(Entity e);
+	bool shouldMoveLeft(Entity e);
+	bool shouldMoveRight(Entity e);
 
 	void turnLeft(Entity e);
 	void turnRight(Entity e);
@@ -33,7 +38,12 @@ private:
 		AtLedge = BlockRight + 1,
 		SeePlayerRight = AtLedge + 1,
 		SeePlayerLeft = SeePlayerRight + 1,
-		NoCondition = SeePlayerLeft + 1
+		ReachDestination = SeePlayerLeft + 1,
+		ShouldClimbUp = ReachDestination + 1,
+		ShouldClimbDown = ShouldClimbUp + 1,
+		ShouldMoveLeft = ShouldClimbDown + 1,
+		ShouldMoveRight = ShouldMoveLeft + 1,
+		NoCondition = ShouldMoveRight + 1
 	};
 
 	enum class ACTION {

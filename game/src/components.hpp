@@ -251,8 +251,17 @@ struct Golem
 {
 };
 
+enum class SlimeState {
+	HORIZONTAL_LEFT,   // Moving horizontally to the left
+	HORIZONTAL_RIGHT,  // Moving horizontally to the right
+	CLIMBING_UP,       // Climbing up a wall
+	CLIMBING_DOWN      // Climbing down a wall
+};
+
 struct Slime
 {
+	SlimeState state = SlimeState::HORIZONTAL_LEFT;
+	vec2 destination = {0, 0};           // Current destination point
 };
 
 struct Peashooter {
