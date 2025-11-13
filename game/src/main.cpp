@@ -64,6 +64,7 @@ int main()
 				ai.step(fixedTime);
 				physics.step(fixedTime);
 				world.updateWallSlideEmitter(fixedTime);
+				world.updateFireballEmitters(fixedTime);
 				world.handle_collisions();
 				animation.step(fixedTime);
 				timePassed -= fixedTime;

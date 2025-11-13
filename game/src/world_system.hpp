@@ -37,6 +37,7 @@ public:
 	void handle_collisions();
 
 	void updateWallSlideEmitter(float elapsed_ms);
+	void updateFireballEmitters(float elapsed_ms);
 
 	// Should the game be over ?
 	bool is_over() const;

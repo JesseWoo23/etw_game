@@ -1395,21 +1395,17 @@ void WorldSystem::updateWallSlideEmitter(float elapsed_ms) {
         ParticleEmitter& pe = registry.particleEmitters.get(e);
         InSpace& is = registry.inspaces.get(e);
 
-        // Default: emitter OFF
         pe.rate = 0.f;
 
         if (!p.is_wall_sliding)
             continue;
 
-        // TURN EMITTER ON (about 40 particles/sec)
-        pe.rate = 300.f;
+        pe.rate = 400.f;
 
-        // Calculate wall contact point
         float halfW = std::abs(is.scale.x) * 0.5f;
         float halfH = std::abs(is.scale.y) * 0.5f;
 
         if (p.is_moving_left) {
-            // Attach emitter JUST inside left wall
             pe.position = {
                 is.position.x - halfW - 3.f,
                 is.position.y + halfH * 0.2f
@@ -1420,6 +1416,31 @@ void WorldSystem::updateWallSlideEmitter(float elapsed_ms) {
                 is.position.x + halfW + 3.f,
                 is.position.y + halfH * 0.2f
             };
+        }
+    }
+}
+
+void WorldSystem::updateFireballEmitters(float elapsed_ms)
+{
+    for (Entity e : registry.fireProj.entities)
+    {
+        FireProj& fp = registry.fireProj.get(e);
+        ParticleEmitter& pe = registry.particleEmitters.get(e);
+        InSpace& is = registry.inspaces.get(e);
+
+        pe.position = is.position;
+
+        fp.emit_timer -= elapsed_ms;
+
+        if (fp.emit_timer <= 0.f)
+        {
+            pe.rate = 1000.f;
+
+            fp.emit_timer = 200.f + (rand() % 100);
+        }
+        else
+        {
+            pe.rate = 0.f;
         }
     }
 }

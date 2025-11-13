@@ -136,7 +136,7 @@ enum ItemType {
 };
 
 struct FireProj {
-
+	float emit_timer = 150.f;
 };
 
 struct Item {

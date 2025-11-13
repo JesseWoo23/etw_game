@@ -422,7 +422,6 @@ Entity createButton(RenderSystem *renderer, vec2 position, int id, vec3 color)
 	return entity;
 }
 
-
 Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed)
 {
 	auto entity = Entity();
@@ -917,13 +916,27 @@ Entity createFireball(RenderSystem *renderer, vec2 position, vec2 velocity)
 	is.angle = 0.f;
 	is.position = position;
 	is.scale = { 20, 20 };
-
+	
     registry.fireProj.emplace(entity);
 	registry.renderRequests.insert(
 		entity,
 		{TEXTURE_ASSET_ID::FIREBALL,
 		EFFECT_ASSET_ID::TEXTURED,
 		GEOMETRY_BUFFER_ID::SPRITE });
+
+	ParticleEmitter& pe = registry.particleEmitters.emplace(entity);
+	
+	pe.lifespan = 9999999.f;
+	pe.rate = 0.f;                  // OFF initially
+	pe.radius = 10.f;               
+	pe.fromPoint = false;
+	pe.spread = true;
+	pe.spreadPower = 80.f;
+	pe.pvelocity = {0.f, 0.f};      
+	pe.pcolour = {0.8f, 0.1f, 1.f, 0.9f};
+	pe.plifespan = 250.f;      
+	pe.psize = 3.f;
+	pe.accum = 0.f;
 
 	return entity;
 }
