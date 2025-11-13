@@ -140,6 +140,9 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_hourglass = Mix_LoadWAV(audio_path("hourglass.wav").c_str());
 	chunk_jumper = Mix_LoadWAV(audio_path("jumper.wav").c_str());
 	chunk_fireball = Mix_LoadWAV(audio_path("fireball.wav").c_str());
+	chunk_firework = Mix_LoadWAV(audio_path("fireworks.wav").c_str());
+	Mix_VolumeChunk(chunk_firework, MIX_MAX_VOLUME / 4);
+
 	checkSound(chunk_coin1);
 	checkSound(chunk_coin2);
 	checkSound(chunk_coin3);
@@ -154,6 +157,7 @@ GLFWwindow *WorldSystem::create_window()
 	checkSound(chunk_hourglass);
 	checkSound(chunk_jumper);
 	checkSound(chunk_fireball);
+	checkSound(chunk_firework);
 	return window;
 }
 
@@ -184,7 +188,8 @@ enum SOUNDS {
 	gate,
     hourglass,
     jumper,
-    fireball
+    fireball,
+	firework
 };
 
 void WorldSystem::playMusic(int id) {
@@ -239,6 +244,9 @@ void WorldSystem::playSound(int id) {
     else if (id == fireball) {
 		Mix_PlayChannel(-1, chunk_fireball, 0);
 	}
+	else if (id == firework) {
+		Mix_PlayChannel(-1, chunk_firework, 0);
+	}
 }
 
 // Volume from 0-128
@@ -291,33 +299,33 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	}
 
 	// std::cout << registry.inspaces.get(registry.crabs.entities[0]).position.y << std::endl;
-    stepDoors(elapsed_ms_since_last_update);
-    stepRockets(elapsed_ms_since_last_update);
+	stepDoors(elapsed_ms_since_last_update);
+	stepRockets(elapsed_ms_since_last_update);
 	stepIframes(elapsed_ms_since_last_update);
 	stepParticleEmitters(elapsed_ms_since_last_update);
 	stepParticles(elapsed_ms_since_last_update);
 
 	for (Entity entity : registry.deathtimers.entities)
 	{
-		DeathTimer &counter = registry.deathtimers.get(entity);
+		DeathTimer& counter = registry.deathtimers.get(entity);
 		counter.counter_ms -= elapsed_ms_since_last_update;
 
 		if (counter.counter_ms > 0)
 		{
 			if (registry.colors.has(entity))
 			{
-				vec3 &color = registry.colors.get(entity);
+				vec3& color = registry.colors.get(entity);
 				float t = counter.counter_ms / 500.0f;
 
 				// LERP
 				float col = 1.0f + (t * -1);
-				color = {1.0f, 1 - col, 1 - col};
+				color = { 1.0f, 1 - col, 1 - col };
 			}
 
 			// zooming in
 			if (registry.camera.has(camera))
 			{
-				Camera &cam = registry.camera.get(camera);
+				Camera& cam = registry.camera.get(camera);
 
 				float zoom_duration = 300.f;
 				float death_duration = 1000.f;
@@ -344,20 +352,20 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 			if (registry.players.entities.size() > 0)
 			{
 				Entity e = registry.players.entities[0];
-				InSpace &is = registry.inspaces.get(e);
-				Camera &cam = registry.camera.get(camera);
+				InSpace& is = registry.inspaces.get(e);
+				Camera& cam = registry.camera.get(camera);
 
 				// Hard-coded respawn point for now
 				is.position = respawn_point;
 				registry.deathtimers.remove(e);
-				vec3 &color = registry.colors.get(entity);
-				color = {1.0f, 1.0f, 1.0f};
+				vec3& color = registry.colors.get(entity);
+				color = { 1.0f, 1.0f, 1.0f };
 
 				// hard-coded zoom timer again
 				cam.zoom_timer_ms = 300.f;
 				cam.zoom = 1.05f;
 			}
-			Player &p = registry.players.get(entity);
+			Player& p = registry.players.get(entity);
 			p.is_dead = false;
 
 			if (p.is_major_dead)
@@ -374,14 +382,14 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	// zooming out
 	if (registry.players.entities.size() > 0)
 	{
-		Camera &cam = registry.camera.get(camera);
+		Camera& cam = registry.camera.get(camera);
 		if (cam.zoom_timer_ms > 0.0f)
 		{
 			cam.zoom_timer_ms -= elapsed_ms_since_last_update;
 
 			if (registry.camera.size() > 0)
 			{
-				Camera &cam = registry.camera.get(camera);
+				Camera& cam = registry.camera.get(camera);
 				float t = cam.zoom_timer_ms / 300.0f;
 
 				float eased_t = t * t;
@@ -443,6 +451,26 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	if (current_level == 0) {
 		tutorialText();
+	}
+
+	if (current_level == -1 || current_level == -3 || current_level == -4) {
+		if (agrade) {
+			auto& text = registry.bakedtexts.get(gradeText);
+			
+			rainbow += 0.02f;
+			if (rainbow > 6.283f) {
+				rainbow -= 6.283f;
+			}
+
+			text.color.x = 0.5f + 0.5f * sin(rainbow + 0.0f);     
+			text.color.y = 0.5f + 0.5f * sin(rainbow + 2.094f);  
+			text.color.z = 0.5f + 0.5f * sin(rainbow + 4.188f);
+
+			if (fireworks > 0) {
+				playSound(SOUNDS::firework);
+				fireworks -= elapsed_ms_since_last_update;
+			}
+		}
 	}
 
 	return true;
@@ -704,8 +732,6 @@ void WorldSystem::restart_game() {
 	//player = createPlayer(renderer, vec2(100, -1250));
 	player = createPlayer(renderer, vec2(100, 570));
 
-	createItem(renderer, { 200, 600 }, ItemType::FIREBALL);
-
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	//switch_level(-4); 
 	current_level = 0;
@@ -765,7 +791,6 @@ void WorldSystem::switch_level(int level_number) {
 	vec2 start, target;
 	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
 	visited_levels.insert(level_number);
-	level_number = -2;
 
 	switch (level_number) {
 		case 1:
@@ -1951,14 +1976,6 @@ void WorldSystem::tutorialText() {
 			}
 		}
 
-	}
-}
-
-void WorldSystem::fireworks(int grade) {
-	if (grade == 1) {
-		createParticleEmitter(renderer, { 400, 575 }, 500, 1000, 100, true, true, 100, { 0, 25 }, { 1, 0.25, 0, 1 }, 2000, 3);
-		createParticleEmitter(renderer, { 400, 575 }, 500, 400, 75, true, true, 50, { 0, 25 }, { 1, 1, 0, 1 }, 3000, 3);
-		createParticleEmitter(renderer, { 400, 575 }, 500, 700, 50, true, true, 75, { 0, 25 }, {1, 0.5, 0, 1 }, 2500, 3);
 	}
 }
 

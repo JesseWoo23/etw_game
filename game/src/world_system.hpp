@@ -43,6 +43,11 @@ public:
 	bool is_over() const;
     int coins = 0;
     int score = 0;
+
+	Entity gradeText;
+	bool agrade = false;
+	float rainbow = 0.0f;
+	float fireworks = 0.0f;
 private:
 	Entity pause_screen;
 	// Input callback functions
@@ -71,8 +76,6 @@ private:
 	void playMusic(int id);
 	void playSound(int id);
 	void checkSound(Mix_Chunk* sound);
-
-	void fireworks(int grade);
 
 	void updateSlimeDestination(Entity slime, Entity terrain, int blockDir);
 
@@ -116,6 +119,7 @@ private:
 	Mix_Chunk* chunk_hourglass;
 	Mix_Chunk* chunk_jumper;
 	Mix_Chunk* chunk_fireball;
+	Mix_Chunk* chunk_firework;
 	// C++ random number generator
 	std::default_random_engine rng;
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1
