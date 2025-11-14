@@ -862,7 +862,7 @@ void WorldSystem::switch_level(int level_number) {
             start = vec2(640, -100);
 			current_level = -1;
 
-			loadHallway(this, renderer, 2, 3);
+			loadHallway(this, renderer, 2, -501);
             break;
         }
 		case -2: { // mechanic room
@@ -880,7 +880,7 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			start = vec2(640, -100);
 			current_level = -3;
-			loadHallway(this, renderer, 3, 4);
+			loadHallway(this, renderer, 3, -502);
 			break;
 		}
 		case -4: { // level 3 to 4 hallway
@@ -888,6 +888,27 @@ void WorldSystem::switch_level(int level_number) {
 			start = vec2(640, -100);
 			current_level = -4;
 			loadHallway(this, renderer, 4, -2); // goes back to the demo room
+			break;
+		}
+		case -500: { // tutorial hall 1
+			playMusic(hallway);
+			loadLevel(this, renderer, -500, levels_path("tutorial_hall_1.json"));
+			start = vec2(640, -100);
+			current_level = -500;
+			break;
+		}
+		case -501: { // tutorial hall 2
+			playMusic(hallway);
+			loadLevel(this, renderer, -501, levels_path("tutorial_hall_2.json"));
+			start = vec2(640, -100);
+			current_level = -501;
+			break;
+		}
+		case -502: { // tutorial hall 3
+			playMusic(hallway);
+			loadLevel(this, renderer, -502, levels_path("tutorial_hall_3.json"));
+			start = vec2(640, -100);
+			current_level = -502;
 			break;
 		}
 	}
