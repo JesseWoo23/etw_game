@@ -7,3 +7,7 @@ game/*.o
 
 game/salmon
 game/ext/project_path.hpp
+game/CMakeCache.txt
+
+.vscode/
+.vscode/

@@ -970,3 +970,28 @@ Entity createPea(RenderSystem *renderer, vec2 position, vec2 velocity)
 	return entity;
 }
 
+Entity createCheckpoint(RenderSystem *renderer, vec2 ul, vec2 br, vec2 respawn_point, int id)
+{
+	auto entity = Entity();
+
+	float midX = (ul.x + br.x) / 2;
+	float midY = (ul.y + br.y) / 2;
+
+	auto &inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = {midX, midY};
+
+	auto &checkpoint = registry.checkpoints.emplace(entity);
+	checkpoint.respawn_point = respawn_point;
+	checkpoint.id = id;
+
+	inspace.scale = vec2({br.x - ul.x, br.y - ul.y});
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::DEATHPIT,
+		EFFECT_ASSET_ID::TEXTURED,
+		GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}
