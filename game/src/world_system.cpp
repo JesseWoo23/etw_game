@@ -682,13 +682,13 @@ void WorldSystem::stepIframes(float elapsed_ms_since_last_update) {
 
 			}
 
-			if (player.invincibility_timer_ms <= 1000.0f) {
-				Motion& m = registry.motions.get(entity);
+			//if (player.invincibility_timer_ms <= 1000.0f) {
+			//	Motion& m = registry.motions.get(entity);
 
-				if ((m.blockLeft || m.blockRight || m.blockUp) && !player.is_major_dead) {
-					registry.inspaces.get(entity).position.y -= 5;
-				}
-			}
+			//	if ((m.blockLeft || m.blockRight || m.blockUp) && !player.is_major_dead) {
+			//		registry.inspaces.get(entity).position.y -= 5;
+			//	}
+			//}
 
 			if (player.invincibility_timer_ms <= 0.0f)
 			{
