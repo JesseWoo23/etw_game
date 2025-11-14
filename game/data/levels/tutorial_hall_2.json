@@ -70,12 +70,20 @@
 	},
 	{
 		"Door": {
-			"upLeft": [990, 500],
-			"bottomRight": [1010, 800],
+			"upLeft": [ 990, 500 ],
+			"bottomRight": [ 1010, 800 ],
 			"button_id": 2,
-			"color": [0, 0.6, 0.84],
+			"color": [ 0, 0.6, 0.84 ],
 			"open_speed": 500,
 			"close_speed": 80
+		}
+	},
+	{
+		"Checkpoint": {
+			"upLeft": [ 50, 500 ],
+			"bottomRight": [ 400, 800 ],
+			"respawn_point": [ 100, 780 ],
+			"id": 1
 		}
 	}
 ]
