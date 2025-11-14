@@ -150,12 +150,20 @@
   },
   {
     "Door": {
-        "upLeft": [ 140, -75 ],
-        "bottomRight": [ 150, 200 ],
-        "button_id": 1,
-        "color": [ 0, 0.84, 0 ],
-        "open_speed": 500,
-        "close_speed": 40
+      "upLeft": [ 140, -75 ],
+      "bottomRight": [ 150, 200 ],
+      "button_id": 1,
+      "color": [ 0, 0.84, 0 ],
+      "open_speed": 500,
+      "close_speed": 40
+    }
+  },
+  {
+    "Checkpoint": {
+      "upLeft": [ 50, 500 ],
+      "bottomRight": [ 400, 800 ],
+      "respawn_point": [ 100, 650 ],
+      "id": 1
     }
   }
 ]

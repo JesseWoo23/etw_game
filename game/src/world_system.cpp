@@ -283,7 +283,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	if (registry.players.entities.size() > 0) {
 		InSpace& is = registry.inspaces.get(registry.players.entities[0]);
-		if (is.position.y > window_height_px + 100 ||
+		if (is.position.y > window_height_px + 300 ||
 			is.position.x > window_width_px + 100 ||
 			is.position.x < -100) {
 			major_death(registry.players.entities[0]);
@@ -1018,14 +1018,15 @@ void WorldSystem::handle_collisions()
         }
 		if (registry.terrains.has(entity))
 		{
-            if (registry.motions.has(entity) && registry.players.has(entity_other) && PhysicsSystem::collideOnTop(entity_other, entity))
+            if (registry.motions.has(entity) && registry.players.has(entity_other) && 
+				(PhysicsSystem::collideOnTop(entity_other, entity) || PhysicsSystem::collideOnTop(entity, entity_other)))
 			{
 				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
 
                 if (registry.rockets.has(entity)) {
                     registry.players.get(entity_other).is_rocket_platform = true;
 					registry.rockets.get(entity).moving = true;
-					if (registry.motions.get(entity).velocity.y == 0) {
+					if (registry.motions.get(entity).velocity.y == 0 || PhysicsSystem::collideOnTop(entity, entity_other)) {
 						registry.motions.get(entity).velocity.y = registry.rockets.get(entity).up_speed;
 					}
                 }

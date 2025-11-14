@@ -43,7 +43,7 @@
 	},
 	{
 		"Terrain": {
-			"upLeft": [ 480, -600 ], 
+			"upLeft": [ 480, -600 ],
 			"bottomRight": [ 820, 400 ]
 		}
 	},
@@ -69,22 +69,27 @@
 			"door_id": 12
 		}
 	},
-    {
-        "Rocket": {
-            "start": [490, 820],
-            "end": 550,
-            "acceleration": 65,
-            "up_speed": 250,
-            "down_speed": 65
-        }
-    },
 	{
-        "Rocket": {
-            "start": [710, 820],
-            "end": 550,
-            "acceleration": 65,
-            "up_speed": 250,
-            "down_speed": 65
-        }
-    }
+		"Item": {
+			"position": [ 540, 800 ],
+			"type": "JUMPER"
+		}
+	},
+	{
+		"Text": {
+			"content": "Press R to use held item",
+			"scale": 0.75,
+			"position": [ 300, 725 ],
+			"color": [1, 1, 1]
+		}
+	},
+	{
+		"Rocket": {
+			"start": [ 710, 820 ],
+			"end": 550,
+			"acceleration": 65,
+			"up_speed": 250,
+			"down_speed": 65
+		}
+	}
 ]
