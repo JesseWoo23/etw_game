@@ -474,6 +474,11 @@ void RenderSystem::draw()
 		renderText(text.content, text.position.x, text.position.y, text.scale, text.color, trans);
 	}
 
+	if (debug != false) 
+	{
+		drawGridOverlay();
+	}
+
 
 	// flicker-free display with a double buffer
 	glfwSwapBuffers(window);
@@ -545,4 +550,107 @@ void RenderSystem::renderParticles(const mat3& projection)
 	glBindBuffer(GL_ARRAY_BUFFER, 0);
 	glBindVertexArray(m_default_VAO);
 	glBindTexture(GL_TEXTURE_2D, 0);
+}
+
+void RenderSystem::drawGridOverlay()
+{
+    const float spacing = 100.0f;
+    const float label_spacing = 500.0f; // labels every 500 world pixels
+
+    mat3 proj = createProjectionMatrix();
+
+    float right_px = (float)window_width_px;
+    float bottom_px = (float)window_height_px;
+    vec2 camera_pos = { right_px / 2.f, bottom_px / 2.f };
+    float zoom = 1.f;
+    if (registry.camera.size() > 0) {
+        camera_pos = registry.camera.components[0].position;
+        zoom = registry.camera.components[0].zoom;
+    }
+
+    float half_world_w = (right_px / (2.0f * zoom));
+    float half_world_h = (bottom_px / (2.0f * zoom));
+
+    float left = camera_pos.x - half_world_w;
+    float right = camera_pos.x + half_world_w;
+    float top = camera_pos.y - half_world_h;
+    float bottom = camera_pos.y + half_world_h;
+
+    const GLuint program = effects[(GLuint)EFFECT_ASSET_ID::COLOURED];
+    glUseProgram(program);
+    gl_has_errors();
+
+    GLint color_uloc = glGetUniformLocation(program, "fcolor");
+    vec3 white = {1.f, 1.f, 1.f};
+    glUniform3fv(color_uloc, 1, (float *)&white);
+
+    mat3 identity = {{1.f, 0.f, 0.f}, {0.f, 1.f, 0.f}, {0.f, 0.f, 1.f}};
+    GLint transform_loc = glGetUniformLocation(program, "transform");
+    glUniformMatrix3fv(transform_loc, 1, GL_FALSE, (float *)&identity);
+
+    GLint projection_loc = glGetUniformLocation(program, "projection");
+    glUniformMatrix3fv(projection_loc, 1, GL_FALSE, (float *)&proj);
+    gl_has_errors();
+
+    std::vector<ColoredVertex> verts;
+
+    int nx = int((right - left) / spacing) + 4;
+    int ny = int((bottom - top) / spacing) + 4;
+    verts.reserve((nx + ny) * 2);
+
+    float startX = std::floor(left / spacing) * spacing;
+    for (float x = startX; x <= right + spacing; x += spacing) {
+        verts.push_back({vec3{ x, top, 0.f }, white});
+        verts.push_back({vec3{ x, bottom, 0.f }, white});
+    }
+
+    float startY = std::floor(top / spacing) * spacing;
+    for (float y = startY; y <= bottom + spacing; y += spacing) {
+        verts.push_back({vec3{ left, y, 0.f }, white});
+        verts.push_back({vec3{ right, y, 0.f }, white});
+    }
+
+    if (verts.empty()) return;
+
+    GLuint tmpVBO = 0;
+    glGenBuffers(1, &tmpVBO);
+    glBindBuffer(GL_ARRAY_BUFFER, tmpVBO);
+    glBufferData(GL_ARRAY_BUFFER, verts.size() * sizeof(ColoredVertex), verts.data(), GL_STREAM_DRAW);
+
+    GLint in_position_loc = glGetAttribLocation(program, "in_position");
+    GLint in_color_loc = glGetAttribLocation(program, "in_color");
+    glEnableVertexAttribArray(in_position_loc);
+    glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE, sizeof(ColoredVertex), (void *)0);
+    glEnableVertexAttribArray(in_color_loc);
+    glVertexAttribPointer(in_color_loc, 3, GL_FLOAT, GL_FALSE, sizeof(ColoredVertex), (void *)sizeof(vec3));
+    gl_has_errors();
+
+    glDisable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glDrawArrays(GL_LINES, 0, (GLsizei)verts.size());
+    gl_has_errors();
+
+    glm::mat4 worldTrans = glm::mat4(1.0f);
+    glm::vec3 labelColor = glm::vec3(1.0f, 1.0f, 1.0f);
+    float textScale = 1.0f;
+
+    float startLabelX = std::floor(left / label_spacing) * label_spacing;
+    for (float x = startLabelX; x <= right + label_spacing; x += label_spacing) {
+        std::string sx = std::to_string((int)std::round(x));
+        renderBakedText(sx, x + 4.0f, 550, textScale, labelColor, worldTrans, &proj);
+    }
+
+    float startLabelY = std::floor(top / label_spacing) * label_spacing;
+    for (float y = startLabelY; y <= bottom + label_spacing; y += label_spacing) {
+        std::string sy = std::to_string((int)std::round(y));
+		float flippedY = 2.0f * float(window_height_px) - (y - 4.0f);
+        renderBakedText(sy, left + 6.0f, flippedY, textScale, labelColor, worldTrans, &proj);
+    }
+
+    glDisableVertexAttribArray(in_position_loc);
+    glDisableVertexAttribArray(in_color_loc);
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glDeleteBuffers(1, &tmpVBO);
 }

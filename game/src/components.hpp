@@ -492,3 +492,9 @@ struct DeathPit
 struct Pea
 {	
 };
+
+struct Checkpoint
+{
+	vec2 respawn_point;
+	int id = 0;
+};

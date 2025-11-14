@@ -7,13 +7,13 @@
     },
     {
         "Terrain": {
-            "upLeft": [-50, -2700],
+            "upLeft": [-50, -3300],
             "bottomRight": [50, 800]
         }
     },
     {
         "Terrain": {
-            "upLeft": [1230, -2700],
+            "upLeft": [1230, -3300],
             "bottomRight": [1330, 800]
         }
     },
@@ -27,7 +27,7 @@
         "LevelDoor": {
             "position": [100, 560],
             "color": [0, 1, 1],
-            "next_level": 2,
+            "next_level": -501,
             "door_id": 4
         }
     },
@@ -407,7 +407,7 @@
     },
     {
         "Terrain": {
-            "upLeft": [50, -2700],
+            "upLeft": [50, -3300],
             "bottomRight": [1230, -2200]
         }
     },
@@ -540,6 +540,61 @@
         "Coin": {
             "position": [1100, -2090]
         }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 50, 500 ],
+            "bottomRight": [ 400, 800 ],
+            "respawn_point": [ 100, 550 ],
+            "id": 1
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 650, -50 ],
+            "bottomRight": [ 850, 350 ],
+            "respawn_point": [ 800, 300 ],
+            "id": 2
+        }
+    }  ,
+    {
+        "Checkpoint": {
+            "upLeft": [ 100, -100 ],
+            "bottomRight": [ 200, 100 ],
+            "respawn_point": [ 100, 50 ],
+            "id": 3
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 900, -700 ],
+            "bottomRight": [ 1000, -500 ],
+            "respawn_point": [ 1000, -550 ],
+            "id": 4
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 950, -1000 ],
+            "bottomRight": [ 1100, -900 ],
+            "respawn_point": [ 1150, -950 ],
+            "id": 5
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 100, -1300 ],
+            "bottomRight": [ 300, -1200 ],
+            "respawn_point": [ 100, -1300 ],
+            "id": 6
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 0, -1800 ],
+            "bottomRight": [ 200, -1700 ],
+            "respawn_point": [ 250, -1750 ],
+            "id": 7
+        }
     }
-    
 ]

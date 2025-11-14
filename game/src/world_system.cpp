@@ -291,7 +291,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	if (registry.players.entities.size() > 0) {
 		InSpace& is = registry.inspaces.get(registry.players.entities[0]);
-		if (is.position.y > window_height_px + 100 ||
+		if (is.position.y > window_height_px + 300 ||
 			is.position.x > window_width_px + 100 ||
 			is.position.x < -100) {
 			major_death(registry.players.entities[0]);
@@ -770,6 +770,7 @@ void WorldSystem::switch_level(int level_number) {
 	std::cout << "Cleared level components" << std::endl;
 
 	registry.list_all_components();
+	checkpoint_id = 0;
 
 	//Player
 	/* createBackground(renderer);
@@ -880,7 +881,7 @@ void WorldSystem::switch_level(int level_number) {
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 
             start = vec2(640, 100);
-			createItem(renderer, vec2(500, 200), JUMPER);
+			//createItem(renderer, vec2(500, 200), JUMPER);
 			current_level = 0;
 			break;
         case -1: { // level 1 to 2 hallway
@@ -889,56 +890,16 @@ void WorldSystem::switch_level(int level_number) {
             start = vec2(640, -100);
 			current_level = -1;
 
-			loadHallway(this, renderer, 2, 3);
+			loadHallway(this, renderer, 2, -501);
             break;
         }
 		case -2: { // mechanic room
 			playMusic(hallway);
 			coins = 0;
 			score = 0;
-
+			loadLevel(this, renderer, -2, levels_path("tech_demo.json"));
 			Text& text = registry.texts.get(score_text);
 			text.content = "Score: " + std::to_string(score);
-
-            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-            createTerrain(renderer, { 0, -100 }, { 50, 670 });
-            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
-
-            // Crab Pen
-            createTerrain(renderer, { 200, 570 }, { 225, 670 });
-            createTerrain(renderer, { 575 , 570 }, { 600, 670 });
-            createAggroCrab(renderer, vec2(350, 635));
-			createSlime(renderer, vec2(850, 635));
-
-            //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
-            //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
-            //createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
-            createRocket(renderer, { 1050, 600 }, 300, 65, 50, 35);
-
-            // Platforming section
-            createTerrain(renderer, { 50, 200 }, { 450, 225 });
-            createTerrain(renderer, { 850, 200 }, { 1025, 225 });
-
-			createTerrain(renderer, { 225, 110 }, { 250, 225 });
-			createTerrain(renderer, { 425, 110 }, { 450, 225 });
-			createGolem(renderer, { 375, 160 });
-
-			createItem(renderer, vec2(300, 300), FIREBALL);
-			createItem(renderer, vec2(450, 550), JUMPER);
-			createItem(renderer, vec2(650, 450), JUMPER);
-			createBat(renderer, vec2(200, 600), vec2(450, 550),vec2(1000, 300) );
-            //createTerrain(renderer, { 425, 200 }, { 575, 225 });
-            //createTerrain(renderer, { 50, 200 }, { 200, 225 });
-
-            // Level Door
-            createLevelDoor(renderer, vec2(100, 630), vec3(1.0f, 1.0f, 1.0f), 0, 4); // back to tutorial
-            // Button and Door
-            createButton(renderer, vec2(300, 190), 1, vec3(0.f, 0.84f, 0.f));
-            createDoor(renderer, vec2(125, -100), vec2(135, 200), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
-			
-            //createTerrain(renderer, { 750, 400 }, { 775, 670 });
-            //createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
             start = vec2(640, -100);
 			current_level = -2;
 			break;
@@ -947,7 +908,7 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			start = vec2(640, -100);
 			current_level = -3;
-			loadHallway(this, renderer, 3, 4);
+			loadHallway(this, renderer, 3, -502);
 			break;
 		}
 		case -4: { // level 3 to 4 hallway
@@ -955,6 +916,27 @@ void WorldSystem::switch_level(int level_number) {
 			start = vec2(640, -100);
 			current_level = -4;
 			loadHallway(this, renderer, 4, -2); // goes back to the demo room
+			break;
+		}
+		case -500: { // tutorial hall 1
+			playMusic(hallway);
+			loadLevel(this, renderer, -500, levels_path("tutorial_hall_1.json"));
+			start = vec2(640, -100);
+			current_level = -500;
+			break;
+		}
+		case -501: { // tutorial hall 2
+			playMusic(hallway);
+			loadLevel(this, renderer, -501, levels_path("tutorial_hall_2.json"));
+			start = vec2(640, -100);
+			current_level = -501;
+			break;
+		}
+		case -502: { // tutorial hall 3
+			playMusic(hallway);
+			loadLevel(this, renderer, -502, levels_path("tutorial_hall_3.json"));
+			start = vec2(640, -100);
+			current_level = -502;
 			break;
 		}
 	}
@@ -1064,14 +1046,15 @@ void WorldSystem::handle_collisions()
         }
 		if (registry.terrains.has(entity))
 		{
-            if (registry.motions.has(entity) && registry.players.has(entity_other) && PhysicsSystem::collideOnTop(entity_other, entity))
+            if (registry.motions.has(entity) && registry.players.has(entity_other) && 
+				(PhysicsSystem::collideOnTop(entity_other, entity) || PhysicsSystem::collideOnTop(entity, entity_other)))
 			{
 				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
 
                 if (registry.rockets.has(entity)) {
                     registry.players.get(entity_other).is_rocket_platform = true;
 					registry.rockets.get(entity).moving = true;
-					if (registry.motions.get(entity).velocity.y == 0) {
+					if (registry.motions.get(entity).velocity.y == 0 || PhysicsSystem::collideOnTop(entity, entity_other)) {
 						registry.motions.get(entity).velocity.y = registry.rockets.get(entity).up_speed;
 					}
                 }
@@ -1337,6 +1320,20 @@ void WorldSystem::handle_collisions()
 					playSound(coin1);
 				}
 			}
+
+			// Checking Player - Checkpoint collisions
+			if (registry.checkpoints.has(entity_other))
+			{
+				Checkpoint &checkpoint = registry.checkpoints.get(entity_other);
+				if (checkpoint.id >= checkpoint_id) 
+				{
+					checkpoint_id = checkpoint.id;
+					respawn_point = checkpoint.respawn_point;
+					std::cout << "Checkpoint " << checkpoint.id << " reached! New respawn point set to (" 
+					<< respawn_point.x << ", " << respawn_point.y << ")\n";
+				}
+				registry.remove_all_components_of(entity_other);
+			}
 		}
 	}
     for (const auto& unpressed : pressed_buttons) {
@@ -1379,68 +1376,6 @@ void WorldSystem::minor_death(Entity entity_other) {
 
 		if (registry.deathPits.entities.size() > 0) {
 			deathp = true;
-		}
-
-		if (registry.players.has(entity_other) && registry.camera.size() > 0) 
-		{
-            Camera &cam = registry.camera.get(camera);
-
-            // Visible vertical range of the camera
-            float view_top = cam.position.y - (window_height_px / 2.0f) + CAMERA_OFFSET;
-            float view_bottom = cam.position.y + (window_height_px / 2.0f) + CAMERA_OFFSET;
-
-            bool found_platform = false;
-            float best_platform_top = -std::numeric_limits<float>::infinity();
-            vec2 candidate = respawn_point; // fallback to current/default
-
-			for (Entity t_ent : registry.terrains.entities)
-			{
-				if (registry.crabs.has(t_ent) || registry.bats.has(t_ent) || registry.golems.has(t_ent) || registry.deadlys.has(t_ent)) {
-					continue;
-				}
-
-				Terrain& t = registry.terrains.get(t_ent);
-
-				float plat_top = t.upLeft.y;
-				float plat_bottom = t.bottomRight.y;
-
-				// If any part of the platform is inside camera vertical view
-				if (plat_top <= view_bottom && plat_bottom >= view_top)
-				{
-					// choose the lowest visible platform (largest top y)
-					if (plat_top > best_platform_top)
-					{
-						if (deathp) {
-							InSpace& deathpit = registry.inspaces.get(registry.deathPits.entities[0]);
-							if (plat_top < (deathpit.position.y - abs(deathpit.scale.y / 2) - 10)) { // -10 for extra grace period
-								best_platform_top = plat_top;
-								found_platform = true;
-								candidate.x = (t.upLeft.x + t.bottomRight.x) / 2.0f;
-								// place the player slightly above the platform top
-								candidate.y = plat_top - (std::abs(is.scale.y) / 2.0f) - 1.0f;
-							}
-						}
-						else {
-							best_platform_top = plat_top;
-							found_platform = true;
-							candidate.x = (t.upLeft.x + t.bottomRight.x) / 2.0f;
-							// place the player slightly above the platform top
-							candidate.y = plat_top - (std::abs(is.scale.y) / 2.0f) - 1.0f;
-						}
-
-					}
-				}
-			}
-
-			if (found_platform)
-			{
-				respawn_point = candidate;
-			}
-			else
-			{
-				// fallback to a safe default
-				respawn_point = { 100.f, 610.f };
-			}
 		}
 
 		p.is_dead = true;
@@ -1645,6 +1580,14 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		if (isPaused)
 		{
 			glfwSetWindowShouldClose(window, GLFW_TRUE);
+		}
+	}
+	// enable debug
+	if (action == GLFW_PRESS && key == GLFW_KEY_D)
+	{
+		if (isPaused)
+		{
+			renderer->debug = !renderer->debug;
 		}
 	}
 

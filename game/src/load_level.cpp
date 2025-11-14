@@ -162,6 +162,13 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 vec2 position = {first_value["position"][0], first_value["position"][1]};
                 createPeashooter(renderer, position);
                 std::cout << "Peashooter" << i << " created" << std::endl;
+            } else if (first_key == "Checkpoint") {
+                vec2 ul = { first_value["upLeft"][0], first_value["upLeft"][1] };
+                vec2 br = { first_value["bottomRight"][0], first_value["bottomRight"][1] };
+                vec2 respawn_point = { first_value["respawn_point"][0], first_value["respawn_point"][1] };
+                int id = first_value["id"];
+                createCheckpoint(renderer, ul, br, respawn_point, id);
+                std::cout << "Checkpoint " << id << " created" << std::endl;
             }
         }
     } else {
@@ -218,7 +225,7 @@ void loadHallway(WorldSystem* world, RenderSystem *renderer, int previous_level,
     if (next_level == -2) {
         createBakedText("Go to Demo Room", 1, { 950, 700 }, { 1, 1, 1 });
     } else {
-        createBakedText("Go to Level " + std::to_string(next_level - 1), 1, { 950, 700 }, { 1, 1, 1 });
+        createBakedText("Go to Level " + std::to_string(next_level + 503), 1, { 950, 700 }, { 1, 1, 1 });
     }
     createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), previous_level, 4); 
     createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), next_level, 5);

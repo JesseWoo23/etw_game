@@ -1,0 +1,169 @@
+[
+  {
+    "Terrain": {
+      "upLeft": [ 0, 670 ],
+      "bottomRight": [ 1280, 1000 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 0, -300 ],
+      "bottomRight": [ 50, 670 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 1230, -300 ],
+      "bottomRight": [ 1280, 670 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 0, -700 ],
+      "bottomRight": [ 1280, -300 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 200, 570 ],
+      "bottomRight": [ 225, 670 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 575, 570 ],
+      "bottomRight": [ 600, 670 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 1000, 570 ],
+      "bottomRight": [ 1025, 670 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 50, 200 ],
+      "bottomRight": [ 450, 225 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 850, 200 ],
+      "bottomRight": [ 1025, 225 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 225, 110 ],
+      "bottomRight": [ 250, 225 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 425, 110 ],
+      "bottomRight": [ 450, 225 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 150, -75 ],
+      "bottomRight": [ 1230, -50 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 500, -200 ],
+      "bottomRight": [ 575, -175 ]
+    }
+  },
+  {
+    "AggroCrab": {
+        "position": [ 350, 635 ]
+    }
+  },
+  {
+    "Slime": {
+        "position": [ 850, 635 ]
+    }
+  },
+  {
+    "Golem": {
+        "position": [ 375, 160 ]
+    }
+  },
+  {
+    "Peashooter": {
+        "position": [ 550, -230 ]
+    }
+  },
+  {
+    "Bat": {
+        "start": [ 550, 200 ],
+        "end": [ 750, 200 ],
+        "hit": [ 650, 250 ]
+    }
+  },
+  {
+    "Rocket": {
+        "start": [ 1100, 600 ],
+        "end": 300,
+        "acceleration": 65,
+        "up_speed": 50,
+        "down_speed": 35
+    }
+  },
+  {
+    "Item": {
+        "position": [ 75, 100 ],
+        "type": "JUMPER"
+    }
+  },
+  {
+    "Item": {
+        "position": [ 300, 600 ],
+        "type": "FIREBALL"
+    }
+  },
+  {
+    "LevelDoor": {
+        "position": [ 100, 630 ],
+        "color": [ 1, 1, 1 ],
+        "next_level": 0,
+        "door_id": 8
+    }
+  },
+  {
+    "LevelDoor": {
+        "position": [ 1150, -115 ],
+        "color": [ 1, 1, 1 ],
+        "next_level": 0,
+        "door_id": 9
+    }
+  },
+  {
+    "Button": {
+        "position": [ 300, 190 ],
+        "id": 1,
+        "color": [ 0, 0.84, 0]
+    }
+  },
+  {
+    "Door": {
+      "upLeft": [ 140, -75 ],
+      "bottomRight": [ 150, 200 ],
+      "button_id": 1,
+      "color": [ 0, 0.84, 0 ],
+      "open_speed": 500,
+      "close_speed": 40
+    }
+  },
+  {
+    "Checkpoint": {
+      "upLeft": [ 50, 500 ],
+      "bottomRight": [ 400, 800 ],
+      "respawn_point": [ 100, 650 ],
+      "id": 1
+    }
+  }
+]

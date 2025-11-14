@@ -27,7 +27,7 @@
     "LevelDoor": {
       "position": [ 125, 410 ],
       "color": [ 1, 1, 1 ],
-      "next_level": 2,
+      "next_level": -500,
       "door_id": 4
     }
   },
@@ -92,6 +92,14 @@
   {
     "Coin": {
       "position": [ 400, 500 ]
+    }
+  },
+  {
+    "Checkpoint": {
+      "upLeft": [ 50, 500 ],
+      "bottomRight": [ 400, 800 ],
+      "respawn_point": [ 100, 670 ],
+      "id": 1
     }
   }
 ]
