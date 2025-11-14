@@ -704,8 +704,6 @@ void WorldSystem::restart_game() {
 	//player = createPlayer(renderer, vec2(100, -1250));
 	player = createPlayer(renderer, vec2(100, 570));
 
-	createItem(renderer, { 200, 600 }, ItemType::FIREBALL);
-
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	//switch_level(-4); 
 	current_level = 0;
@@ -854,7 +852,7 @@ void WorldSystem::switch_level(int level_number) {
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 
             start = vec2(640, 100);
-			createItem(renderer, vec2(500, 200), JUMPER);
+			//createItem(renderer, vec2(500, 200), JUMPER);
 			current_level = 0;
 			break;
         case -1: { // level 1 to 2 hallway

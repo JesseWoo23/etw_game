@@ -106,7 +106,7 @@
   },
   {
     "Rocket": {
-        "start": [ 1050, 600 ],
+        "start": [ 1100, 600 ],
         "end": 300,
         "acceleration": 65,
         "up_speed": 50,
@@ -121,7 +121,7 @@
   },
   {
     "Item": {
-        "position": [ 300, 300 ],
+        "position": [ 300, 600 ],
         "type": "FIREBALL"
     }
   },
