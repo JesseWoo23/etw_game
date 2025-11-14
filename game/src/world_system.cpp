@@ -704,8 +704,6 @@ void WorldSystem::restart_game() {
 	//player = createPlayer(renderer, vec2(100, -1250));
 	player = createPlayer(renderer, vec2(100, 570));
 
-	createItem(renderer, { 200, 600 }, ItemType::FIREBALL);
-
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 	//switch_level(-4); 
 	current_level = 0;
@@ -765,7 +763,6 @@ void WorldSystem::switch_level(int level_number) {
 	vec2 start, target;
 	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
 	visited_levels.insert(level_number);
-	level_number = -2;
 
 	switch (level_number) {
 		case 1:
@@ -855,7 +852,7 @@ void WorldSystem::switch_level(int level_number) {
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 
             start = vec2(640, 100);
-			createItem(renderer, vec2(500, 200), JUMPER);
+			//createItem(renderer, vec2(500, 200), JUMPER);
 			current_level = 0;
 			break;
         case -1: { // level 1 to 2 hallway
@@ -871,49 +868,9 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			coins = 0;
 			score = 0;
-
+			loadLevel(this, renderer, -2, levels_path("tech_demo.json"));
 			Text& text = registry.texts.get(score_text);
 			text.content = "Score: " + std::to_string(score);
-
-            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-            createTerrain(renderer, { 0, -100 }, { 50, 670 });
-            createTerrain(renderer, { 1230, -100 }, { 1280, 670 });
-            createTerrain(renderer, { 0, -500 }, { 1280, -100 });
-
-            // Crab Pen
-            createTerrain(renderer, { 200, 570 }, { 225, 670 });
-            createTerrain(renderer, { 575 , 570 }, { 600, 670 });
-            createAggroCrab(renderer, vec2(350, 635));
-			createSlime(renderer, vec2(850, 635));
-
-            //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
-            //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
-            //createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
-            createRocket(renderer, { 1050, 600 }, 300, 65, 50, 35);
-
-            // Platforming section
-            createTerrain(renderer, { 50, 200 }, { 450, 225 });
-            createTerrain(renderer, { 850, 200 }, { 1025, 225 });
-
-			createTerrain(renderer, { 225, 110 }, { 250, 225 });
-			createTerrain(renderer, { 425, 110 }, { 450, 225 });
-			createGolem(renderer, { 375, 160 });
-
-			createItem(renderer, vec2(300, 300), FIREBALL);
-			createItem(renderer, vec2(450, 550), JUMPER);
-			createItem(renderer, vec2(650, 450), JUMPER);
-			createBat(renderer, vec2(200, 600), vec2(450, 550),vec2(1000, 300) );
-            //createTerrain(renderer, { 425, 200 }, { 575, 225 });
-            //createTerrain(renderer, { 50, 200 }, { 200, 225 });
-
-            // Level Door
-            createLevelDoor(renderer, vec2(100, 630), vec3(1.0f, 1.0f, 1.0f), 0, 4); // back to tutorial
-            // Button and Door
-            createButton(renderer, vec2(300, 190), 1, vec3(0.f, 0.84f, 0.f));
-            createDoor(renderer, vec2(125, -100), vec2(135, 200), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
-			
-            //createTerrain(renderer, { 750, 400 }, { 775, 670 });
-            //createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
             start = vec2(640, -100);
 			current_level = -2;
 			break;
