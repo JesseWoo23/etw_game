@@ -466,7 +466,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 			text.color.y = 0.5f + 0.5f * sin(rainbow + 2.094f);  
 			text.color.z = 0.5f + 0.5f * sin(rainbow + 4.188f);
 
-			if (fireworks > 0) {
+			if (fireworks > 100) {
 				playSound(SOUNDS::firework);
 				fireworks -= elapsed_ms_since_last_update;
 			}
