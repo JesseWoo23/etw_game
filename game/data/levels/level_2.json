@@ -567,7 +567,7 @@
     },
     {
         "Checkpoint": {
-            "upLeft": [ 900, -700 ],
+            "upLeft": [ 600, -700 ],
             "bottomRight": [ 1000, -500 ],
             "respawn_point": [ 1000, -550 ],
             "id": 4
