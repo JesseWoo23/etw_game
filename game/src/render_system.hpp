@@ -150,6 +150,10 @@ public:
 
 	void renderParticles(const mat3& projection);
 
+	void drawGridOverlay();
+
+	bool debug = false;
+
 private:
 	// Internal drawing functions for each entity type
 	void drawTexturedMesh(Entity entity, const mat3& projection);

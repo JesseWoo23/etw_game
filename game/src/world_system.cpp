@@ -742,6 +742,7 @@ void WorldSystem::switch_level(int level_number) {
 	std::cout << "Cleared level components" << std::endl;
 
 	registry.list_all_components();
+	checkpoint_id = 0;
 
 	//Player
 	/* createBackground(renderer);
@@ -1269,6 +1270,20 @@ void WorldSystem::handle_collisions()
 					playSound(coin1);
 				}
 			}
+
+			// Checking Player - Checkpoint collisions
+			if (registry.checkpoints.has(entity_other))
+			{
+				Checkpoint &checkpoint = registry.checkpoints.get(entity_other);
+				if (checkpoint.id >= checkpoint_id) 
+				{
+					checkpoint_id = checkpoint.id;
+					respawn_point = checkpoint.respawn_point;
+					std::cout << "Checkpoint " << checkpoint.id << " reached! New respawn point set to (" 
+					<< respawn_point.x << ", " << respawn_point.y << ")\n";
+				}
+				registry.remove_all_components_of(entity_other);
+			}
 		}
 	}
     for (const auto& unpressed : pressed_buttons) {
@@ -1311,68 +1326,6 @@ void WorldSystem::minor_death(Entity entity_other) {
 
 		if (registry.deathPits.entities.size() > 0) {
 			deathp = true;
-		}
-
-		if (registry.players.has(entity_other) && registry.camera.size() > 0) 
-		{
-            Camera &cam = registry.camera.get(camera);
-
-            // Visible vertical range of the camera
-            float view_top = cam.position.y - (window_height_px / 2.0f) + CAMERA_OFFSET;
-            float view_bottom = cam.position.y + (window_height_px / 2.0f) + CAMERA_OFFSET;
-
-            bool found_platform = false;
-            float best_platform_top = -std::numeric_limits<float>::infinity();
-            vec2 candidate = respawn_point; // fallback to current/default
-
-			for (Entity t_ent : registry.terrains.entities)
-			{
-				if (registry.crabs.has(t_ent) || registry.bats.has(t_ent) || registry.golems.has(t_ent) || registry.deadlys.has(t_ent)) {
-					continue;
-				}
-
-				Terrain& t = registry.terrains.get(t_ent);
-
-				float plat_top = t.upLeft.y;
-				float plat_bottom = t.bottomRight.y;
-
-				// If any part of the platform is inside camera vertical view
-				if (plat_top <= view_bottom && plat_bottom >= view_top)
-				{
-					// choose the lowest visible platform (largest top y)
-					if (plat_top > best_platform_top)
-					{
-						if (deathp) {
-							InSpace& deathpit = registry.inspaces.get(registry.deathPits.entities[0]);
-							if (plat_top < (deathpit.position.y - abs(deathpit.scale.y / 2) - 10)) { // -10 for extra grace period
-								best_platform_top = plat_top;
-								found_platform = true;
-								candidate.x = (t.upLeft.x + t.bottomRight.x) / 2.0f;
-								// place the player slightly above the platform top
-								candidate.y = plat_top - (std::abs(is.scale.y) / 2.0f) - 1.0f;
-							}
-						}
-						else {
-							best_platform_top = plat_top;
-							found_platform = true;
-							candidate.x = (t.upLeft.x + t.bottomRight.x) / 2.0f;
-							// place the player slightly above the platform top
-							candidate.y = plat_top - (std::abs(is.scale.y) / 2.0f) - 1.0f;
-						}
-
-					}
-				}
-			}
-
-			if (found_platform)
-			{
-				respawn_point = candidate;
-			}
-			else
-			{
-				// fallback to a safe default
-				respawn_point = { 100.f, 610.f };
-			}
 		}
 
 		p.is_dead = true;
@@ -1577,6 +1530,14 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		if (isPaused)
 		{
 			glfwSetWindowShouldClose(window, GLFW_TRUE);
+		}
+	}
+	// enable debug
+	if (action == GLFW_PRESS && key == GLFW_KEY_D)
+	{
+		if (isPaused)
+		{
+			renderer->debug = !renderer->debug;
 		}
 	}
 

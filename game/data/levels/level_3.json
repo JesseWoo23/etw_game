@@ -501,5 +501,37 @@
         "Coin": {
             "position": [150, 300]
         }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 50, 500 ],
+            "bottomRight": [ 400, 800 ],
+            "respawn_point": [ 100, 550 ],
+            "id": 1
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 580, -280 ],
+            "bottomRight": [ 1100, -300 ],
+            "respawn_point": [ 1150, -350 ],
+            "id": 2
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 150, -1200 ],
+            "bottomRight": [ 350, -1180 ],
+            "respawn_point": [ 100, -1250 ],
+            "id": 3
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 1030, -1900 ],
+            "bottomRight": [ 1130, -1800 ],
+            "respawn_point": [ 1070, -1850 ],
+            "id": 4
+        }
     }
 ]

@@ -93,5 +93,13 @@
     "Coin": {
       "position": [ 400, 500 ]
     }
+  },
+  {
+    "Checkpoint": {
+      "upLeft": [ 50, 500 ],
+      "bottomRight": [ 400, 800 ],
+      "respawn_point": [ 100, 670 ],
+      "id": 1
+    }
   }
 ]
