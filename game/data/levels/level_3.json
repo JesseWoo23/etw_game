@@ -2,7 +2,7 @@
     {
         "Terrain": {
             "upLeft": [0, 670],
-            "bottomRight": [1280, 1000]
+            "bottomRight": [1280, 2000]
         }
     },
     {
@@ -21,7 +21,7 @@
         "LevelDoor": {
             "position": [125, 630],
             "color": [1, 1, 1],
-            "next_level": -1,
+            "next_level": -502,
             "door_id": 6
         }
     },

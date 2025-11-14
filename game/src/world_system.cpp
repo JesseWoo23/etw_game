@@ -283,7 +283,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	if (registry.players.entities.size() > 0) {
 		InSpace& is = registry.inspaces.get(registry.players.entities[0]);
-		if (is.position.y > window_height_px + 100 ||
+		if (is.position.y > window_height_px + 300 ||
 			is.position.x > window_width_px + 100 ||
 			is.position.x < -100) {
 			major_death(registry.players.entities[0]);
@@ -862,7 +862,7 @@ void WorldSystem::switch_level(int level_number) {
             start = vec2(640, -100);
 			current_level = -1;
 
-			loadHallway(this, renderer, 2, 3);
+			loadHallway(this, renderer, 2, -501);
             break;
         }
 		case -2: { // mechanic room
@@ -880,7 +880,7 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			start = vec2(640, -100);
 			current_level = -3;
-			loadHallway(this, renderer, 3, 4);
+			loadHallway(this, renderer, 3, -502);
 			break;
 		}
 		case -4: { // level 3 to 4 hallway
@@ -888,6 +888,27 @@ void WorldSystem::switch_level(int level_number) {
 			start = vec2(640, -100);
 			current_level = -4;
 			loadHallway(this, renderer, 4, -2); // goes back to the demo room
+			break;
+		}
+		case -500: { // tutorial hall 1
+			playMusic(hallway);
+			loadLevel(this, renderer, -500, levels_path("tutorial_hall_1.json"));
+			start = vec2(640, -100);
+			current_level = -500;
+			break;
+		}
+		case -501: { // tutorial hall 2
+			playMusic(hallway);
+			loadLevel(this, renderer, -501, levels_path("tutorial_hall_2.json"));
+			start = vec2(640, -100);
+			current_level = -501;
+			break;
+		}
+		case -502: { // tutorial hall 3
+			playMusic(hallway);
+			loadLevel(this, renderer, -502, levels_path("tutorial_hall_3.json"));
+			start = vec2(640, -100);
+			current_level = -502;
 			break;
 		}
 	}
@@ -997,14 +1018,15 @@ void WorldSystem::handle_collisions()
         }
 		if (registry.terrains.has(entity))
 		{
-            if (registry.motions.has(entity) && registry.players.has(entity_other) && PhysicsSystem::collideOnTop(entity_other, entity))
+            if (registry.motions.has(entity) && registry.players.has(entity_other) && 
+				(PhysicsSystem::collideOnTop(entity_other, entity) || PhysicsSystem::collideOnTop(entity, entity_other)))
 			{
 				registry.players.get(entity_other).moving_platform = &registry.motions.get(entity);
 
                 if (registry.rockets.has(entity)) {
                     registry.players.get(entity_other).is_rocket_platform = true;
 					registry.rockets.get(entity).moving = true;
-					if (registry.motions.get(entity).velocity.y == 0) {
+					if (registry.motions.get(entity).velocity.y == 0 || PhysicsSystem::collideOnTop(entity, entity_other)) {
 						registry.motions.get(entity).velocity.y = registry.rockets.get(entity).up_speed;
 					}
                 }
