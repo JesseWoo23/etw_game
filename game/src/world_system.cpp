@@ -870,55 +870,9 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			coins = 0;
 			score = 0;
-
+			loadLevel(this, renderer, -2, levels_path("tech_demo.json"));
 			Text& text = registry.texts.get(score_text);
 			text.content = "Score: " + std::to_string(score);
-
-            createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
-            createTerrain(renderer, { 0, -300 }, { 50, 670 });
-            createTerrain(renderer, { 1230, -300 }, { 1280, 670 });
-            createTerrain(renderer, { 0, -700 }, { 1280, -300 });
-
-            // Crab Pen
-            createTerrain(renderer, { 200, 570 }, { 225, 670 });
-            createTerrain(renderer, { 575 , 570 }, { 600, 670 });
-			createTerrain(renderer, { 1000, 570 }, { 1025, 670 });
-            createAggroCrab(renderer, vec2(350, 635));
-			createSlime(renderer, vec2(850, 635));
-
-            //createKey(renderer, vec2(125, 150), 1, vec3(1.f, 0.84f, 0.f));
-            //createGate(renderer, vec2(1100, 500), vec2(1125, 670), 1, vec3(1.f, 0.84f, 0.f));
-            //createTerrain(renderer, { 1000, 475 }, { 1230, 500 });
-            createRocket(renderer, { 1050, 600 }, 300, 65, 50, 35);
-
-            // Platforming section
-            createTerrain(renderer, { 50, 200 }, { 450, 225 });
-            createTerrain(renderer, { 850, 200 }, { 1025, 225 });
-
-			createTerrain(renderer, { 225, 110 }, { 250, 225 });
-			createTerrain(renderer, { 425, 110 }, { 450, 225 });
-			createGolem(renderer, { 375, 160 });
-
-			createItem(renderer, vec2(300, 300), FIREBALL);
-			// createItem(renderer, vec2(650, 450), JUMPER);
-			createBat(renderer, vec2(550, 200), vec2(750, 200), vec2(650, 250));
-            //createTerrain(renderer, { 425, 200 }, { 575, 225 });
-            //createTerrain(renderer, { 50, 200 }, { 200, 225 });
-
-            // Level Door
-            createLevelDoor(renderer, vec2(100, 630), vec3(1.0f, 1.0f, 1.0f), 0, 8); // back to tutorial
-            // Button and Door
-            createButton(renderer, vec2(300, 190), 1, vec3(0.f, 0.84f, 0.f));
-            createDoor(renderer, vec2(140, -75), vec2(150, 200), 1, vec3(0.f, 0.84f, 0.f), 500, 40);
-			createItem(renderer, vec2(75, 100), JUMPER);
-
-			createTerrain(renderer, { 150, -75 }, { 1230, -50 });
-			createTerrain(renderer, { 500, -200 }, { 575, -175 });
-			createPeashooter(renderer, { 550, -230 });
-			createLevelDoor(renderer, vec2(1150, -115), vec3(1.0f, 1.0f, 1.0f), 0, 9);
-			
-            //createTerrain(renderer, { 750, 400 }, { 775, 670 });
-            //createKillerBrick(renderer, { 800, 600 }, { 950, 650 });
             start = vec2(640, -100);
 			current_level = -2;
 			break;
