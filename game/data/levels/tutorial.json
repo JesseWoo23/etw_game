@@ -96,9 +96,9 @@
   },
   {
     "Checkpoint": {
-      "upLeft": [ 50, 500 ],
-      "bottomRight": [ 400, 800 ],
-      "respawn_point": [ 100, 670 ],
+      "upLeft": [ 0, 500 ],
+      "bottomRight": [ 200, 800 ],
+      "respawn_point": [ 100, 750 ],
       "id": 1
     }
   }
