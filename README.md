@@ -21,7 +21,10 @@ Escape the Wizard is a vertically scrolling platformer where the player, an ex-p
  - R: player uses held item
  - F: player enters door
  - ;: toggle fps counter
+ - M: mute music
  - Esc: pause the game, or unpause if paused
+	- R (while paused): restart level
+	- Q (while paused): quit game
 
 
 ## Proposal
