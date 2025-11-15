@@ -82,7 +82,7 @@ Here, the player has received a grade of A, resulting in rainbow shifting text a
 	- Colour uniform used to give grade text rainbow shift effect when player achieves grade A on a level
  - Particle system:
 	- Particle system implemented with particles and particle emitters with customizable attributes given at creation. Particles are rendered with instanced rendering, where the list of particle structs is put into VBO with appropriate divisors to show the size, colour, and position for each individual particle to be used in a single draw call.
-	- Particles used in wall sliding, projectiles, and grade A fireworks.
+	- Particles used in wall sliding, projectiles, grade A fireworks, and more.
 
 ## Credits:
  - Credit DRAGON-STUDIO on pixabat for Fireworks 08 sound effect
