@@ -196,14 +196,12 @@ void loadHallway(WorldSystem* world, RenderSystem *renderer, int previous_level,
         grade = 'F';
     }
 
-    grade = 'A';
-
     Entity gt = createBakedText("Grade: " + std::string(1, grade), 5.0, { 350, 900 }, { 1.0, 1.0, 1.0 });
 
     if (grade == 'A') {
         createParticleEmitter(renderer, { 200, 400 }, 5000, 1000, 100, true, true, 125, { 0, -10 }, { 1, 0, 0, 0.9 }, 1000, 3);
         createParticleEmitter(renderer, { 200, 400 }, 5000, 1000, 75, true, true, 100, { 0, -10 }, { 1, 1, 0, 0.9 }, 1000, 3);
-        createParticleEmitter(renderer, { 200, 400 }, 10000, 1000, 50, true, true, 50, { 0, -10 }, { 1, 1, 1, 0.9 }, 1500, 3);
+        createParticleEmitter(renderer, { 200, 400 }, 5000, 1000, 50, true, true, 50, { 0, -10 }, { 1, 1, 1, 0.9 }, 1500, 3);
 
         createParticleEmitter(renderer, { 1100, 400 }, 5000, 1000, 100, true, true, 125, { 0, -10 }, { 1, 0, 0, 0.9 }, 1000, 3);
         createParticleEmitter(renderer, { 1100, 400 }, 5000, 1000, 75, true, true, 100, { 0, -10 }, { 1, 1, 0, 0.9 }, 1000, 3);

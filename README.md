@@ -18,7 +18,7 @@ Escape the Wizard is a vertically scrolling platformer where the player, an ex-p
  - A: player moves left, or wall slide if against a left wall
  - D: player moves right, or wall slide if against a right wall
  - Space: player jumps, or wall jumps if wall sliding
- - J: player uses held item (items and usage of them not implemented yet)
+ - R: player uses held item
  - F: player enters door
  - ;: toggle fps counter
  - Esc: pause the game, or unpause if paused
@@ -27,6 +27,65 @@ Escape the Wizard is a vertically scrolling platformer where the player, an ex-p
 ## Proposal
 
 [Link](/doc/proposal.pdf)
+
+## Milestone 3
+
+### Screenshots
+
+![Image](/doc/start-1.png)
+Here, the start screen shows on game launch.
+
+![Image](/doc/test-10.png)
+Here, the player is sliding against a wall, producing particles. Beneath them, the only the tutorial text relevant to the current part of the tutorial is shown.
+
+![Image](/doc/test-4.png)
+Here, the items of fireball (purple, lower) and jumper (red, higher) are shown. The slime is also shown in its pen climbing a side wall.
+
+![Image](/doc/test-6.png)
+Here, the player has picked up fireball and turned purple to show that, they have fired a fireball which is leaving behind a trail of particles.
+
+![Image](/doc/test-5.png)
+Here, the player has fired a fireball at the crab, stunning it as the fireball bursts into particles.
+
+![Image](/doc/test-8.png)
+Here, the player has picked up jumper, and turned red to show that.
+
+![Image](/doc/test-9.png)
+Here, the player has used jumper, returning to their regular colour and gaining a vertical boost. The particle cloud below drifts around their original location.
+
+![Image](/doc/tutorial-hall-1.png)
+Here, the player has entered the first tutorial hallway, showing off mechanics in a safe location.
+
+![Image](/doc/grade-1.png)
+Here, the player has received a grade of A, resulting in rainbow shifting text and fireworks.
+
+### Required Elements
+ - Playability: 5 minutes of gameplay with tutorial, tutorial hallways, and three levels, each showing off new mechanics or gameplay 
+	- Level 2 (new): Button-gates, golems, emphasis on puzzle-solving
+	- Level 3 (new): Bats, jumper item, emphasis on vertical platforming
+ - Robustness, Memory Management: Limited life entities deleted properly as needed (particles, projectiles, items)
+ - Robustness, User Input: User inputs processed accordingly, unknown user inputs do not cause any errors or crashes
+ - Robustness, Realtime Performance: Inefficient code avoided where possible, segmented tutorial for less draw calls, and instanced rendering for particles work to make sure game runs smoothly
+ - Stability: Game does not have any known game-crashing bugs, quitting supported through pause menu, game resolution is fixed across different machines
+ - Test Plan: See [file](/doc/M3-Test-Plan.pdf) in /doc/. for new systems and elements. Prior test plans from prior milestones show previous additions and actions.
+ - Bugs: See github for list of bugs (as of now, all closed)
+
+### Creative Elements
+ - Basic Integrated Assets:
+	- Largely implemented in Milestone 2, but continued on in Milestone 3. All on-screen entities has a texture, except for special case of particles
+	- Assets created by team members through art creation tools
+ - Simple Rendering Effects:
+	- Colour uniform used to help show player state
+	- Death animation has over time shift, held item changes player colour
+	- Basic directionality for sprites based on scale passed into transform uniform
+	- Crabs, Golems, Peashooter, and Player
+	- Colour uniform used to give grade text rainbow shift effect when player achieves grade A on a level
+ - Particle system:
+	- Particle system implemented with particles and particle emitters with customizable attributes given at creation. Particles are rendered with instanced rendering, where the list of particle structs is put into VBO with appropriate divisors to show the size, colour, and position for each individual particle to be used in a single draw call.
+	- Particles used in wall sliding, projectiles, grade A fireworks, and more.
+
+## Credits:
+ - Credit DRAGON-STUDIO on pixabat for Fireworks 08 sound effect
 
 ## Milestone 2
 
