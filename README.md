@@ -18,7 +18,7 @@ Escape the Wizard is a vertically scrolling platformer where the player, an ex-p
  - A: player moves left, or wall slide if against a left wall
  - D: player moves right, or wall slide if against a right wall
  - Space: player jumps, or wall jumps if wall sliding
- - J: player uses held item (items and usage of them not implemented yet)
+ - R: player uses held item
  - F: player enters door
  - ;: toggle fps counter
  - Esc: pause the game, or unpause if paused
