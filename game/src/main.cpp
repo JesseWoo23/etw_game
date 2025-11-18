@@ -66,7 +66,7 @@ int main()
 				world.updateWallSlideEmitter(fixedTime);
 				world.updateFireballEmitters(fixedTime);
 				world.handle_collisions();
-				animation.step(fixedTime);
+				animation.step(fixedTime, world.still_caged);
 				timePassed -= fixedTime;
 			}
 		}
