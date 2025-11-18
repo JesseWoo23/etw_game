@@ -141,6 +141,7 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_jumper = Mix_LoadWAV(audio_path("jumper.wav").c_str());
 	chunk_fireball = Mix_LoadWAV(audio_path("fireball.wav").c_str());
 	chunk_firework = Mix_LoadWAV(audio_path("fireworks.wav").c_str());
+	chunk_slime = Mix_LoadWAV(audio_path("slime.wav").c_str());
 	Mix_VolumeChunk(chunk_firework, MIX_MAX_VOLUME / 4);
 
 	checkSound(chunk_coin1);
@@ -158,6 +159,7 @@ GLFWwindow *WorldSystem::create_window()
 	checkSound(chunk_jumper);
 	checkSound(chunk_fireball);
 	checkSound(chunk_firework);
+	checkSound(chunk_slime);
 	return window;
 }
 
@@ -189,7 +191,8 @@ enum SOUNDS {
     hourglass,
     jumper,
     fireball,
-	firework
+	firework,
+	slime
 };
 
 void WorldSystem::playMusic(int id) {
@@ -246,6 +249,9 @@ void WorldSystem::playSound(int id) {
 	}
 	else if (id == firework) {
 		Mix_PlayChannel(-1, chunk_firework, 0);
+	}
+	else if (id == slime) {
+		Mix_PlayChannel(-1, chunk_slime, 0);
 	}
 }
 
@@ -1175,6 +1181,8 @@ void WorldSystem::handle_collisions()
 				player.is_knockback = true;
 				player.knockback_timer_ms = 300.0f;
 			}
+
+			playSound(SOUNDS::slime);
 		}
 
 		if (registry.peashooters.has(entity) && registry.players.has(entity_other)) {
