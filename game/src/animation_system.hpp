@@ -3,5 +3,5 @@
 class AnimationSystem
 {
 public:
-	void step(float deltaTime);
+	void step(float deltaTime, bool still_caged);
 };
