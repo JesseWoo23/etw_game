@@ -736,9 +736,12 @@ void WorldSystem::restart_game() {
 	//player = createPlayer(renderer, vec2(100, -1800));
 	//player = createPlayer(renderer, vec2(500, -500));
 	//player = createPlayer(renderer, vec2(100, -1250));
-	player = createPlayer(renderer, vec2(100, 570));
+	player = createPlayer(renderer, vec2(100, 700));
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+
+    InSpace player_space = registry.inspaces.get(player);
+    createCage(renderer, player_space.position);
 	//switch_level(-4); 
 	current_level = 0;
 
@@ -777,7 +780,7 @@ void WorldSystem::switch_level(int level_number) {
 
 	registry.list_all_components();
 	checkpoint_id = 0;
-
+    still_caged = true;
 	//Player
 	/* createBackground(renderer);
 
@@ -946,6 +949,8 @@ void WorldSystem::switch_level(int level_number) {
 			break;
 		}
 	}
+
+
 	// Start camera pan-down animation on first visit
 	if (is_first_visit && registry.inspaces.has(player)) {
 		InSpace &player_space = registry.inspaces.get(player);
@@ -968,8 +973,8 @@ void WorldSystem::handle_collisions()
 		player.on_door = false;
 		player.door_id = -1;
 	}
-    
-  
+    bool still_caged_temp = false;
+
   std::unordered_map<int, Entity> pressed_buttons;
   for (Entity entity : registry.buttons.entities) {
       ButtonComponent &button = registry.buttons.get(entity);
@@ -985,6 +990,10 @@ void WorldSystem::handle_collisions()
 		Entity entity = collisionsRegistry.entities[i];
 		Entity entity_other = collisionsRegistry.components[i].other;
 
+        if (registry.cages.has(entity_other) && registry.players.has(entity)) {
+            Motion& motion_c = registry.motions.get(entity_other);
+            still_caged_temp = true;
+        }
         if (registry.fireProj.has(entity_other)) {
             if (registry.crabs.has(entity) || registry.bats.has(entity) || registry.golems.has(entity) || registry.peashooters.has(entity)) {
                 Motion& motion_e = registry.motions.get(entity);
@@ -1344,10 +1353,15 @@ void WorldSystem::handle_collisions()
 			}
 		}
 	}
+    if (collisionsRegistry.size() > 0 && !still_caged_temp && still_caged) {
+        still_caged = false;
+        std::cout << "HELOOOOOOOOOOOOOOOOOOOOOOOOOOO" << std::endl;
+    }
+   
     for (const auto& unpressed : pressed_buttons) {
         ButtonComponent& button = registry.buttons.get(unpressed.second);
         button.is_pressed = false;
-        std::cout << "Unpressed " << unpressed.first <<std::endl;
+        
     }
 	// Remove all collisions from this simulation step
 	registry.collisions.clear();

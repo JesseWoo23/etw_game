@@ -181,7 +181,7 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 			motion.velocity.y += GRAVITY * step_seconds;
 		}
 
-		if (registry.crabs.has(entity) || registry.golems.has(entity) || (registry.slimes.has(entity) && isSlimeHorizontal) || registry.peashooters.has(entity)) {
+		if (registry.cages.has(entity)  || registry.crabs.has(entity) || registry.golems.has(entity) || (registry.slimes.has(entity) && isSlimeHorizontal) || registry.peashooters.has(entity)) {
 			if (motion.blockLeft) {
 				inspace.position.x += 1;
 			}

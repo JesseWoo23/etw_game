@@ -48,6 +48,7 @@ public:
 	bool agrade = false;
 	float rainbow = 0.0f;
 	float fireworks = 0.0f;
+    bool still_caged = true;
 private:
 	Entity pause_screen;
 	// Input callback functions

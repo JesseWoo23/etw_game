@@ -74,7 +74,12 @@ enum class TEXTURE_ASSET_ID
 	PEA = 41,
     CIRCLET = 42,
     FIREBALL = 43,
-	TEXTURE_COUNT = FIREBALL + 1,
+    CAGE = 44,
+    CAGE2 = 45,
+    CAGE3 = 46,
+    CAGE4 = 47,
+    CAGE5 = 48,
+	TEXTURE_COUNT = CAGE5 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -102,6 +107,10 @@ struct RenderRequest
 	TEXTURE_ASSET_ID used_texture = TEXTURE_ASSET_ID::TEXTURE_COUNT;
 	EFFECT_ASSET_ID used_effect = EFFECT_ASSET_ID::EFFECT_COUNT;
 	GEOMETRY_BUFFER_ID used_geometry = GEOMETRY_BUFFER_ID::GEOMETRY_COUNT;
+};
+
+struct Cage
+{
 };
 
 struct LightUp

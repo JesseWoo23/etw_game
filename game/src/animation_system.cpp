@@ -200,6 +200,46 @@ void updateGolems(float dt)
 	return;
 }
 
+void updateCage(float dt, bool still_caged)
+{
+	for (auto group : { registry.cages.entities}) {
+		for (Entity e : group) {
+            if (!registry.animations.has(e) || !registry.inspaces.has(e)) {
+				continue;
+            }
+            
+            RenderRequest& rr = registry.renderRequests.get(e);
+            InSpace& is = registry.inspaces.get(e);
+            Motion& m = registry.motions.get(e);
+            if (still_caged) {
+                continue;
+            }
+            if (registry.animations.has(e))
+            {
+                Animation& anim = registry.animations.get(e);
+
+                anim.timer_ms += dt;
+                if (anim.timer_ms >= anim.frame_duration_ms)
+                {
+                    anim.timer_ms -= anim.frame_duration_ms;
+                    anim.current_frame++;
+                    if (anim.current_frame >= (int)anim.frames.size())
+                    {
+                        if (anim.looping)
+                            anim.current_frame = 0;
+                        else
+                            anim.current_frame = (int)anim.frames.size() - 1;
+                    }
+                }
+                rr.used_texture = anim.frames[anim.current_frame];
+            }
+		}
+	}
+
+	return;
+}
+
+
 void updateKillerBricks(float dt)
 {
 	for (Entity e : registry.deadlys.entities) {
@@ -311,9 +351,10 @@ void updateCoins(float dt) {
 	return;
 }
 
-void AnimationSystem::step(float dt)
+void AnimationSystem::step(float dt, bool still_caged)
 {
 	updatePlayer(dt);
+	updateCage(dt, still_caged);
 	updateEnemies(dt);
 	updateGolems(dt);
 	updateCoins(dt);
