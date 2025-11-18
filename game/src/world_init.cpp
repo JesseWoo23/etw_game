@@ -668,6 +668,41 @@ Entity createText(const std::string& content, float scale, vec2 position, vec3 c
 	return entity;
 }
 
+Entity createCage(RenderSystem* renderer, vec2 player)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = { player.x, player.y };
+	inspace.scale = vec2({80, 80});
+
+    auto& motion = registry.motions.emplace(entity);
+    motion.velocity = {0, 0};
+    registry.cages.emplace(entity);
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::CAGE,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::CAGE,
+					TEXTURE_ASSET_ID::CAGE2,
+                TEXTURE_ASSET_ID::CAGE3,
+            TEXTURE_ASSET_ID::CAGE4,
+        TEXTURE_ASSET_ID::CAGE5 };
+
+	anim.frame_duration_ms = 15.f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = false;
+	return entity;
+}
+
 Entity createGolem(RenderSystem* renderer, vec2 position)
 {
 	// Reserve en entity
