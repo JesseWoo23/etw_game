@@ -121,6 +121,7 @@ private:
 	Mix_Chunk* chunk_jumper;
 	Mix_Chunk* chunk_fireball;
 	Mix_Chunk* chunk_firework;
+	Mix_Chunk* chunk_slime;
 	// C++ random number generator
 	std::default_random_engine rng;
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1
