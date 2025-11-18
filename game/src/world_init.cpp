@@ -696,7 +696,7 @@ Entity createCage(RenderSystem* renderer, vec2 player)
             TEXTURE_ASSET_ID::CAGE4,
         TEXTURE_ASSET_ID::CAGE5 };
 
-	anim.frame_duration_ms = 15.f;
+	anim.frame_duration_ms = 20.f;
 	anim.timer_ms = 0.f;
 	anim.current_frame = 0;
 	anim.looping = false;

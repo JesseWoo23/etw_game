@@ -736,12 +736,12 @@ void WorldSystem::restart_game() {
 	//player = createPlayer(renderer, vec2(100, -1800));
 	//player = createPlayer(renderer, vec2(500, -500));
 	//player = createPlayer(renderer, vec2(100, -1250));
-	player = createPlayer(renderer, vec2(100, 570));
+	player = createPlayer(renderer, vec2(100, 700));
 
 	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 
-   // InSpace player_space = registry.inspaces.get(player);
- //   createCage(renderer, player_space.position);
+    InSpace player_space = registry.inspaces.get(player);
+    createCage(renderer, player_space.position);
 	//switch_level(-4); 
 	current_level = 0;
 
@@ -949,10 +949,7 @@ void WorldSystem::switch_level(int level_number) {
 			break;
 		}
 	}
-    if (level_number > 0) {
-        InSpace &player_space = registry.inspaces.get(player);
-        createCage(renderer, player_space.position);
-    }
+
 
 	// Start camera pan-down animation on first visit
 	if (is_first_visit && registry.inspaces.has(player)) {
