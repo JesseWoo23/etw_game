@@ -101,7 +101,9 @@ class RenderSystem {
         textures_path("cage2.png"),
         textures_path("cage3.png"),
         textures_path("cage4.png"),
-        textures_path("cage5.png")
+        textures_path("cage5.png"),
+		textures_path("deathpit1.png"),
+		textures_path("deathpit2.png")
 
 	};
 

@@ -79,7 +79,9 @@ enum class TEXTURE_ASSET_ID
     CAGE3 = 46,
     CAGE4 = 47,
     CAGE5 = 48,
-	TEXTURE_COUNT = CAGE5 + 1,
+	PIT1 = 49,
+	PIT2 = 50,
+	TEXTURE_COUNT = PIT2 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

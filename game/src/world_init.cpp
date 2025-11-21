@@ -776,14 +776,23 @@ Entity createDeathPit(RenderSystem *renderer, float y)
 
 	float height = window_height_px * 2;
 
-	inspace.position = {window_width_px / 2, y};
-	inspace.scale = vec2({(float)window_width_px, height});
+	inspace.position = {window_width_px / 2, y - 700};
+	inspace.scale = vec2({ (float)window_width_px, (float)window_height_px });
+
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::DEATHPIT,
+		{ TEXTURE_ASSET_ID::PIT1,
 		 EFFECT_ASSET_ID::TEXTURED,
-		 GEOMETRY_BUFFER_ID::SPRITE});
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::PIT1,
+					TEXTURE_ASSET_ID::PIT2};
+	anim.frame_duration_ms = 1000.0f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
 
 	return entity;
 }
