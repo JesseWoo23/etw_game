@@ -199,6 +199,7 @@ struct Player
 	float invincibility_timer_ms = 0.0f;
 	bool is_knockback = false; // true when player is being knocked back
 	float knockback_timer_ms = 0.0f; // duration of knockback
+	float deathProximity = 0.0f;
 };
 
 struct Animation

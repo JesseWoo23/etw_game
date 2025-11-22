@@ -479,6 +479,25 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		}
 	}
 
+	for (Entity e : registry.players.entities) {
+		if (registry.deathPits.entities.size() > 0) {
+			Player& p = registry.players.get(e);
+			InSpace& ism = registry.inspaces.get(e);
+			InSpace& isdp = registry.inspaces.get(registry.deathPits.entities[0]);
+
+
+			float distToPit = isdp.position.y - (window_height_px/2) - ism.position.y;
+
+			float factor = 1.f - (distToPit / 30.f);
+
+			if (factor < 0.f) factor = 0.f;
+			if (factor > 1.f) factor = 1.f;
+
+			p.deathProximity = factor * 0.25;
+
+		}
+	}
+
 	return true;
 }
 
