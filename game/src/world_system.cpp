@@ -1262,8 +1262,10 @@ void WorldSystem::handle_collisions()
 
 			if (registry.deathPits.has(entity_other))
             {
-                major_death(entity);
-                return;
+				if (registry.inspaces.get(entity_other).position.y - 360 < registry.inspaces.get(entity).position.y - 20) {
+					major_death(entity);
+					return;
+				}
             }
 
 			// Checking Player - Deadly collisions
