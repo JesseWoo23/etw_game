@@ -801,7 +801,7 @@ void WorldSystem::switch_level(int level_number) {
 	vec2 start, target;
 	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
 	visited_levels.insert(level_number);
-
+    InSpace& player_space = registry.inspaces.get(player);
 	switch (level_number) {
 		case 1:
             createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
@@ -888,7 +888,8 @@ void WorldSystem::switch_level(int level_number) {
 		case 0:
 			playMusic(hallway);
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
-
+            
+            createCage(renderer, player_space.position);
             start = vec2(640, 100);
 			//createItem(renderer, vec2(500, 200), JUMPER);
 			current_level = 0;
