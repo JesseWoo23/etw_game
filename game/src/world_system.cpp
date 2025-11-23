@@ -493,7 +493,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 			if (factor < 0.f) factor = 0.f;
 			if (factor > 1.f) factor = 1.f;
 
-			p.deathProximity = factor * 0.25;
+			p.deathProximity = factor * 0.35;
 
 		}
 	}

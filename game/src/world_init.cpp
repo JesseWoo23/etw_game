@@ -777,7 +777,7 @@ Entity createDeathPit(RenderSystem *renderer, float y, float speed)
 
 	float height = window_height_px * 2;
 
-	inspace.position = {window_width_px / 2, y - 700};
+	inspace.position = {window_width_px / 2, y - 550};
 	inspace.scale = vec2({ (float)window_width_px, (float)window_height_px });
 
 
