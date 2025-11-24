@@ -191,6 +191,7 @@ struct Player
     bool is_rocket_platform = false;
 	bool has_key = false;
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
+	vec3 keyCol = { 0, 0, 0 };
 	bool on_door = false;
 	int door_id = -1;
 	int score = 0;

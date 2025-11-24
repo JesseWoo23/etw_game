@@ -1302,6 +1302,7 @@ void WorldSystem::handle_collisions()
 				Key &key = registry.keys.get(entity_other);
 				player.has_key = true;
 				player.key_id = key.id;
+				player.keyCol = key.color;
 				registry.remove_all_components_of(entity_other);
 				playSound(SOUNDS::key);
 				std::cout << "Player picked up key #" << player.key_id << "!\n";

@@ -197,6 +197,7 @@ private:
 	GLuint m_particle_VBO;
 	GLuint m_particle_instanceVBO;
 
+	void drawKey();
 };
 
 bool loadEffectFromFile(

@@ -414,6 +414,8 @@ void RenderSystem::draw()
 		if (registry.renderRequests.has(e)) {
 			drawTexturedMesh(e, projection_2D);
 		}
+
+		drawKey();
 	}
 	for (Entity e : registry.cages.entities) {
 		if (registry.renderRequests.has(e)) {
@@ -663,4 +665,100 @@ void RenderSystem::drawGridOverlay()
     glDisableVertexAttribArray(in_color_loc);
     glBindBuffer(GL_ARRAY_BUFFER, 0);
     glDeleteBuffers(1, &tmpVBO);
+}
+
+void RenderSystem::drawKey() {
+
+	if (registry.players.entities.size() < 1) {
+		return;
+	}
+
+	Player& player = registry.players.components[0];
+
+	if (!player.has_key) {
+		return;
+	}
+
+	//std::cout << "Drawing key" << std::endl;
+
+	InSpace is = registry.inspaces.get(registry.players.entities[0]);
+
+	Transform transform;
+	transform.translate({ 75, window_height_px - 75});
+	transform.scale({ 100, 100 });
+
+
+	mat3 projection = {
+		2.f / 1280.f, 0, 0,
+		0, -2.f / 720.f, 0,
+		-1, 1, 1
+	};
+
+	const GLuint used_effect_enum = (GLuint) EFFECT_ASSET_ID::TEXTURED;
+	const GLuint program = (GLuint)effects[used_effect_enum];
+
+	glUseProgram(program);
+	gl_has_errors();
+
+	const GLuint vbo = vertex_buffers[(GLuint) GEOMETRY_BUFFER_ID::SPRITE];
+	const GLuint ibo = index_buffers[(GLuint) GEOMETRY_BUFFER_ID::SPRITE];
+
+	// Setting vertex and index buffers
+	glBindBuffer(GL_ARRAY_BUFFER, vbo);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ibo);
+	gl_has_errors();
+
+	GLint in_position_loc = glGetAttribLocation(program, "in_position");
+	GLint in_texcoord_loc = glGetAttribLocation(program, "in_texcoord");
+	gl_has_errors();
+	assert(in_texcoord_loc >= 0);
+
+	glEnableVertexAttribArray(in_position_loc);
+	glVertexAttribPointer(in_position_loc, 3, GL_FLOAT, GL_FALSE,
+		sizeof(TexturedVertex), (void*)0);
+	gl_has_errors();
+
+	glEnableVertexAttribArray(in_texcoord_loc);
+	glVertexAttribPointer(
+		in_texcoord_loc, 2, GL_FLOAT, GL_FALSE, sizeof(TexturedVertex),
+		(void*)sizeof(
+			vec3)); // note the stride to skip the preceeding vertex position
+
+	// Enabling and binding texture to slot 0
+	glActiveTexture(GL_TEXTURE0);
+	gl_has_errors();
+
+	GLuint texture_id =
+		texture_gl_handles[(GLuint) TEXTURE_ASSET_ID::KEY];
+
+	glBindTexture(GL_TEXTURE_2D, texture_id);
+	gl_has_errors();
+
+	// Getting uniform locations for glUniform* calls
+	GLint color_uloc = glGetUniformLocation(program, "fcolor");
+	const vec3 color = player.keyCol;
+	glUniform3fv(color_uloc, 1, (float*)&color);
+	gl_has_errors();
+
+	// std::cout << color_uloc << std::endl;
+
+	// Get number of indices from index buffer, which has elements uint16_t
+	GLint size = 0;
+	glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size);
+	gl_has_errors();
+
+	GLsizei num_indices = size / sizeof(uint16_t);
+	// GLsizei num_triangles = num_indices / 3;
+
+	GLint currProgram;
+	glGetIntegerv(GL_CURRENT_PROGRAM, &currProgram);
+	// Setting uniform values to the currently bound program
+	GLuint transform_loc = glGetUniformLocation(currProgram, "transform");
+	glUniformMatrix3fv(transform_loc, 1, GL_FALSE, (float*)&transform.mat);
+	GLuint projection_loc = glGetUniformLocation(currProgram, "projection");
+	glUniformMatrix3fv(projection_loc, 1, GL_FALSE, (float*)&projection);
+	gl_has_errors();
+	// Drawing of num_indices/3 triangles specified in the index buffer
+	glDrawElements(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, nullptr);
+	gl_has_errors();
 }
