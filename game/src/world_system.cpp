@@ -788,7 +788,12 @@ void WorldSystem::switch_level(int level_number) {
 	camera = createCamera(vec2(640, 350), 1.f); */
 
 	//Player
-	createBackground(renderer, 0.5, 1, window_height_px * 12, window_width_px);
+	if (level_number == -1000) {
+		createBlueSkyBackground(renderer, 0.5, 1, window_height_px * 12, window_width_px);
+	} else {
+		createBackground(renderer, 0.5, 1, window_height_px * 12, window_width_px);
+	}
+	
 	player = createPlayer(renderer, vec2(100, 570));
 	//player = createPlayer(renderer, vec2(100, -1570));
 	//player = createPlayer(renderer, vec2(500, -500));
@@ -947,6 +952,13 @@ void WorldSystem::switch_level(int level_number) {
 			loadLevel(this, renderer, -498, levels_path("tutorial_hall_3.json"));
 			start = vec2(640, -100);
 			current_level = -498;
+			break;
+		}
+		case -1000: { // final grade room
+			playMusic(hallway);
+			loadLevel(this, renderer, -1000, levels_path("final_grade_room.json"));
+			start = vec2(640, -100);
+			current_level = -1000;
 			break;
 		}
 	}

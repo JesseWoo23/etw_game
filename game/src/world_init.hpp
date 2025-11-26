@@ -58,3 +58,6 @@ Entity createPeashooter(RenderSystem* renderer, vec2 position);
 Entity createPea(RenderSystem* renderer, vec2 position, vec2 velocity);
 Entity createFireball(RenderSystem* renderer, vec2 position, vec2 velocity);
 Entity createCheckpoint(RenderSystem* renderer, vec2 ul, vec2 br, vec2 respawn_point, int id);
+// FEATURE: create final grade room background
+Entity createBlueSkyBackground(RenderSystem* renderer, float parallax, float darken, float height, float width);
+// FEATURE: craete cloud

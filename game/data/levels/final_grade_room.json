@@ -1,0 +1,20 @@
+[
+  {
+    "Terrain": {
+      "upLeft": [ 0, 670 ],
+      "bottomRight": [ 1280, 1000 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ -20, -100 ],
+      "bottomRight": [ 0, 1000 ]
+    }
+  },
+  {
+    "Terrain": {
+      "upLeft": [ 1280, -100 ],
+      "bottomRight": [ 1300, 1000 ]
+    }
+  }
+]

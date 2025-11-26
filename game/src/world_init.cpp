@@ -1034,3 +1034,29 @@ Entity createCheckpoint(RenderSystem *renderer, vec2 ul, vec2 br, vec2 respawn_p
 
 	return entity;
 }
+
+Entity createBlueSkyBackground(RenderSystem* renderer, float parallax, float darken, float height, float width)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.position = { window_width_px / 2.0f, (window_height_px / 2.0f) - (window_height_px / 8)};
+	inspace.angle = 0.f;
+	inspace.scale = vec2({ width, height});
+
+	Background& b = registry.backgrounds.emplace(entity);
+	b.parallax = parallax;
+
+	registry.colors.emplace(entity, vec3(darken, darken, darken));
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::BLUE_SKY_BACKGROUND,
+		 EFFECT_ASSET_ID::WALL_TEXTURE,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity;
+}
