@@ -870,6 +870,8 @@ void WorldSystem::switch_level(int level_number) {
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
 			createDeathPit(renderer, pit_y);
 
+			createItem(renderer, { 100, 500 }, ItemType::HOURGLASS);
+
 			start = vec2(640, -1600);
 
 			Text& text = registry.texts.get(score_text);
@@ -1377,7 +1379,7 @@ void WorldSystem::handle_collisions()
 	}
     if (collisionsRegistry.size() > 0 && !still_caged_temp && still_caged) {
         still_caged = false;
-        std::cout << "HELOOOOOOOOOOOOOOOOOOOOOOOOOOO" << std::endl;
+        //std::cout << "HELOOOOOOOOOOOOOOOOOOOOOOOOOOO" << std::endl;
     }
    
     for (const auto& unpressed : pressed_buttons) {
@@ -1731,7 +1733,12 @@ void WorldSystem::on_key(int key, int, int action, int mod)
     if (action == GLFW_PRESS && key == GLFW_KEY_R && p.current_item.type != NONE) {
         switch (p.current_item.type) {
             case HOURGLASS:
+				if (registry.deathPits.entities.size() < 1) {
+					break;
+				}
+
                 registry.deathPits.get(registry.deathPits.entities[0]).freeze_time = p.current_item.item.hg.freeze_time;
+
                 playSound(hourglass);
                 p.current_item.type = NONE; // consume item
 

@@ -144,9 +144,12 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
         if (registry.deathPits.has(entity)) {
             DeathPit& dp = registry.deathPits.get(entity);
             if (dp.freeze_time > 0.f) {
+				registry.colors.get(entity) = { 0.1, 0.1, 1 };
+				registry.animations.get(entity).timer_ms = 1;
                 dp.freeze_time -= elapsed_ms;
                 if (dp.freeze_time <= 0.f) {
                     dp.freeze_time = 0.f;
+					registry.colors.get(entity) = { 1, 1, 1 };
                 } else {
                     continue;
                 }

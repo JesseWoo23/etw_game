@@ -414,8 +414,6 @@ void RenderSystem::draw()
 		if (registry.renderRequests.has(e)) {
 			drawTexturedMesh(e, projection_2D);
 		}
-
-		drawKey();
 	}
 	for (Entity e : registry.cages.entities) {
 		if (registry.renderRequests.has(e)) {
@@ -441,13 +439,13 @@ void RenderSystem::draw()
 
 	renderParticles(projection_2D);
 
+	drawKey();
+
 	for (Entity e : registry.pauseScreens.entities) {
 		if (registry.renderRequests.has(e)) {
 			drawTexturedMesh(e, projection_2D);
 		}
 	}
-
-
 
 	// Truely render to the screen
 	drawToScreen();

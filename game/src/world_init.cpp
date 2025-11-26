@@ -780,6 +780,9 @@ Entity createDeathPit(RenderSystem *renderer, float y, float speed)
 	inspace.position = {window_width_px / 2, y - 550};
 	inspace.scale = vec2({ (float)window_width_px, (float)window_height_px });
 
+	auto& c = registry.colors.emplace(entity);
+
+	c = { 1, 1, 1 };
 
 	registry.renderRequests.insert(
 		entity,
