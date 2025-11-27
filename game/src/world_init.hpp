@@ -48,7 +48,7 @@ Entity createText(const std::string& content, float scale, glm::vec2 position, g
 Entity createRocket(RenderSystem *renderer, vec2 start, float end, float acceleration, float up_speed, float down_speed);
 Entity createGolem(RenderSystem* renderer, vec2 position);
 Entity createBakedText(const std::string& content, float scale, vec2 position, vec3 color);
-Entity createDeathPit(RenderSystem* renderer, float y);
+Entity createDeathPit(RenderSystem* renderer, float y, float speed);
 Entity createParticleEmitter(RenderSystem* renderer, vec2 position, float lifespan, float radius, float rate, bool fromPoint, bool spread, float spreadPower, vec2 pvelocity, vec4 colour, float plifespan, float psize);
 Entity createParticle(RenderSystem* renderer, vec2 position, vec2 velocity, vec4 colour, float lifespan, float size);
 Entity createItem(RenderSystem* renderer, vec2 position, enum ItemType type);
