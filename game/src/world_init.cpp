@@ -670,7 +670,42 @@ Entity createText(const std::string& content, float scale, vec2 position, vec3 c
 
 Entity createCage(RenderSystem* renderer, vec2 player)
 {
+	auto tentity = Entity();
+
+	// create a Text component
+	BakedText& text = registry.bakedtexts.emplace(tentity);
+	text.content = "The wizard's gone!";
+	text.scale = 0.65f;
+	text.position = { player.x + 15, player.y + 52 };
+	//text.color = color;
+
+    registry.dias.emplace(tentity);
+
+
+	auto centity = Entity();
+
+
+	Mesh& cmesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(centity, &cmesh);
+
+	InSpace& cinspace = registry.inspaces.emplace(centity);
+	cinspace.angle = 0.f;
+	cinspace.position = { player.x + 105, player.y - 10 };
+	cinspace.scale = vec2({210, 90});
+    registry.dias.emplace(centity);
+    auto& cmotion = registry.motions.emplace(centity);
+    cmotion.velocity = {0, 0};
+	registry.renderRequests.insert(
+		centity,
+		{ TEXTURE_ASSET_ID::DIALOGUE,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+
+
 	auto entity = Entity();
+
+
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
@@ -682,7 +717,7 @@ Entity createCage(RenderSystem* renderer, vec2 player)
 
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0, 0};
-    registry.cages.emplace(entity);
+    Cage& cage = registry.cages.emplace(entity);
 	registry.renderRequests.insert(
 		entity,
 		{ TEXTURE_ASSET_ID::CAGE,
