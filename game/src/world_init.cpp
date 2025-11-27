@@ -510,6 +510,12 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 
 	registry.pauseScreens.emplace(entity);
 
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::PAUSE2,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
 	return entity;
 }
 

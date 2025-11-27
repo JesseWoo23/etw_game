@@ -98,6 +98,7 @@ private:
 	// text
 	Entity score_text;
 	Entity fps_text;
+	Entity pause_text;
 
 	// Track visited levels for camera pan effect
 	std::set<int> visited_levels;

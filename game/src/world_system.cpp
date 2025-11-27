@@ -739,6 +739,7 @@ void WorldSystem::restart_game() {
 
 	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
 	fps_text = createText("FPS: 0", 1.0f, glm::vec2(5.0f, window_height_px - 25.0f), glm::vec3(0.0f, 1.0f, 0.3f));
+	pause_text = createText("ESC", 0.7f, glm::vec2(window_width_px - 43, window_height_px - 95), glm::vec3(1.0f, 1.0f, 1.0f));
 
 	// Background
 	createBackground(renderer, 0.25, 1.0, window_height_px * 8, window_width_px);
@@ -870,7 +871,7 @@ void WorldSystem::switch_level(int level_number) {
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
 			createDeathPit(renderer, pit_y);
 
-			createItem(renderer, { 100, 500 }, ItemType::HOURGLASS);
+			//createItem(renderer, { 100, 500 }, ItemType::HOURGLASS);
 
 			start = vec2(640, -1600);
 
@@ -1569,22 +1570,26 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 		if (isPaused)
 		{
+			registry.renderRequests.get(pause_screen).used_texture = TEXTURE_ASSET_ID::PAUSE;
+
+			registry.texts.get(pause_text).content = "";
+
 			// Show pause
 			if (!registry.renderRequests.has(pause_screen))
 			{
-				registry.renderRequests.insert(
-					pause_screen,
-					{TEXTURE_ASSET_ID::PAUSE,
-					 EFFECT_ASSET_ID::TEXTURED,
-					 GEOMETRY_BUFFER_ID::SPRITE});
+
 			}
 		}
 		else
 		{
+			registry.renderRequests.get(pause_screen).used_texture = TEXTURE_ASSET_ID::PAUSE2;
+
+			registry.texts.get(pause_text).content = "ESC";
+
 			// Hide pause
 			if (registry.renderRequests.has(pause_screen))
 			{
-				registry.renderRequests.remove(pause_screen);
+
 			}
 		}
 	}
@@ -1597,10 +1602,10 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		{
 			isPaused = false;
 			// Hide pause
-			if (registry.renderRequests.has(pause_screen))
-			{
-				registry.renderRequests.remove(pause_screen);
-			}
+			//if (registry.renderRequests.has(pause_screen))
+			//{
+			//	registry.renderRequests.remove(pause_screen);
+			//}
 			visited_levels.erase(current_level);
 			switch_level(current_level);
 		}
@@ -1855,6 +1860,13 @@ void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
 
 	cam.position.x = cam.pan_start_position.x + (cam.pan_target_position.x - cam.pan_start_position.x) * eased_t;
 	cam.position.y = cam.pan_start_position.y + (cam.pan_target_position.y - cam.pan_start_position.y) * eased_t;
+
+	if (registry.pauseScreens.components.size() > 0) {
+		Entity e = registry.pauseScreens.entities[0];
+		InSpace& is = registry.inspaces.get(e);
+
+		is.position.y = cam.position.y;
+	}
 
 	if (cam.pan_timer_ms >= cam.pan_duration_ms)
 	{
