@@ -420,7 +420,11 @@ void RenderSystem::draw()
 			drawTexturedMesh(e, projection_2D);
 		}
 	}
-
+	for (Entity e : registry.dias.entities) {
+		if (registry.renderRequests.has(e)) {
+			drawTexturedMesh(e, projection_2D);
+		}
+	}
 	for (Entity e : registry.deathPits.entities) {
 		if (registry.renderRequests.has(e)) {
 			drawTexturedMesh(e, projection_2D);

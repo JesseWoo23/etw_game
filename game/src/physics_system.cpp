@@ -137,7 +137,7 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
         }
 		Entity entity = motion_registry.entities[i];
 
-        if (registry.doors.has(entity)) { // special case for doors
+        if (registry.doors.has(entity) || registry.dias.has(entity)) { // special case for doors
             continue;
         }
 
@@ -280,7 +280,9 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 					}
 					else
 					{
-						inspace.position += p.moving_platform->velocity * step_seconds;
+						if (p.moving_platform->stunned == 0.0f) {
+							inspace.position += p.moving_platform->velocity * step_seconds;
+						}
 						//motion.velocity = p.moving_platform->velocity * step_seconds;
 					}
 				}

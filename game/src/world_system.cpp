@@ -762,8 +762,10 @@ void WorldSystem::restart_game() {
 
     InSpace player_space = registry.inspaces.get(player);
     createCage(renderer, player_space.position);
-	//switch_level(-4); 
-	current_level = 0;
+
+	switch_level(5); 
+	current_level = 5;
+
 
 	//createRocket(renderer, { 200,  700}, 600, 100, 50, 50);
 
@@ -810,8 +812,10 @@ void WorldSystem::switch_level(int level_number) {
 	//Player
 	createBackground(renderer, 0.5, 1, window_height_px * 12, window_width_px);
 	player = createPlayer(renderer, vec2(100, 570));
+	//player = createPlayer(renderer, vec2(150, -200));
 	//player = createPlayer(renderer, vec2(100, -1570));
 	//player = createPlayer(renderer, vec2(500, -500));
+	//player = createPlayer(renderer, vec2(850, -950));
 	float pit_y = 610 + 2 * window_height_px;
 	//camera = createCamera(vec2(640, 350), 1.f);
 	pause_screen = createPauseScreen(renderer,
@@ -821,7 +825,7 @@ void WorldSystem::switch_level(int level_number) {
 	vec2 start, target;
 	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
 	visited_levels.insert(level_number);
-
+    InSpace& player_space = registry.inspaces.get(player);
 	switch (level_number) {
 		case 1:
             createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
@@ -869,7 +873,7 @@ void WorldSystem::switch_level(int level_number) {
 			score = 0;
 			
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
-			createDeathPit(renderer, pit_y);
+			createDeathPit(renderer, pit_y, -30);
 
 			//createItem(renderer, { 100, 500 }, ItemType::HOURGLASS);
 
@@ -886,7 +890,7 @@ void WorldSystem::switch_level(int level_number) {
 			score = 0;
 			
 			loadLevel(this, renderer, 2, levels_path("level_2.json"));
-			createDeathPit(renderer, pit_y);
+			createDeathPit(renderer, pit_y, -20);
 			start = vec2(640, -2400);
 
 			Text& text = registry.texts.get(score_text);
@@ -900,17 +904,30 @@ void WorldSystem::switch_level(int level_number) {
 			score = 0;
 			
 			loadLevel(this, renderer, 3, levels_path("level_3.json"));
-			createDeathPit(renderer, pit_y);
+			createDeathPit(renderer, pit_y, -35);
 			start = vec2(640, -2400);
 			Text& text = registry.texts.get(score_text);
 			text.content = "Score: " + std::to_string(score);
 			current_level = 4;
 			break;
 		}
+		case 5: {
+			playMusic(level);
+			coins = 0;
+			score = 0;
+			loadLevel(this, renderer, 4, levels_path("level_4.json"));
+			createDeathPit(renderer, pit_y, -20);
+			start = vec2(640, -2400);
+			Text& text = registry.texts.get(score_text);
+			text.content = "Score: " + std::to_string(score);
+			current_level = 5;
+			break;
+		}
 		case 0:
 			playMusic(hallway);
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
-
+            
+            createCage(renderer, player_space.position);
             start = vec2(640, 100);
 			//createItem(renderer, vec2(500, 200), JUMPER);
 			current_level = 0;
@@ -946,7 +963,15 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			start = vec2(640, -100);
 			current_level = -4;
-			loadHallway(this, renderer, 4, -2); // goes back to the demo room
+			loadHallway(this, renderer, 4, 5); 
+			break;
+		}
+		case -5: { // level 4 to 5 hallway
+			playMusic(hallway);
+			start = vec2(640, -100);
+			current_level = -5;
+			//loadHallway(this, renderer, 5, 6);
+			loadHallway(this, renderer, 5, -2); // TO TECH DEMO
 			break;
 		}
 		case -500: { // tutorial hall 1
@@ -1380,7 +1405,9 @@ void WorldSystem::handle_collisions()
 	}
     if (collisionsRegistry.size() > 0 && !still_caged_temp && still_caged) {
         still_caged = false;
-        //std::cout << "HELOOOOOOOOOOOOOOOOOOOOOOOOOOO" << std::endl;
+        for (Entity e : registry.dias.entities) {
+            registry.remove_all_components_of(e);
+        }
     }
    
     for (const auto& unpressed : pressed_buttons) {
@@ -1974,10 +2001,10 @@ void WorldSystem::tutorialText() {
 				}
 				tutorialTexts.clear();
 
-				tutorialTexts.push_back(createBakedText("Let go of d and press space", 0.8, { 900, 1225 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("Let go of d and press space then A", 0.8, { 800, 1225 }, { 1, 1, 1 }));
 				tutorialTexts.push_back(createBakedText("to wall jump to the side", 0.8, { 900, 1200 }, { 1, 1, 1 }));
 
-				tutorialTexts.push_back(createBakedText("a and left walls work the same,", 0.8, { 400, 1225 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("left walls work the same,", 0.8, { 400, 1225 }, { 1, 1, 1 }));
 				tutorialTexts.push_back(createBakedText("Try landing on top of the crab!", 0.8, { 400, 1200 }, { 1, 1, 1 }));
 			}
 		}

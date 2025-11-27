@@ -82,7 +82,8 @@ enum class TEXTURE_ASSET_ID
 	PIT1 = 49,
 	PIT2 = 50,
 	PAUSE2 = 51,
-	TEXTURE_COUNT = PAUSE2 + 1,
+    DIALOGUE = 52,
+	TEXTURE_COUNT = DIALOGUE + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -115,7 +116,10 @@ struct RenderRequest
 struct Cage
 {
 };
+struct Dialogue
+{
 
+};
 struct LightUp
 {
 	float timer_ms = 0.f;

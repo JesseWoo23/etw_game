@@ -105,7 +105,7 @@ class RenderSystem {
 		textures_path("deathpit1.png"),
 		textures_path("deathpit2.png"),
 		textures_path("pause_default.png"),
-
+        textures_path("dialogue.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
