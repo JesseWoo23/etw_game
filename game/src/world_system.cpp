@@ -742,8 +742,8 @@ void WorldSystem::restart_game() {
 
     InSpace player_space = registry.inspaces.get(player);
     createCage(renderer, player_space.position);
-	//switch_level(-4); 
-	current_level = 0;
+	switch_level(5); 
+	current_level = 5;
 
 	//createRocket(renderer, { 200,  700}, 600, 100, 50, 50);
 
@@ -790,8 +790,10 @@ void WorldSystem::switch_level(int level_number) {
 	//Player
 	createBackground(renderer, 0.5, 1, window_height_px * 12, window_width_px);
 	player = createPlayer(renderer, vec2(100, 570));
+	//player = createPlayer(renderer, vec2(150, -200));
 	//player = createPlayer(renderer, vec2(100, -1570));
 	//player = createPlayer(renderer, vec2(500, -500));
+	//player = createPlayer(renderer, vec2(850, -950));
 	float pit_y = 610 + 2 * window_height_px;
 	//camera = createCamera(vec2(640, 350), 1.f);
 	pause_screen = createPauseScreen(renderer,
@@ -849,7 +851,7 @@ void WorldSystem::switch_level(int level_number) {
 			score = 0;
 			
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
-			createDeathPit(renderer, pit_y);
+			createDeathPit(renderer, pit_y, -30);
 
 			start = vec2(640, -1600);
 
@@ -864,7 +866,7 @@ void WorldSystem::switch_level(int level_number) {
 			score = 0;
 			
 			loadLevel(this, renderer, 2, levels_path("level_2.json"));
-			createDeathPit(renderer, pit_y);
+			createDeathPit(renderer, pit_y, -20);
 			start = vec2(640, -2400);
 
 			Text& text = registry.texts.get(score_text);
@@ -878,11 +880,23 @@ void WorldSystem::switch_level(int level_number) {
 			score = 0;
 			
 			loadLevel(this, renderer, 3, levels_path("level_3.json"));
-			createDeathPit(renderer, pit_y);
+			createDeathPit(renderer, pit_y, -35);
 			start = vec2(640, -2400);
 			Text& text = registry.texts.get(score_text);
 			text.content = "Score: " + std::to_string(score);
 			current_level = 4;
+			break;
+		}
+		case 5: {
+			playMusic(level);
+			coins = 0;
+			score = 0;
+			loadLevel(this, renderer, 4, levels_path("level_4.json"));
+			createDeathPit(renderer, pit_y, -20);
+			start = vec2(640, -2400);
+			Text& text = registry.texts.get(score_text);
+			text.content = "Score: " + std::to_string(score);
+			current_level = 5;
 			break;
 		}
 		case 0:
@@ -925,7 +939,15 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			start = vec2(640, -100);
 			current_level = -4;
-			loadHallway(this, renderer, 4, -2); // goes back to the demo room
+			loadHallway(this, renderer, 4, 5); 
+			break;
+		}
+		case -5: { // level 4 to 5 hallway
+			playMusic(hallway);
+			start = vec2(640, -100);
+			current_level = -5;
+			//loadHallway(this, renderer, 5, 6);
+			loadHallway(this, renderer, 5, -2); // TO TECH DEMO
 			break;
 		}
 		case -500: { // tutorial hall 1
