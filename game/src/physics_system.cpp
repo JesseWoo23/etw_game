@@ -137,7 +137,7 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
         }
 		Entity entity = motion_registry.entities[i];
 
-        if (registry.doors.has(entity)) { // special case for doors
+        if (registry.doors.has(entity) || registry.dias.has(entity)) { // special case for doors
             continue;
         }
 

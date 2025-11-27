@@ -742,8 +742,10 @@ void WorldSystem::restart_game() {
 
     InSpace player_space = registry.inspaces.get(player);
     createCage(renderer, player_space.position);
+
 	switch_level(5); 
 	current_level = 5;
+
 
 	//createRocket(renderer, { 200,  700}, 600, 100, 50, 50);
 
@@ -1378,7 +1380,9 @@ void WorldSystem::handle_collisions()
 	}
     if (collisionsRegistry.size() > 0 && !still_caged_temp && still_caged) {
         still_caged = false;
-        std::cout << "HELOOOOOOOOOOOOOOOOOOOOOOOOOOO" << std::endl;
+        for (Entity e : registry.dias.entities) {
+            registry.remove_all_components_of(e);
+        }
     }
    
     for (const auto& unpressed : pressed_buttons) {
@@ -1956,10 +1960,10 @@ void WorldSystem::tutorialText() {
 				}
 				tutorialTexts.clear();
 
-				tutorialTexts.push_back(createBakedText("Let go of d and press space", 0.8, { 900, 1225 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("Let go of d and press space then A", 0.8, { 800, 1225 }, { 1, 1, 1 }));
 				tutorialTexts.push_back(createBakedText("to wall jump to the side", 0.8, { 900, 1200 }, { 1, 1, 1 }));
 
-				tutorialTexts.push_back(createBakedText("a and left walls work the same,", 0.8, { 400, 1225 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("left walls work the same,", 0.8, { 400, 1225 }, { 1, 1, 1 }));
 				tutorialTexts.push_back(createBakedText("Try landing on top of the crab!", 0.8, { 400, 1200 }, { 1, 1, 1 }));
 			}
 		}
