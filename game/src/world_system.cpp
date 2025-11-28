@@ -763,9 +763,8 @@ void WorldSystem::restart_game() {
     InSpace player_space = registry.inspaces.get(player);
     createCage(renderer, player_space.position);
 
-	switch_level(5); 
-	current_level = 5;
-
+	//switch_level(5); 
+	//current_level = 5;
 
 	//createRocket(renderer, { 200,  700}, 600, 100, 50, 50);
 
@@ -927,6 +926,8 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
             
+			registry.inspaces.get(player).position = {100, 700};
+
             createCage(renderer, player_space.position);
             start = vec2(640, 100);
 			//createItem(renderer, vec2(500, 200), JUMPER);

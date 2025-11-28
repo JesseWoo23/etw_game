@@ -7,6 +7,12 @@
   },
   {
     "Terrain": {
+      "upLeft": [ 50, -400 ],
+      "bottomRight": [ 1230, 100 ]
+    }
+  },
+  {
+    "Terrain": {
       "upLeft": [ 0, -400 ],
       "bottomRight": [ 50, 770 ]
     }
@@ -98,7 +104,7 @@
     "Checkpoint": {
       "upLeft": [ 0, 500 ],
       "bottomRight": [ 200, 800 ],
-      "respawn_point": [ 100, 750 ],
+      "respawn_point": [ 100, 745 ],
       "id": 1
     }
   }
