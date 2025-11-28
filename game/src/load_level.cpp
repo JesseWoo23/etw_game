@@ -169,6 +169,12 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 int id = first_value["id"];
                 createCheckpoint(renderer, ul, br, respawn_point, id);
                 std::cout << "Checkpoint " << id << " created" << std::endl;
+            } else if (first_key == "Cloud") {
+                vec2 position = { first_value["position"][0], first_value["position"][1] };
+                createCloud(renderer, position);
+                std::cout << "Cloud " << i << " created" << std::endl;
+            } else {
+                std::cout << "Unknown object type: " << first_key << " at index " << i << std::endl;
             }
         }
     } else {

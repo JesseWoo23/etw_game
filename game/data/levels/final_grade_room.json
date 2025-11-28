@@ -16,5 +16,29 @@
       "upLeft": [ 1280, -100 ],
       "bottomRight": [ 1300, 1000 ]
     }
+  },
+  {
+    "Cloud": {
+      "parallax": 0.5,
+      "position": [ 200, -200 ]
+    }
+  },
+  {
+    "Cloud": {
+      "parallax": 0.5,
+      "position": [ 450, -100 ]
+    }
+  },
+  {
+    "Cloud": {
+      "parallax": 0.5,
+      "position": [ 700, 150 ]
+    }
+  },
+  {
+    "Cloud": {
+      "parallax": 0.5,
+      "position": [ 1020, 200 ]
+    }
   }
 ]
