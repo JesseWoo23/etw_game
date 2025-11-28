@@ -102,6 +102,9 @@ class RenderSystem {
         textures_path("cage3.png"),
         textures_path("cage4.png"),
         textures_path("cage5.png"),
+		textures_path("deathpit1.png"),
+		textures_path("deathpit2.png"),
+		textures_path("pause_default.png"),
         textures_path("dialogue.png")
 	};
 
@@ -195,6 +198,7 @@ private:
 	GLuint m_particle_VBO;
 	GLuint m_particle_instanceVBO;
 
+	void drawKey();
 };
 
 bool loadEffectFromFile(

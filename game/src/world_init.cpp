@@ -510,6 +510,12 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 
 	registry.pauseScreens.emplace(entity);
 
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::PAUSE2,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
 	return entity;
 }
 
@@ -806,19 +812,32 @@ Entity createDeathPit(RenderSystem *renderer, float y, float speed)
 	registry.meshPtrs.emplace(entity, &mesh);
 	auto &inspace = registry.inspaces.emplace(entity);
 	auto &deathpit = registry.deathPits.emplace(entity);
+	deathpit.speed = speed;
 	auto &motion = registry.motions.emplace(entity);
 	motion.velocity = {0, speed};
 
 	float height = window_height_px * 2;
 
-	inspace.position = {window_width_px / 2, y};
-	inspace.scale = vec2({(float)window_width_px, height});
+	inspace.position = {window_width_px / 2, y - 550};
+	inspace.scale = vec2({ (float)window_width_px, (float)window_height_px });
+
+	auto& c = registry.colors.emplace(entity);
+
+	c = { 1, 1, 1 };
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::DEATHPIT,
+		{ TEXTURE_ASSET_ID::PIT1,
 		 EFFECT_ASSET_ID::TEXTURED,
-		 GEOMETRY_BUFFER_ID::SPRITE});
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::PIT1,
+					TEXTURE_ASSET_ID::PIT2};
+	anim.frame_duration_ms = 1000.0f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
 
 	return entity;
 }
