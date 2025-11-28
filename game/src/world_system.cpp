@@ -142,7 +142,9 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_fireball = Mix_LoadWAV(audio_path("fireball.wav").c_str());
 	chunk_firework = Mix_LoadWAV(audio_path("fireworks.wav").c_str());
 	chunk_slime = Mix_LoadWAV(audio_path("slime.wav").c_str());
+	chunk_roar = Mix_LoadWAV(audio_path("epic-dragon-roar.wav").c_str());
 	Mix_VolumeChunk(chunk_firework, MIX_MAX_VOLUME / 4);
+	Mix_VolumeChunk(chunk_roar, MIX_MAX_VOLUME / 6);
 
 	checkSound(chunk_coin1);
 	checkSound(chunk_coin2);
@@ -160,6 +162,7 @@ GLFWwindow *WorldSystem::create_window()
 	checkSound(chunk_fireball);
 	checkSound(chunk_firework);
 	checkSound(chunk_slime);
+	checkSound(chunk_roar);
 	return window;
 }
 
@@ -192,7 +195,8 @@ enum SOUNDS {
     jumper,
     fireball,
 	firework,
-	slime
+	slime,
+	roar
 };
 
 void WorldSystem::playMusic(int id) {
@@ -252,6 +256,9 @@ void WorldSystem::playSound(int id) {
 	}
 	else if (id == slime) {
 		Mix_PlayChannel(-1, chunk_slime, 0);
+	}
+	else if (id == roar) {
+		Mix_PlayChannel(-1, chunk_roar, 0);
 	}
 }
 
@@ -1920,6 +1927,9 @@ void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
                 start_camera_pan(current_pos, target_pos, 1500.f);
 				cam.pan_cooldown_ms = cam.pan_cooldown;
                 cam.returned_from_pit = true;
+
+				playSound(SOUNDS::roar);
+
                 return;
             }
         }
