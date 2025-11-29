@@ -51,6 +51,9 @@ public:
 	ComponentContainer<Checkpoint> checkpoints;
 	ComponentContainer<Cage> cages;
 	ComponentContainer<Dialogue> dias;
+	ComponentContainer<Cloud> clouds;
+	ComponentContainer<Star> stars;
+	ComponentContainer<Opacity> opacities;
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -93,6 +96,9 @@ public:
 		registry_list.push_back(&peashooters);
 		registry_list.push_back(&peas);
 		registry_list.push_back(&checkpoints);
+		registry_list.push_back(&clouds);
+		registry_list.push_back(&stars);
+		registry_list.push_back(&opacities);
 	}
 
 	void clear_all_components()

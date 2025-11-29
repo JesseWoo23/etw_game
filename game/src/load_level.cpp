@@ -169,6 +169,16 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 int id = first_value["id"];
                 createCheckpoint(renderer, ul, br, respawn_point, id);
                 std::cout << "Checkpoint " << id << " created" << std::endl;
+            } else if (first_key == "Cloud") {
+                vec2 position = { first_value["position"][0], first_value["position"][1] };
+                createCloud(renderer, position, 1.0f);
+                std::cout << "Cloud " << i << " created" << std::endl;
+            } else if (first_key == "Star") {
+                vec2 position = { first_value["position"][0], first_value["position"][1] };
+                createStar(renderer, position, 0.f);
+                std::cout << "Cloud " << i << " created" << std::endl;
+            } else {
+                std::cout << "Unknown object type: " << first_key << " at index " << i << std::endl;
             }
         }
     } else {
@@ -222,8 +232,8 @@ void loadHallway(WorldSystem* world, RenderSystem *renderer, int previous_level,
     createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 
     createBakedText("Try Level " + std::to_string(previous_level - 1) + " Again?", 1, { 100, 700 }, { 1, 1, 1 });
-    if (next_level == -2) {
-        createBakedText("Go to Demo Room", 1, { 950, 700 }, { 1, 1, 1 });
+    if (next_level == -1000) {
+        createBakedText("Go to Final Grade Room", 1, { 950, 700 }, { 1, 1, 1 });
     } else {
         if (next_level < -10){
             createBakedText("Go to Level " + std::to_string(next_level + 501), 1, { 950, 700 }, { 1, 1, 1 });
@@ -233,4 +243,90 @@ void loadHallway(WorldSystem* world, RenderSystem *renderer, int previous_level,
     }
     createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), previous_level, 4); 
     createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), next_level, 5);
+}
+
+void loadFinalGradeRoom(WorldSystem* world, RenderSystem *renderer) {
+
+    float time_factor = 0.0f; // 0 = day, 1 = night
+
+    if (world->total_game_time_ms < 420000.0f) {
+        time_factor = 0.0f; // Very fast - full day
+    } else if (world->total_game_time_ms > 900000.0f) {
+        time_factor = 1.0f; // Very slow - full night
+    } else {
+        time_factor = (world->total_game_time_ms - 420000.0f) / (900000.0f - 420000.0f);
+    }
+
+    // Day: lighter blue (0.7, 0.8, 1.0)
+    // Night: darker blue (0.1, 0.1, 0.3)
+	for (Entity bg : registry.backgrounds.entities) {
+		if (registry.colors.has(bg)) {
+			vec3& bg_color = registry.colors.get(bg);
+			bg_color.r = 0.7f - (0.6f * time_factor); 
+			bg_color.g = 0.8f - (0.7f * time_factor);
+			bg_color.b = 1.0f - (0.7f * time_factor);
+		}
+	}
+
+    float cloud_opacity = 1.0f - time_factor;
+    float star_opacity = (world->total_game_time_ms < 700000.f) ? 0.f : time_factor;
+
+    createTerrain(renderer, { 0, 670}, { 1280, 1080 });
+    createTerrain(renderer, { -20, -100 }, { 0, 1000 });
+    createTerrain(renderer, { 1280, -100 }, { 1300, 1000 });
+
+    createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), -1002, -1); 
+    createBakedText("Restart?", 1, { 135, 730 }, { 1, 1, 1 });
+
+    createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), -1001, -2);
+    createBakedText("Quit", 1, { 1020, 730 }, { 1, 1, 1 });
+
+
+    createCloud(renderer, { 200, -200}, cloud_opacity);
+    createCloud(renderer, { 450, -100}, cloud_opacity);
+    createCloud(renderer, { 700, 150}, cloud_opacity);
+    createCloud(renderer, { 1020, 200}, cloud_opacity);
+
+    createStar(renderer, { 200, 100 }, star_opacity);
+    createStar(renderer, { 400, 300 }, star_opacity);
+    createStar(renderer, { 700, 350 }, star_opacity);
+    createStar(renderer, { 1000, -10 }, star_opacity);
+
+    createBakedText("Final Grade: " + std::to_string(world->total_score), 1.5f, { 480, 1100 }, { 1.0, 1.0, 1.0 });
+
+    world->load_high_score();
+    if (world->total_score > world->high_score) {
+
+        createBakedText("High Score!!", 1.0f, { 550, 1060 }, { 1.0, 0.0, 0.0 });
+
+        createParticleEmitter(renderer, { 350, -50 }, 5000, 1000, 100, true, true, 125, { 0, -10 }, { 1, 0, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 350, -50 }, 5000, 1000, 75, true, true, 100, { 0, -10 }, { 1, 1, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 350, -50 }, 5000, 1000, 50, true, true, 50, { 0, -10 }, { 1, 1, 1, 0.9 }, 1500, 3);
+
+        createParticleEmitter(renderer, { 750, 50 }, 5000, 1000, 100, true, true, 125, { 0, -10 }, { 1, 0, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 750, 50 }, 5000, 1000, 75, true, true, 100, { 0, -10 }, { 1, 1, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 750, 50 }, 5000, 1000, 50, true, true, 50, { 0, -10 }, { 1, 1, 1, 0.9 }, 1500, 3);
+
+        createParticleEmitter(renderer, { 250, 250 }, 5000, 1000, 100, true, true, 125, { 0, -10 }, { 1, 0, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 250, 250 }, 5000, 1000, 75, true, true, 100, { 0, -10 }, { 1, 1, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 250, 250 }, 5000, 1000, 50, true, true, 50, { 0, -10 }, { 1, 1, 1, 0.9 }, 1500, 3);
+
+        createParticleEmitter(renderer, { 1100, 400 }, 5000, 1000, 100, true, true, 125, { 0, -10 }, { 1, 0, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 1100, 400 }, 5000, 1000, 75, true, true, 100, { 0, -10 }, { 1, 1, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 1100, 400 }, 5000, 1000, 50, true, true, 50, { 0, -10 }, { 1, 1, 1, 0.9 }, 1500, 3);
+        world->fireworks = 5000.0f;
+
+        world->high_score = world->total_score;
+        world->save_high_score();
+    } else {
+        createBakedText("High Score: " + std::to_string(world->high_score), 1.0f, { 540, 1060 }, { 1.0, 1.0, 0.0 });
+    }
+
+    int minutes = static_cast<int>(world->total_game_time_ms) / 60000;
+    int seconds = (static_cast<int>(world->total_game_time_ms) % 60000) / 1000;
+
+    std::string minutes_str = (minutes > 10) ? std::to_string(minutes) : "0" + std::to_string(minutes);
+    std::string seconds_str = (seconds > 10) ? std::to_string(seconds) : "0" + std::to_string(seconds);
+
+    createBakedText("Time: " + minutes_str + ":" + seconds_str, 1.5f, { 510, 1000 }, { 1.0, 1.0, 1.0 });
 }

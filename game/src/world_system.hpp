@@ -39,16 +39,26 @@ public:
 	void updateWallSlideEmitter(float elapsed_ms);
 	void updateFireballEmitters(float elapsed_ms);
 
+	void load_high_score();
+	void save_high_score();
+
 	// Should the game be over ?
 	bool is_over() const;
     int coins = 0;
     int score = 0;
+	int total_score = 0;
+	int high_score = 0;
 
 	Entity gradeText;
 	bool agrade = false;
 	float rainbow = 0.0f;
 	float fireworks = 0.0f;
     bool still_caged = true;
+
+	// Game completion timer
+	float total_game_time_ms = 0.0f;
+	bool timer_running = false;
+	
 private:
 	Entity pause_screen;
 	// Input callback functions

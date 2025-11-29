@@ -10,6 +10,8 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
 
 void loadHallway(WorldSystem* world, RenderSystem *renderer, int previous_level, int next_level);
 
+void loadFinalGradeRoom(WorldSystem* world, RenderSystem *renderer);
+
 enum class LEVEL_ID
 {
 	TUTORIAL = 0,

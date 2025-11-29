@@ -1088,3 +1088,91 @@ Entity createCheckpoint(RenderSystem *renderer, vec2 ul, vec2 br, vec2 respawn_p
 
 	return entity;
 }
+
+Entity createBlueSkyBackground(RenderSystem* renderer, float parallax, float darken, float height, float width)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.position = { window_width_px / 2.0f, (window_height_px / 2.0f) - (window_height_px / 8)};
+	inspace.angle = 0.f;
+	inspace.scale = vec2({ width, height});
+
+	Background& b = registry.backgrounds.emplace(entity);
+	b.parallax = parallax;
+
+	registry.colors.emplace(entity, vec3(darken, darken, darken));
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::BLUE_SKY_BACKGROUND,
+		 EFFECT_ASSET_ID::WALL_TEXTURE,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity;
+}
+
+Entity createCloud(RenderSystem* renderer, vec2 position, float alpha)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.position = position;
+	inspace.angle = 0.f;
+	inspace.scale = vec2({CLOUD_WIDTH, CLOUD_HEIGHT});
+
+	// Add Cloud component
+	registry.clouds.emplace(entity);
+
+	// Add color component (keep white for texture color)
+	registry.colors.emplace(entity, vec3(1.0f, 1.0f, 1.0f));
+
+	// Add opacity component (start fully visible - will be modified based on completion time)
+	Opacity& opacity = registry.opacities.emplace(entity);
+	opacity.alpha = alpha;
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::CLOUD,
+		 EFFECT_ASSET_ID::ALPHA_TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity;
+}
+
+Entity createStar(RenderSystem* renderer, vec2 position, float alpha)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.position = position;
+	inspace.angle = 0.f;
+	inspace.scale = vec2({STAR_WIDTH, STAR_HEIGHT});
+
+	// Add Star component
+	registry.stars.emplace(entity);
+
+	// Add color component (keep white for texture color)
+	registry.colors.emplace(entity, vec3(1.0f, 1.0f, 1.0f));
+
+	// Add opacity component (start invisible - will be modified based on completion time)
+	Opacity& opacity = registry.opacities.emplace(entity);
+	opacity.alpha = alpha;
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::STAR,
+		 EFFECT_ASSET_ID::ALPHA_TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity;
+}

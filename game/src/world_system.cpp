@@ -6,6 +6,7 @@
 #include <cassert>
 #include <sstream>
 #include <iostream>
+#include <fstream>
 #include <unordered_map>
 #include <cmath>
 
@@ -462,6 +463,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	}
 
+	// Update game timer
+	if (timer_running && !isPaused) {
+		total_game_time_ms += elapsed_ms_since_last_update;
+	}
+
 	if (current_level == 0) {
 		tutorialText();
 	}
@@ -770,8 +776,12 @@ void WorldSystem::restart_game() {
     InSpace player_space = registry.inspaces.get(player);
     createCage(renderer, player_space.position);
 
-	//switch_level(5); 
+	//switch_level(5);
 	//current_level = 5;
+
+	// Start the game timer
+	total_game_time_ms = 0.0f;
+	timer_running = true;
 
 	//createRocket(renderer, { 200,  700}, 600, 100, 50, 50);
 
@@ -816,7 +826,12 @@ void WorldSystem::switch_level(int level_number) {
 	camera = createCamera(vec2(640, 350), 1.f); */
 
 	//Player
-	createBackground(renderer, 0.5, 1, window_height_px * 12, window_width_px);
+	if (level_number == -1000) {
+		createBlueSkyBackground(renderer, 0.5, 1, window_height_px * 12, window_width_px);
+	} else {
+		createBackground(renderer, 0.5, 1, window_height_px * 12, window_width_px);
+	}
+	
 	player = createPlayer(renderer, vec2(100, 570));
 	//player = createPlayer(renderer, vec2(150, -200));
 	//player = createPlayer(renderer, vec2(100, -1570));
@@ -979,7 +994,7 @@ void WorldSystem::switch_level(int level_number) {
 			start = vec2(640, -100);
 			current_level = -5;
 			//loadHallway(this, renderer, 5, 6);
-			loadHallway(this, renderer, 5, -2); // TO TECH DEMO
+			loadHallway(this, renderer, 5, -1000); // TO FINAL GRADE ROOM
 			break;
 		}
 		case -500: { // tutorial hall 1
@@ -991,6 +1006,8 @@ void WorldSystem::switch_level(int level_number) {
 		}
 		case -499: { // tutorial hall 2
 			playMusic(hallway);
+			total_score += score;
+			score = 0;
 			loadLevel(this, renderer, -499, levels_path("tutorial_hall_2.json"));
 			start = vec2(640, -100);
 			current_level = -499;
@@ -998,10 +1015,38 @@ void WorldSystem::switch_level(int level_number) {
 		}
 		case -498: { // tutorial hall 3
 			playMusic(hallway);
+			total_score += score;
+			score = 0;
 			loadLevel(this, renderer, -498, levels_path("tutorial_hall_3.json"));
 			start = vec2(640, -100);
 			current_level = -498;
 			break;
+		}
+		case -1000: { // final grade room
+			playMusic(hallway);
+			total_score += score;
+			score = 0;
+			timer_running = false;
+			loadFinalGradeRoom(this, renderer);
+			start = vec2(640, -100);
+			current_level = -1000;
+			break;
+		}
+		case -1001: {
+			glfwSetWindowShouldClose(window, GLFW_TRUE);
+			return;
+		}
+		case -1002: {
+			// Return to title screen - full reset
+			total_score = 0;
+			score = 0;
+			timer_running = false;
+			total_game_time_ms = 0;
+			visited_levels.clear();
+			fireworks = 0;
+
+			switch_level(0);
+			return;
 		}
 	}
 
@@ -1665,6 +1710,9 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	{
 		if (isPaused)
 		{
+			// resets high score??
+			high_score = 0;
+			save_high_score();
 			glfwSetWindowShouldClose(window, GLFW_TRUE);
 		}
 	}
@@ -2051,5 +2099,30 @@ void WorldSystem::updateSlimeDestination(Entity slime, Entity terrain, int block
 				s.destination = { t.upLeft.x, t.bottomRight.y };
 			}
 			break;
+	}
+}
+
+void WorldSystem::load_high_score() {
+	std::string filepath = data_path() + "/highscore.txt";
+	std::ifstream file(filepath);
+	if (file.is_open()) {
+		file >> high_score;
+		file.close();
+		printf("Loaded high score: %u\n", high_score);
+	} else {
+		high_score = 0;
+		printf("No high score file found, starting with 0\n");
+	}
+}
+
+void WorldSystem::save_high_score() {
+	std::string filepath = data_path() + "/highscore.txt";
+	std::ofstream file(filepath);
+	if (file.is_open()) {
+		file << high_score;
+		file.close();
+		printf("Saved high score: %u\n", high_score);
+	} else {
+		fprintf(stderr, "Failed to save high score to %s\n", filepath.c_str());
 	}
 }

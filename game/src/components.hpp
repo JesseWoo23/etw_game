@@ -83,7 +83,10 @@ enum class TEXTURE_ASSET_ID
 	PIT2 = 50,
 	PAUSE2 = 51,
     DIALOGUE = 52,
-	TEXTURE_COUNT = DIALOGUE + 1,
+	BLUE_SKY_BACKGROUND = 53,
+	CLOUD = 54,
+	STAR = 55,	
+	TEXTURE_COUNT = STAR + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -93,7 +96,8 @@ enum class EFFECT_ASSET_ID
 	TEXTURED = COLOURED + 1,
 	WATER = TEXTURED + 1,
 	WALL_TEXTURE = WATER + 1,
-	EFFECT_COUNT = WALL_TEXTURE + 1
+	ALPHA_TEXTURED = WALL_TEXTURE + 1,
+	EFFECT_COUNT = ALPHA_TEXTURED + 1
 };
 const int effect_count = (int)EFFECT_ASSET_ID::EFFECT_COUNT;
 
@@ -515,4 +519,17 @@ struct Checkpoint
 {
 	vec2 respawn_point;
 	int id = 0;
+};
+
+struct Cloud
+{
+};
+
+struct Star
+{
+};
+
+struct Opacity
+{
+	float alpha = 1.0f; // 0.0 = fully transparent, 1.0 = fully opaque
 };

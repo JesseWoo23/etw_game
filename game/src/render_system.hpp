@@ -105,7 +105,10 @@ class RenderSystem {
 		textures_path("deathpit1.png"),
 		textures_path("deathpit2.png"),
 		textures_path("pause_default.png"),
-        textures_path("dialogue.png")
+        textures_path("dialogue.png"),
+		textures_path("blue_sky.png"),
+		textures_path("cloud.png"),
+		textures_path("star.png")
 	};
 
 	std::array<GLuint, effect_count> effects;
@@ -114,7 +117,8 @@ class RenderSystem {
 		shader_path("coloured"),
 		shader_path("textured"),
 		shader_path("water"),
-		shader_path("wall_texture")
+		shader_path("wall_texture"),
+		shader_path("alpha_textured")
     };
 
 	std::array<GLuint, geometry_count> vertex_buffers;
