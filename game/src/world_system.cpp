@@ -472,18 +472,21 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		tutorialText();
 	}
 
-	if (current_level == -1 || current_level == -3 || current_level == -4) {
+	if (current_level == -1 || current_level == -3 || current_level == -4 || current_level == -5 || current_level == -1000) {
 		if (agrade) {
-			auto& text = registry.bakedtexts.get(gradeText);
-			
-			rainbow += 0.02f;
-			if (rainbow > 6.283f) {
-				rainbow -= 6.283f;
-			}
 
-			text.color.x = 0.5f + 0.5f * sin(rainbow + 0.0f);     
-			text.color.y = 0.5f + 0.5f * sin(rainbow + 2.094f);  
-			text.color.z = 0.5f + 0.5f * sin(rainbow + 4.188f);
+			if (current_level != 1000 && registry.bakedtexts.has(gradeText)) {
+				auto& text = registry.bakedtexts.get(gradeText);
+
+				rainbow += 0.02f;
+				if (rainbow > 6.283f) {
+					rainbow -= 6.283f;
+				}
+
+				text.color.x = 0.5f + 0.5f * sin(rainbow + 0.0f);
+				text.color.y = 0.5f + 0.5f * sin(rainbow + 2.094f);
+				text.color.z = 0.5f + 0.5f * sin(rainbow + 4.188f);
+			}
 
 			if (fireworks > 100) {
 				playSound(SOUNDS::firework);
@@ -842,6 +845,8 @@ void WorldSystem::switch_level(int level_number) {
 	pause_screen = createPauseScreen(renderer,
 			vec2(window_width_px / 2, window_height_px / 2));
 
+	agrade = false;
+
 	// Check if this is the first visit to this level
 	vec2 start, target;
 	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
@@ -986,7 +991,7 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			start = vec2(640, -100);
 			current_level = -4;
-			loadHallway(this, renderer, 4, 5); 
+			loadHallway(this, renderer, 4, -497); 
 			break;
 		}
 		case -5: { // level 4 to 5 hallway
@@ -1020,6 +1025,15 @@ void WorldSystem::switch_level(int level_number) {
 			loadLevel(this, renderer, -498, levels_path("tutorial_hall_3.json"));
 			start = vec2(640, -100);
 			current_level = -498;
+			break;
+		}
+		case -497: { // tutorial hall 4
+			playMusic(hallway);
+			total_score += score;
+			score = 0;
+			loadLevel(this, renderer, -498, levels_path("tutorial_hall_4.json"));
+			start = vec2(640, -100);
+			current_level = -497;
 			break;
 		}
 		case -1000: { // final grade room
