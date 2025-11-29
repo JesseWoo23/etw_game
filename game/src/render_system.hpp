@@ -103,7 +103,8 @@ class RenderSystem {
         textures_path("cage4.png"),
         textures_path("cage5.png"),
 		textures_path("blue_sky.png"),
-		textures_path("cloud.png")
+		textures_path("cloud.png"),
+		textures_path("star.png")
 	};
 
 	std::array<GLuint, effect_count> effects;

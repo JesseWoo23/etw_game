@@ -27,8 +27,10 @@ const float PEASHOOTER_WIDTH = 64.0f;
 const float PEASHOOTER_HEIGHT = 64.0f;
 const float PEA_WIDTH = 15.0f;
 const float PEA_HEIGHT = 15.0f;
-const float CLOUD_WIDTH = 32.0f;
-const float CLOUD_HEIGHT = 32.0f;
+const float CLOUD_WIDTH = 150.0f;
+const float CLOUD_HEIGHT = 100.0f;
+const float STAR_WIDTH = 32.0f;
+const float STAR_HEIGHT = 32.0f;
 
 Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed);
 Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br);
@@ -62,3 +64,4 @@ Entity createFireball(RenderSystem* renderer, vec2 position, vec2 velocity);
 Entity createCheckpoint(RenderSystem* renderer, vec2 ul, vec2 br, vec2 respawn_point, int id);
 Entity createBlueSkyBackground(RenderSystem* renderer, float parallax, float darken, float height, float width);
 Entity createCloud(RenderSystem* renderer, vec2 position);
+Entity createStar(RenderSystem* renderer, vec2 position);

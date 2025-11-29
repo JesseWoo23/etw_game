@@ -81,7 +81,8 @@ enum class TEXTURE_ASSET_ID
     CAGE5 = 48,
 	BLUE_SKY_BACKGROUND = 49,
 	CLOUD = 50,
-	TEXTURE_COUNT = CLOUD + 1,
+	STAR = 51,
+	TEXTURE_COUNT = STAR + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 

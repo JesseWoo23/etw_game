@@ -19,26 +19,42 @@
   },
   {
     "Cloud": {
-      "parallax": 0.5,
       "position": [ 200, -200 ]
     }
   },
   {
     "Cloud": {
-      "parallax": 0.5,
       "position": [ 450, -100 ]
     }
   },
   {
     "Cloud": {
-      "parallax": 0.5,
       "position": [ 700, 150 ]
     }
   },
   {
     "Cloud": {
-      "parallax": 0.5,
       "position": [ 1020, 200 ]
+    }
+  },
+  {
+    "Star": {
+      "position": [ 200, 100 ]
+    }
+  },
+  {
+    "Star": {
+      "position": [ 400, 300 ]
+    }
+  },
+  {
+    "Star": {
+      "position": [ 700, 350 ]
+    }
+  },
+  {
+    "Star": {
+      "position": [ 1000, -10 ]
     }
   }
 ]

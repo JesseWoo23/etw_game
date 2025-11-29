@@ -173,6 +173,10 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 vec2 position = { first_value["position"][0], first_value["position"][1] };
                 createCloud(renderer, position);
                 std::cout << "Cloud " << i << " created" << std::endl;
+            } else if (first_key == "Star") {
+                vec2 position = { first_value["position"][0], first_value["position"][1] };
+                createStar(renderer, position);
+                std::cout << "Cloud " << i << " created" << std::endl;
             } else {
                 std::cout << "Unknown object type: " << first_key << " at index " << i << std::endl;
             }

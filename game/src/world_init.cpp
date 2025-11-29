@@ -1071,11 +1071,32 @@ Entity createCloud(RenderSystem* renderer, vec2 position)
 	InSpace& inspace = registry.inspaces.emplace(entity);
 	inspace.position = position;
 	inspace.angle = 0.f;
-	inspace.scale = vec2({200.f, 100.f});
+	inspace.scale = vec2({CLOUD_WIDTH, CLOUD_HEIGHT});
 
 	registry.renderRequests.insert(
 		entity,
 		{ TEXTURE_ASSET_ID::CLOUD,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	return entity;
+}
+
+Entity createStar(RenderSystem* renderer, vec2 position) 
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	InSpace& inspace = registry.inspaces.emplace(entity);
+	inspace.position = position;
+	inspace.angle = 0.f;
+	inspace.scale = vec2({STAR_WIDTH, STAR_HEIGHT});
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::STAR,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE });
 
