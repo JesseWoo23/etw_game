@@ -1176,3 +1176,37 @@ Entity createStar(RenderSystem* renderer, vec2 position, float alpha)
 
 	return entity;
 }
+
+Entity createBlueSkyTerrain(RenderSystem* renderer, vec2 ul, vec2 br, vec3 color)
+{
+	// Reserve en entity
+	auto entity = Entity();
+
+	// Store a reference to the potentially re-used mesh object
+	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	float midX = (ul.x + br.x) / 2;
+	float midY = (ul.y + br.y) / 2;
+
+	auto &inspace = registry.inspaces.emplace(entity);
+	inspace.angle = 0.f;
+	inspace.position = {midX, midY};
+
+	auto &terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = br;
+	terrain.upLeft = ul;
+
+	// Setting initial values, scale is negative to make it face the opposite way
+	inspace.scale = vec2({br.x - ul.x, br.y - ul.y});
+
+	registry.colors.emplace(entity, color);
+
+	registry.renderRequests.insert(
+		entity,
+		{TEXTURE_ASSET_ID::BLUE_SKY_BACKGROUND,
+		 EFFECT_ASSET_ID::WALL_TEXTURE,
+		 GEOMETRY_BUFFER_ID::SPRITE});
+
+	return entity;
+}
