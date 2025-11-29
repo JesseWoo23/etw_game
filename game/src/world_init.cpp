@@ -1061,7 +1061,7 @@ Entity createBlueSkyBackground(RenderSystem* renderer, float parallax, float dar
 	return entity;
 }
 
-Entity createCloud(RenderSystem* renderer, vec2 position)
+Entity createCloud(RenderSystem* renderer, vec2 position, float alpha)
 {
 	auto entity = Entity();
 
@@ -1081,7 +1081,7 @@ Entity createCloud(RenderSystem* renderer, vec2 position)
 
 	// Add opacity component (start fully visible - will be modified based on completion time)
 	Opacity& opacity = registry.opacities.emplace(entity);
-	opacity.alpha = 1.0f;
+	opacity.alpha = alpha;
 
 	registry.renderRequests.insert(
 		entity,
@@ -1092,7 +1092,7 @@ Entity createCloud(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
-Entity createStar(RenderSystem* renderer, vec2 position)
+Entity createStar(RenderSystem* renderer, vec2 position, float alpha)
 {
 	auto entity = Entity();
 
@@ -1112,7 +1112,7 @@ Entity createStar(RenderSystem* renderer, vec2 position)
 
 	// Add opacity component (start invisible - will be modified based on completion time)
 	Opacity& opacity = registry.opacities.emplace(entity);
-	opacity.alpha = 0.0f;
+	opacity.alpha = alpha;
 
 	registry.renderRequests.insert(
 		entity,

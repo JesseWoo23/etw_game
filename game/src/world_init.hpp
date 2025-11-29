@@ -63,5 +63,5 @@ Entity createPea(RenderSystem* renderer, vec2 position, vec2 velocity);
 Entity createFireball(RenderSystem* renderer, vec2 position, vec2 velocity);
 Entity createCheckpoint(RenderSystem* renderer, vec2 ul, vec2 br, vec2 respawn_point, int id);
 Entity createBlueSkyBackground(RenderSystem* renderer, float parallax, float darken, float height, float width);
-Entity createCloud(RenderSystem* renderer, vec2 position);
-Entity createStar(RenderSystem* renderer, vec2 position);
+Entity createCloud(RenderSystem* renderer, vec2 position, float alpha);
+Entity createStar(RenderSystem* renderer, vec2 position, float alpha);
