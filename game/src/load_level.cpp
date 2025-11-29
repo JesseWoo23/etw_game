@@ -280,4 +280,16 @@ void loadFinalGradeRoom(WorldSystem* world, RenderSystem *renderer) {
     createStar(renderer, { 400, 300 }, star_opacity);
     createStar(renderer, { 700, 350 }, star_opacity);
     createStar(renderer, { 1000, -10 }, star_opacity);
+
+    world->load_high_score();
+    if (world->total_score > world->high_score) {
+
+        createParticleEmitter(renderer, { 1100, 400 }, 5000, 1000, 100, true, true, 125, { 0, -10 }, { 1, 0, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 1100, 400 }, 5000, 1000, 75, true, true, 100, { 0, -10 }, { 1, 1, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 1100, 400 }, 5000, 1000, 50, true, true, 50, { 0, -10 }, { 1, 1, 1, 0.9 }, 1500, 3);
+        world->fireworks = 5000.0f;
+
+        world->high_score = world->total_score;
+        world->save_high_score();
+    }
 }

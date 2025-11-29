@@ -6,6 +6,7 @@
 #include <cassert>
 #include <sstream>
 #include <iostream>
+#include <fstream>
 #include <unordered_map>
 #include <cmath>
 
@@ -951,6 +952,8 @@ void WorldSystem::switch_level(int level_number) {
 		}
 		case -499: { // tutorial hall 2
 			playMusic(hallway);
+			total_score += score;
+			score = 0;
 			loadLevel(this, renderer, -499, levels_path("tutorial_hall_2.json"));
 			start = vec2(640, -100);
 			current_level = -499;
@@ -958,6 +961,8 @@ void WorldSystem::switch_level(int level_number) {
 		}
 		case -498: { // tutorial hall 3
 			playMusic(hallway);
+			total_score += score;
+			score = 0;
 			loadLevel(this, renderer, -498, levels_path("tutorial_hall_3.json"));
 			start = vec2(640, -100);
 			current_level = -498;
@@ -965,6 +970,8 @@ void WorldSystem::switch_level(int level_number) {
 		}
 		case -1000: { // final grade room
 			playMusic(hallway);
+			total_score += score;
+			score = 0;
 			timer_running = false;
 			loadFinalGradeRoom(this, renderer);
 			start = vec2(640, -100);
@@ -1624,6 +1631,9 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 	{
 		if (isPaused)
 		{
+			// resets high score??
+			high_score = 0;
+			save_high_score();
 			glfwSetWindowShouldClose(window, GLFW_TRUE);
 		}
 	}
@@ -1995,5 +2005,30 @@ void WorldSystem::updateSlimeDestination(Entity slime, Entity terrain, int block
 				s.destination = { t.upLeft.x, t.bottomRight.y };
 			}
 			break;
+	}
+}
+
+void WorldSystem::load_high_score() {
+	std::string filepath = data_path() + "/highscore.txt";
+	std::ifstream file(filepath);
+	if (file.is_open()) {
+		file >> high_score;
+		file.close();
+		printf("Loaded high score: %u\n", high_score);
+	} else {
+		high_score = 0;
+		printf("No high score file found, starting with 0\n");
+	}
+}
+
+void WorldSystem::save_high_score() {
+	std::string filepath = data_path() + "/highscore.txt";
+	std::ofstream file(filepath);
+	if (file.is_open()) {
+		file << high_score;
+		file.close();
+		printf("Saved high score: %u\n", high_score);
+	} else {
+		fprintf(stderr, "Failed to save high score to %s\n", filepath.c_str());
 	}
 }

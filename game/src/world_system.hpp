@@ -39,10 +39,15 @@ public:
 	void updateWallSlideEmitter(float elapsed_ms);
 	void updateFireballEmitters(float elapsed_ms);
 
+	void load_high_score();
+	void save_high_score();
+
 	// Should the game be over ?
 	bool is_over() const;
     int coins = 0;
     int score = 0;
+	int total_score = 0;
+	int high_score = 0;
 
 	Entity gradeText;
 	bool agrade = false;
