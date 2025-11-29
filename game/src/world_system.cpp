@@ -143,7 +143,9 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_fireball = Mix_LoadWAV(audio_path("fireball.wav").c_str());
 	chunk_firework = Mix_LoadWAV(audio_path("fireworks.wav").c_str());
 	chunk_slime = Mix_LoadWAV(audio_path("slime.wav").c_str());
+	chunk_roar = Mix_LoadWAV(audio_path("epic-dragon-roar.wav").c_str());
 	Mix_VolumeChunk(chunk_firework, MIX_MAX_VOLUME / 4);
+	Mix_VolumeChunk(chunk_roar, MIX_MAX_VOLUME / 6);
 
 	checkSound(chunk_coin1);
 	checkSound(chunk_coin2);
@@ -161,6 +163,7 @@ GLFWwindow *WorldSystem::create_window()
 	checkSound(chunk_fireball);
 	checkSound(chunk_firework);
 	checkSound(chunk_slime);
+	checkSound(chunk_roar);
 	return window;
 }
 
@@ -193,7 +196,8 @@ enum SOUNDS {
     jumper,
     fireball,
 	firework,
-	slime
+	slime,
+	roar
 };
 
 void WorldSystem::playMusic(int id) {
@@ -253,6 +257,9 @@ void WorldSystem::playSound(int id) {
 	}
 	else if (id == slime) {
 		Mix_PlayChannel(-1, chunk_slime, 0);
+	}
+	else if (id == roar) {
+		Mix_PlayChannel(-1, chunk_roar, 0);
 	}
 }
 
@@ -482,6 +489,25 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 				playSound(SOUNDS::firework);
 				fireworks -= elapsed_ms_since_last_update;
 			}
+		}
+	}
+
+	for (Entity e : registry.players.entities) {
+		if (registry.deathPits.entities.size() > 0) {
+			Player& p = registry.players.get(e);
+			InSpace& ism = registry.inspaces.get(e);
+			InSpace& isdp = registry.inspaces.get(registry.deathPits.entities[0]);
+
+
+			float distToPit = isdp.position.y - (window_height_px/2) - ism.position.y;
+
+			float factor = 1.f - (distToPit / 30.f);
+
+			if (factor < 0.f) factor = 0.f;
+			if (factor > 1.f) factor = 1.f;
+
+			p.deathProximity = factor * 0.35;
+
 		}
 	}
 
@@ -726,6 +752,7 @@ void WorldSystem::restart_game() {
 
 	score_text = createText("Score: 0", 1.0f, glm::vec2(25.0f, 25.0f), glm::vec3(1.0f, 1.0f, 1.0f));
 	fps_text = createText("FPS: 0", 1.0f, glm::vec2(5.0f, window_height_px - 25.0f), glm::vec3(0.0f, 1.0f, 0.3f));
+	pause_text = createText("ESC", 0.7f, glm::vec2(window_width_px - 43, window_height_px - 95), glm::vec3(1.0f, 1.0f, 1.0f));
 
 	// Background
 	createBackground(renderer, 0.25, 1.0, window_height_px * 8, window_width_px);
@@ -748,8 +775,9 @@ void WorldSystem::restart_game() {
 
     InSpace player_space = registry.inspaces.get(player);
     createCage(renderer, player_space.position);
-	//switch_level(-4);
-	current_level = 0;
+
+	//switch_level(5);
+	//current_level = 5;
 
 	// Start the game timer
 	total_game_time_ms = 0.0f;
@@ -805,8 +833,10 @@ void WorldSystem::switch_level(int level_number) {
 	}
 	
 	player = createPlayer(renderer, vec2(100, 570));
+	//player = createPlayer(renderer, vec2(150, -200));
 	//player = createPlayer(renderer, vec2(100, -1570));
 	//player = createPlayer(renderer, vec2(500, -500));
+	//player = createPlayer(renderer, vec2(850, -950));
 	float pit_y = 610 + 2 * window_height_px;
 	//camera = createCamera(vec2(640, 350), 1.f);
 	pause_screen = createPauseScreen(renderer,
@@ -864,7 +894,9 @@ void WorldSystem::switch_level(int level_number) {
 			score = 0;
 			
 			loadLevel(this, renderer, 2, levels_path("level_1.json"));
-			createDeathPit(renderer, pit_y);
+			createDeathPit(renderer, pit_y, -30);
+
+			//createItem(renderer, { 100, 500 }, ItemType::HOURGLASS);
 
 			start = vec2(640, -1600);
 
@@ -879,7 +911,7 @@ void WorldSystem::switch_level(int level_number) {
 			score = 0;
 			
 			loadLevel(this, renderer, 2, levels_path("level_2.json"));
-			createDeathPit(renderer, pit_y);
+			createDeathPit(renderer, pit_y, -20);
 			start = vec2(640, -2400);
 
 			Text& text = registry.texts.get(score_text);
@@ -893,17 +925,31 @@ void WorldSystem::switch_level(int level_number) {
 			score = 0;
 			
 			loadLevel(this, renderer, 3, levels_path("level_3.json"));
-			createDeathPit(renderer, pit_y);
+			createDeathPit(renderer, pit_y, -35);
 			start = vec2(640, -2400);
 			Text& text = registry.texts.get(score_text);
 			text.content = "Score: " + std::to_string(score);
 			current_level = 4;
 			break;
 		}
+		case 5: {
+			playMusic(level);
+			coins = 0;
+			score = 0;
+			loadLevel(this, renderer, 4, levels_path("level_4.json"));
+			createDeathPit(renderer, pit_y, -20);
+			start = vec2(640, -2400);
+			Text& text = registry.texts.get(score_text);
+			text.content = "Score: " + std::to_string(score);
+			current_level = 5;
+			break;
+		}
 		case 0:
 			playMusic(hallway);
 			loadLevel(this, renderer, 0, levels_path("tutorial.json"));
             
+			registry.inspaces.get(player).position = {100, 700};
+
             createCage(renderer, player_space.position);
             start = vec2(640, 100);
 			//createItem(renderer, vec2(500, 200), JUMPER);
@@ -940,7 +986,15 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			start = vec2(640, -100);
 			current_level = -4;
-			loadHallway(this, renderer, 4, -1000);
+			loadHallway(this, renderer, 4, 5); 
+			break;
+		}
+		case -5: { // level 4 to 5 hallway
+			playMusic(hallway);
+			start = vec2(640, -100);
+			current_level = -5;
+			//loadHallway(this, renderer, 5, 6);
+			loadHallway(this, renderer, 5, -1000); // TO FINAL GRADE ROOM
 			break;
 		}
 		case -500: { // tutorial hall 1
@@ -1308,8 +1362,10 @@ void WorldSystem::handle_collisions()
 
 			if (registry.deathPits.has(entity_other))
             {
-                major_death(entity);
-                return;
+				if (registry.inspaces.get(entity_other).position.y - 360 < registry.inspaces.get(entity).position.y - 20) {
+					major_death(entity);
+					return;
+				}
             }
 
 			// Checking Player - Deadly collisions
@@ -1327,6 +1383,7 @@ void WorldSystem::handle_collisions()
 				Key &key = registry.keys.get(entity_other);
 				player.has_key = true;
 				player.key_id = key.id;
+				player.keyCol = key.color;
 				registry.remove_all_components_of(entity_other);
 				playSound(SOUNDS::key);
 				std::cout << "Player picked up key #" << player.key_id << "!\n";
@@ -1401,7 +1458,9 @@ void WorldSystem::handle_collisions()
 	}
     if (collisionsRegistry.size() > 0 && !still_caged_temp && still_caged) {
         still_caged = false;
-        std::cout << "HELOOOOOOOOOOOOOOOOOOOOOOOOOOO" << std::endl;
+        for (Entity e : registry.dias.entities) {
+            registry.remove_all_components_of(e);
+        }
     }
    
     for (const auto& unpressed : pressed_buttons) {
@@ -1591,22 +1650,26 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 
 		if (isPaused)
 		{
+			registry.renderRequests.get(pause_screen).used_texture = TEXTURE_ASSET_ID::PAUSE;
+
+			registry.texts.get(pause_text).content = "";
+
 			// Show pause
 			if (!registry.renderRequests.has(pause_screen))
 			{
-				registry.renderRequests.insert(
-					pause_screen,
-					{TEXTURE_ASSET_ID::PAUSE,
-					 EFFECT_ASSET_ID::TEXTURED,
-					 GEOMETRY_BUFFER_ID::SPRITE});
+
 			}
 		}
 		else
 		{
+			registry.renderRequests.get(pause_screen).used_texture = TEXTURE_ASSET_ID::PAUSE2;
+
+			registry.texts.get(pause_text).content = "ESC";
+
 			// Hide pause
 			if (registry.renderRequests.has(pause_screen))
 			{
-				registry.renderRequests.remove(pause_screen);
+
 			}
 		}
 	}
@@ -1619,10 +1682,10 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		{
 			isPaused = false;
 			// Hide pause
-			if (registry.renderRequests.has(pause_screen))
-			{
-				registry.renderRequests.remove(pause_screen);
-			}
+			//if (registry.renderRequests.has(pause_screen))
+			//{
+			//	registry.renderRequests.remove(pause_screen);
+			//}
 			visited_levels.erase(current_level);
 			switch_level(current_level);
 		}
@@ -1758,7 +1821,12 @@ void WorldSystem::on_key(int key, int, int action, int mod)
     if (action == GLFW_PRESS && key == GLFW_KEY_R && p.current_item.type != NONE) {
         switch (p.current_item.type) {
             case HOURGLASS:
+				if (registry.deathPits.entities.size() < 1) {
+					break;
+				}
+
                 registry.deathPits.get(registry.deathPits.entities[0]).freeze_time = p.current_item.item.hg.freeze_time;
+
                 playSound(hourglass);
                 p.current_item.type = NONE; // consume item
 
@@ -1876,6 +1944,13 @@ void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
 	cam.position.x = cam.pan_start_position.x + (cam.pan_target_position.x - cam.pan_start_position.x) * eased_t;
 	cam.position.y = cam.pan_start_position.y + (cam.pan_target_position.y - cam.pan_start_position.y) * eased_t;
 
+	if (registry.pauseScreens.components.size() > 0) {
+		Entity e = registry.pauseScreens.entities[0];
+		InSpace& is = registry.inspaces.get(e);
+
+		is.position.y = cam.position.y;
+	}
+
 	if (cam.pan_timer_ms >= cam.pan_duration_ms)
 	{
 		if (current_level >= 2)
@@ -1900,6 +1975,9 @@ void WorldSystem::do_camera_pan(Camera& cam, float elapsed_ms_since_last_update)
                 start_camera_pan(current_pos, target_pos, 1500.f);
 				cam.pan_cooldown_ms = cam.pan_cooldown;
                 cam.returned_from_pit = true;
+
+				playSound(SOUNDS::roar);
+
                 return;
             }
         }
@@ -1982,10 +2060,10 @@ void WorldSystem::tutorialText() {
 				}
 				tutorialTexts.clear();
 
-				tutorialTexts.push_back(createBakedText("Let go of d and press space", 0.8, { 900, 1225 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("Let go of d and press space then A", 0.8, { 800, 1225 }, { 1, 1, 1 }));
 				tutorialTexts.push_back(createBakedText("to wall jump to the side", 0.8, { 900, 1200 }, { 1, 1, 1 }));
 
-				tutorialTexts.push_back(createBakedText("a and left walls work the same,", 0.8, { 400, 1225 }, { 1, 1, 1 }));
+				tutorialTexts.push_back(createBakedText("left walls work the same,", 0.8, { 400, 1225 }, { 1, 1, 1 }));
 				tutorialTexts.push_back(createBakedText("Try landing on top of the crab!", 0.8, { 400, 1200 }, { 1, 1, 1 }));
 			}
 		}

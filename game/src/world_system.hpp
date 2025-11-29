@@ -108,6 +108,7 @@ private:
 	// text
 	Entity score_text;
 	Entity fps_text;
+	Entity pause_text;
 
 	// Track visited levels for camera pan effect
 	std::set<int> visited_levels;
@@ -133,6 +134,7 @@ private:
 	Mix_Chunk* chunk_fireball;
 	Mix_Chunk* chunk_firework;
 	Mix_Chunk* chunk_slime;
+	Mix_Chunk* chunk_roar;
 	// C++ random number generator
 	std::default_random_engine rng;
 	std::uniform_real_distribution<float> uniform_dist; // number between 0..1

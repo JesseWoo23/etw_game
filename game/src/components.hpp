@@ -79,9 +79,13 @@ enum class TEXTURE_ASSET_ID
     CAGE3 = 46,
     CAGE4 = 47,
     CAGE5 = 48,
-	BLUE_SKY_BACKGROUND = 49,
-	CLOUD = 50,
-	STAR = 51,
+	PIT1 = 49,
+	PIT2 = 50,
+	PAUSE2 = 51,
+    DIALOGUE = 52,
+	BLUE_SKY_BACKGROUND = 53,
+	CLOUD = 54,
+	STAR = 55,	
 	TEXTURE_COUNT = STAR + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
@@ -116,7 +120,10 @@ struct RenderRequest
 struct Cage
 {
 };
+struct Dialogue
+{
 
+};
 struct LightUp
 {
 	float timer_ms = 0.f;
@@ -193,6 +200,7 @@ struct Player
     bool is_rocket_platform = false;
 	bool has_key = false;
 	int key_id = -1; // -1 means no key, otherwise stores the ID of the key they picked up
+	vec3 keyCol = { 0, 0, 0 };
 	bool on_door = false;
 	int door_id = -1;
 	int score = 0;
@@ -201,6 +209,7 @@ struct Player
 	float invincibility_timer_ms = 0.0f;
 	bool is_knockback = false; // true when player is being knocked back
 	float knockback_timer_ms = 0.0f; // duration of knockback
+	float deathProximity = 0.0f;
 };
 
 struct Animation

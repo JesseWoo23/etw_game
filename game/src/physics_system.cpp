@@ -137,16 +137,19 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
         }
 		Entity entity = motion_registry.entities[i];
 
-        if (registry.doors.has(entity)) { // special case for doors
+        if (registry.doors.has(entity) || registry.dias.has(entity)) { // special case for doors
             continue;
         }
 
         if (registry.deathPits.has(entity)) {
             DeathPit& dp = registry.deathPits.get(entity);
             if (dp.freeze_time > 0.f) {
+				registry.colors.get(entity) = { 0.1, 0.1, 1 };
+				registry.animations.get(entity).timer_ms = 1;
                 dp.freeze_time -= elapsed_ms;
                 if (dp.freeze_time <= 0.f) {
                     dp.freeze_time = 0.f;
+					registry.colors.get(entity) = { 1, 1, 1 };
                 } else {
                     continue;
                 }
@@ -277,7 +280,9 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 					}
 					else
 					{
-						inspace.position += p.moving_platform->velocity * step_seconds;
+						if (p.moving_platform->stunned == 0.0f) {
+							inspace.position += p.moving_platform->velocity * step_seconds;
+						}
 						//motion.velocity = p.moving_platform->velocity * step_seconds;
 					}
 				}

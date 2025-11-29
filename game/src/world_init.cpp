@@ -510,6 +510,12 @@ Entity createPauseScreen(RenderSystem *renderer, vec2 position)
 
 	registry.pauseScreens.emplace(entity);
 
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::PAUSE2,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
 	return entity;
 }
 
@@ -670,7 +676,42 @@ Entity createText(const std::string& content, float scale, vec2 position, vec3 c
 
 Entity createCage(RenderSystem* renderer, vec2 player)
 {
+	auto tentity = Entity();
+
+	// create a Text component
+	BakedText& text = registry.bakedtexts.emplace(tentity);
+	text.content = "The wizard's gone!";
+	text.scale = 0.65f;
+	text.position = { player.x + 15, player.y + 52 };
+	//text.color = color;
+
+    registry.dias.emplace(tentity);
+
+
+	auto centity = Entity();
+
+
+	Mesh& cmesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(centity, &cmesh);
+
+	InSpace& cinspace = registry.inspaces.emplace(centity);
+	cinspace.angle = 0.f;
+	cinspace.position = { player.x + 105, player.y - 10 };
+	cinspace.scale = vec2({210, 90});
+    registry.dias.emplace(centity);
+    auto& cmotion = registry.motions.emplace(centity);
+    cmotion.velocity = {0, 0};
+	registry.renderRequests.insert(
+		centity,
+		{ TEXTURE_ASSET_ID::DIALOGUE,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+
+
 	auto entity = Entity();
+
+
 
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
@@ -682,7 +723,7 @@ Entity createCage(RenderSystem* renderer, vec2 player)
 
     auto& motion = registry.motions.emplace(entity);
     motion.velocity = {0, 0};
-    registry.cages.emplace(entity);
+    Cage& cage = registry.cages.emplace(entity);
 	registry.renderRequests.insert(
 		entity,
 		{ TEXTURE_ASSET_ID::CAGE,
@@ -764,26 +805,39 @@ Entity createBakedText(const std::string& content, float scale, vec2 position, v
 	return entity;
 }
 
-Entity createDeathPit(RenderSystem *renderer, float y)
+Entity createDeathPit(RenderSystem *renderer, float y, float speed)
 {
 	auto entity = Entity();
 	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
 	registry.meshPtrs.emplace(entity, &mesh);
 	auto &inspace = registry.inspaces.emplace(entity);
 	auto &deathpit = registry.deathPits.emplace(entity);
+	deathpit.speed = speed;
 	auto &motion = registry.motions.emplace(entity);
-	motion.velocity = {0, deathpit.speed};
+	motion.velocity = {0, speed};
 
 	float height = window_height_px * 2;
 
-	inspace.position = {window_width_px / 2, y};
-	inspace.scale = vec2({(float)window_width_px, height});
+	inspace.position = {window_width_px / 2, y - 550};
+	inspace.scale = vec2({ (float)window_width_px, (float)window_height_px });
+
+	auto& c = registry.colors.emplace(entity);
+
+	c = { 1, 1, 1 };
 
 	registry.renderRequests.insert(
 		entity,
-		{TEXTURE_ASSET_ID::DEATHPIT,
+		{ TEXTURE_ASSET_ID::PIT1,
 		 EFFECT_ASSET_ID::TEXTURED,
-		 GEOMETRY_BUFFER_ID::SPRITE});
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::PIT1,
+					TEXTURE_ASSET_ID::PIT2};
+	anim.frame_duration_ms = 1000.0f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
 
 	return entity;
 }

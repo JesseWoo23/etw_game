@@ -50,6 +50,7 @@ public:
 	ComponentContainer<Pea> peas;
 	ComponentContainer<Checkpoint> checkpoints;
 	ComponentContainer<Cage> cages;
+	ComponentContainer<Dialogue> dias;
 	ComponentContainer<Cloud> clouds;
 	ComponentContainer<Star> stars;
 	ComponentContainer<Opacity> opacities;
@@ -57,6 +58,7 @@ public:
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
 	{
+		registry_list.push_back(&dias);
 		registry_list.push_back(&cages);
 		registry_list.push_back(&fireProj);
 		registry_list.push_back(&items);

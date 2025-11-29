@@ -136,7 +136,7 @@ void AISystem::changeXDir(Entity e) {
 }
 
 void AISystem::shootPea(Entity e) {
-	if (registry.peashooters.has(e) && registry.players.size() > 0) {
+	if (registry.peashooters.has(e) && registry.players.size() > 0 && registry.motions.get(e).stunned == 0) {
 		Peashooter& ps = registry.peashooters.get(e);
 		if (ps.shoot_timer_ms > 0.f) { return; }
 		InSpace& psIs = registry.inspaces.get(e);
