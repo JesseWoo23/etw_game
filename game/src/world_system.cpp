@@ -940,7 +940,7 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			start = vec2(640, -100);
 			current_level = -4;
-			loadHallway(this, renderer, 4, -2); // goes back to the demo room
+			loadHallway(this, renderer, 4, -1000);
 			break;
 		}
 		case -500: { // tutorial hall 1
@@ -977,6 +977,22 @@ void WorldSystem::switch_level(int level_number) {
 			start = vec2(640, -100);
 			current_level = -1000;
 			break;
+		}
+		case -1001: {
+			glfwSetWindowShouldClose(window, GLFW_TRUE);
+			return;
+		}
+		case -1002: {
+			// Return to title screen - full reset
+			total_score = 0;
+			score = 0;
+			timer_running = false;
+			total_game_time_ms = 0;
+			visited_levels.clear();
+			fireworks = 0;
+
+			switch_level(0);
+			return;
 		}
 	}
 

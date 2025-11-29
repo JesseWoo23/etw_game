@@ -232,8 +232,8 @@ void loadHallway(WorldSystem* world, RenderSystem *renderer, int previous_level,
     createTerrain(renderer, { 0, -500 }, { 1280, -100 });
 
     createBakedText("Try Level " + std::to_string(previous_level - 1) + " Again?", 1, { 100, 700 }, { 1, 1, 1 });
-    if (next_level == -2) {
-        createBakedText("Go to Demo Room", 1, { 950, 700 }, { 1, 1, 1 });
+    if (next_level == -1000) {
+        createBakedText("Go to Final Grade Room", 1, { 950, 700 }, { 1, 1, 1 });
     } else {
         createBakedText("Go to Level " + std::to_string(next_level + 501), 1, { 950, 700 }, { 1, 1, 1 });
     }
@@ -271,6 +271,13 @@ void loadFinalGradeRoom(WorldSystem* world, RenderSystem *renderer) {
     createTerrain(renderer, { -20, -100 }, { 0, 1000 });
     createTerrain(renderer, { 1280, -100 }, { 1300, 1000 });
 
+    createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), -1002, -1); 
+    createBakedText("Restart?", 1, { 135, 730 }, { 1, 1, 1 });
+
+    createLevelDoor(renderer, vec2(1050, 630), vec3(1.0f, 1.0f, 1.0f), -1001, -2);
+    createBakedText("Quit", 1, { 1020, 730 }, { 1, 1, 1 });
+
+
     createCloud(renderer, { 200, -200}, cloud_opacity);
     createCloud(renderer, { 450, -100}, cloud_opacity);
     createCloud(renderer, { 700, 150}, cloud_opacity);
@@ -281,8 +288,24 @@ void loadFinalGradeRoom(WorldSystem* world, RenderSystem *renderer) {
     createStar(renderer, { 700, 350 }, star_opacity);
     createStar(renderer, { 1000, -10 }, star_opacity);
 
+    createBakedText("Final Grade: " + std::to_string(world->total_score), 1.5f, { 480, 1100 }, { 1.0, 1.0, 1.0 });
+
     world->load_high_score();
     if (world->total_score > world->high_score) {
+
+        createBakedText("High Score!!", 1.0f, { 550, 1060 }, { 1.0, 0.0, 0.0 });
+
+        createParticleEmitter(renderer, { 350, -50 }, 5000, 1000, 100, true, true, 125, { 0, -10 }, { 1, 0, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 350, -50 }, 5000, 1000, 75, true, true, 100, { 0, -10 }, { 1, 1, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 350, -50 }, 5000, 1000, 50, true, true, 50, { 0, -10 }, { 1, 1, 1, 0.9 }, 1500, 3);
+
+        createParticleEmitter(renderer, { 750, 50 }, 5000, 1000, 100, true, true, 125, { 0, -10 }, { 1, 0, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 750, 50 }, 5000, 1000, 75, true, true, 100, { 0, -10 }, { 1, 1, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 750, 50 }, 5000, 1000, 50, true, true, 50, { 0, -10 }, { 1, 1, 1, 0.9 }, 1500, 3);
+
+        createParticleEmitter(renderer, { 250, 250 }, 5000, 1000, 100, true, true, 125, { 0, -10 }, { 1, 0, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 250, 250 }, 5000, 1000, 75, true, true, 100, { 0, -10 }, { 1, 1, 0, 0.9 }, 1000, 3);
+        createParticleEmitter(renderer, { 250, 250 }, 5000, 1000, 50, true, true, 50, { 0, -10 }, { 1, 1, 1, 0.9 }, 1500, 3);
 
         createParticleEmitter(renderer, { 1100, 400 }, 5000, 1000, 100, true, true, 125, { 0, -10 }, { 1, 0, 0, 0.9 }, 1000, 3);
         createParticleEmitter(renderer, { 1100, 400 }, 5000, 1000, 75, true, true, 100, { 0, -10 }, { 1, 1, 0, 0.9 }, 1000, 3);
@@ -291,5 +314,15 @@ void loadFinalGradeRoom(WorldSystem* world, RenderSystem *renderer) {
 
         world->high_score = world->total_score;
         world->save_high_score();
+    } else {
+        createBakedText("High Score: " + std::to_string(world->high_score), 1.0f, { 540, 1060 }, { 1.0, 1.0, 0.0 });
     }
+
+    int minutes = static_cast<int>(world->total_game_time_ms) / 60000;
+    int seconds = (static_cast<int>(world->total_game_time_ms) % 60000) / 1000;
+
+    std::string minutes_str = (minutes > 10) ? std::to_string(minutes) : "0" + std::to_string(minutes);
+    std::string seconds_str = (seconds > 10) ? std::to_string(seconds) : "0" + std::to_string(seconds);
+
+    createBakedText("Time: " + minutes_str + ":" + seconds_str, 1.5f, { 510, 1000 }, { 1.0, 1.0, 1.0 });
 }
