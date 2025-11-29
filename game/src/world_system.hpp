@@ -49,6 +49,11 @@ public:
 	float rainbow = 0.0f;
 	float fireworks = 0.0f;
     bool still_caged = true;
+
+	// Game completion timer
+	float total_game_time_ms = 0.0f;
+	bool timer_running = false;
+	
 private:
 	Entity pause_screen;
 	// Input callback functions

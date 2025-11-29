@@ -1061,7 +1061,7 @@ Entity createBlueSkyBackground(RenderSystem* renderer, float parallax, float dar
 	return entity;
 }
 
-Entity createCloud(RenderSystem* renderer, vec2 position) 
+Entity createCloud(RenderSystem* renderer, vec2 position)
 {
 	auto entity = Entity();
 
@@ -1073,16 +1073,26 @@ Entity createCloud(RenderSystem* renderer, vec2 position)
 	inspace.angle = 0.f;
 	inspace.scale = vec2({CLOUD_WIDTH, CLOUD_HEIGHT});
 
+	// Add Cloud component
+	registry.clouds.emplace(entity);
+
+	// Add color component (keep white for texture color)
+	registry.colors.emplace(entity, vec3(1.0f, 1.0f, 1.0f));
+
+	// Add opacity component (start fully visible - will be modified based on completion time)
+	Opacity& opacity = registry.opacities.emplace(entity);
+	opacity.alpha = 1.0f;
+
 	registry.renderRequests.insert(
 		entity,
 		{ TEXTURE_ASSET_ID::CLOUD,
-		 EFFECT_ASSET_ID::TEXTURED,
+		 EFFECT_ASSET_ID::ALPHA_TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE });
 
 	return entity;
 }
 
-Entity createStar(RenderSystem* renderer, vec2 position) 
+Entity createStar(RenderSystem* renderer, vec2 position)
 {
 	auto entity = Entity();
 
@@ -1094,10 +1104,20 @@ Entity createStar(RenderSystem* renderer, vec2 position)
 	inspace.angle = 0.f;
 	inspace.scale = vec2({STAR_WIDTH, STAR_HEIGHT});
 
+	// Add Star component
+	registry.stars.emplace(entity);
+
+	// Add color component (keep white for texture color)
+	registry.colors.emplace(entity, vec3(1.0f, 1.0f, 1.0f));
+
+	// Add opacity component (start invisible - will be modified based on completion time)
+	Opacity& opacity = registry.opacities.emplace(entity);
+	opacity.alpha = 0.0f;
+
 	registry.renderRequests.insert(
 		entity,
 		{ TEXTURE_ASSET_ID::STAR,
-		 EFFECT_ASSET_ID::TEXTURED,
+		 EFFECT_ASSET_ID::ALPHA_TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE });
 
 	return entity;

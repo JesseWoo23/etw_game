@@ -113,7 +113,8 @@ class RenderSystem {
 		shader_path("coloured"),
 		shader_path("textured"),
 		shader_path("water"),
-		shader_path("wall_texture")
+		shader_path("wall_texture"),
+		shader_path("alpha_textured")
     };
 
 	std::array<GLuint, geometry_count> vertex_buffers;

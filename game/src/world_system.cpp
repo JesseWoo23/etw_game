@@ -455,6 +455,11 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 	}
 
+	// Update game timer
+	if (timer_running && !isPaused) {
+		total_game_time_ms += elapsed_ms_since_last_update;
+	}
+
 	if (current_level == 0) {
 		tutorialText();
 	}
@@ -742,8 +747,12 @@ void WorldSystem::restart_game() {
 
     InSpace player_space = registry.inspaces.get(player);
     createCage(renderer, player_space.position);
-	//switch_level(-4); 
+	//switch_level(-4);
 	current_level = 0;
+
+	// Start the game timer
+	total_game_time_ms = 0.0f;
+	timer_running = true;
 
 	//createRocket(renderer, { 200,  700}, 600, 100, 50, 50);
 
@@ -956,7 +965,61 @@ void WorldSystem::switch_level(int level_number) {
 		}
 		case -1000: { // final grade room
 			playMusic(hallway);
+
+			// Stop the timer when entering final grade room
+			timer_running = false;
+
 			loadLevel(this, renderer, -1000, levels_path("final_grade_room.json"));
+
+			// Calculate time-based visual factor
+			// Fast completion: < 7 minutes (420000ms) -> bright day
+			// Slow completion: > 15 minutes (900000ms) -> dark night
+			float time_factor = 0.0f; // 0 = day, 1 = night
+
+			if (total_game_time_ms < 420000.0f) {
+				time_factor = 0.0f; // Very fast - full day
+			} else if (total_game_time_ms > 900000.0f) {
+				time_factor = 1.0f; // Very slow - full night
+			} else {
+				// Linear interpolation between 2 and 10 minutes
+				time_factor = (total_game_time_ms - 420000.0f) / (900000.0f - 420000.0f);
+			}
+
+			// Update background color based on time_factor
+			// Day: lighter blue (0.7, 0.8, 1.0)
+			// Night: darker blue (0.1, 0.1, 0.3)
+			for (Entity bg : registry.backgrounds.entities) {
+				if (registry.colors.has(bg)) {
+					vec3& bg_color = registry.colors.get(bg);
+					bg_color.r = 0.7f - (0.6f * time_factor); // 0.7 -> 0.1
+					bg_color.g = 0.8f - (0.7f * time_factor); // 0.8 -> 0.1
+					bg_color.b = 1.0f - (0.7f * time_factor);  // 1.0 -> 0.3
+				}
+			}
+
+			// Update cloud opacity - fade out as time increases
+			for (Entity cloud : registry.clouds.entities) {
+				if (registry.opacities.has(cloud)) {
+					Opacity& cloud_opacity = registry.opacities.get(cloud);
+					cloud_opacity.alpha = 1.0f - time_factor;
+				}
+			}
+
+			// Update star opacity - fade in as time increases
+			for (Entity star : registry.stars.entities) {
+				if (registry.opacities.has(star)) {
+					Opacity& star_opacity = registry.opacities.get(star);
+					star_opacity.alpha = (total_game_time_ms < 600000.f) ? 0.f : time_factor;
+				}
+			}
+
+			// Display completion time
+			int total_seconds = (int)(total_game_time_ms / 1000.0f);
+			int minutes = total_seconds / 60;
+			int seconds = total_seconds % 60;
+			std::string time_text = "Completion Time: " + std::to_string(minutes) + "m " + std::to_string(seconds) + "s";
+			createBakedText(time_text, 1.5f, vec2(300, 100), vec3(1.0f, 1.0f, 1.0f));
+
 			start = vec2(640, -100);
 			current_level = -1000;
 			break;
