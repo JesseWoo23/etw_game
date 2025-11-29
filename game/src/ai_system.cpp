@@ -140,15 +140,22 @@ void AISystem::shootPea(Entity e) {
 		Peashooter& ps = registry.peashooters.get(e);
 		if (ps.shoot_timer_ms > 0.f) { return; }
 		InSpace& psIs = registry.inspaces.get(e);
-
+		
 		Entity player = registry.players.entities[0];
 		InSpace& playerIs = registry.inspaces.get(player);
+		Aggro& a = registry.aggros.get(e);
 
 		vec2 toPlayer = playerIs.position - psIs.position;
 		vec2 shootDir = glm::normalize(toPlayer);
 		vec2 velocity = shootDir * 90.0f;
+		vec2 startPos;
 
-		vec2 startPos = psIs.position + shootDir * (abs(psIs.scale.x) * 2.f / sqrtf(3.f));
+		if (a.seeLeft) {
+			startPos = { psIs.position.x - 45, psIs.position.y - 5 };
+		}
+		else {
+			startPos = { psIs.position.x + 45, psIs.position.y - 5 };
+		}
 
 		createPea(this->renderer, startPos, velocity);
 
@@ -167,8 +174,8 @@ void AISystem::climbUp(Entity e) {
 
 	m.velocity = { 0, -60 };
 	s.state = SlimeState::CLIMBING_UP;
-	if (m.blockLeft) { s.wall_side = 1; is.angle = M_PI / 2; is.position.x -= is.scale.y / 2.f; }
-	if (m.blockRight) { s.wall_side = 2; is.angle = - M_PI / 2; is.position.x += is.scale.y / 2.f;}
+	if (m.blockLeft) { s.wall_side = 1; is.angle = M_PI / 2; is.position.x -= is.scale.y / 2.f - 10; }
+	if (m.blockRight) { s.wall_side = 2; is.angle = - M_PI / 2; is.position.x += is.scale.y / 2.f - 10;}
 }
 
 void AISystem::climbDown(Entity e) {

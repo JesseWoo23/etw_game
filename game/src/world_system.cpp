@@ -1111,10 +1111,16 @@ void WorldSystem::handle_collisions()
         if (registry.fireProj.has(entity_other)) {
             if (registry.crabs.has(entity) || registry.bats.has(entity) || registry.golems.has(entity) || registry.peashooters.has(entity)) {
                 Motion& motion_e = registry.motions.get(entity);
-                motion_e.stunned = 2000;
+                motion_e.stunned = 3000;
 				InSpace& fbSpace = registry.inspaces.get(entity_other);
 
 				createParticleEmitter(renderer, fbSpace.position, 100, 200, 300, true, true, 150, { 0, 0 }, { 1.f, 0.3f, 1.f, 1.f }, 350.0f, 4);
+
+				if (registry.peashooters.has(entity)) {
+					Animation& a = registry.animations.get(entity);
+					a.frames = { TEXTURE_ASSET_ID::PEASHOOTER_S_1, TEXTURE_ASSET_ID::PEASHOOTER_S_2 };
+					//a.frame_duration_ms = 250;
+				}
 
 				//std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
 				//std::uniform_real_distribution<float> speedDist(80.f, 200.f);

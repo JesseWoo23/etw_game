@@ -125,17 +125,25 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 	auto& motion_registry = registry.motions;
 	for(uint i = 0; i< motion_registry.size(); i++)
 	{
+		Entity entity = motion_registry.entities[i];
+
 		Motion& motion = motion_registry.components[i];
         if (motion.stunned != 0) {
             motion.stunned -= elapsed_ms;
-            if (motion.stunned < 0) {
+            if (motion.stunned <= 0) {
                 motion.stunned = 0.0;
+
+				if (registry.peashooters.has(entity)) {
+					Animation& a = registry.animations.get(entity);
+					a.frames = { TEXTURE_ASSET_ID::PEASHOOTER_1, TEXTURE_ASSET_ID::PEASHOOTER_2 };
+				}
+
             } else {
                 continue;
             }
             
         }
-		Entity entity = motion_registry.entities[i];
+
 
         if (registry.doors.has(entity) || registry.dias.has(entity)) { // special case for doors
             continue;

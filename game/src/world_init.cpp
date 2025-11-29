@@ -906,10 +906,10 @@ Entity createSlime(RenderSystem *renderer, vec2 position)
 	// Store a reference to the potentially re-used mesh object
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
-	auto& c = registry.colors.emplace(entity);
-	c.r = 0.0f;
-	c.g = 1.0f;
-	c.b = 0.0f;
+	//auto& c = registry.colors.emplace(entity);
+	//c.r = 0.0f;
+	//c.g = 1.0f;
+	//c.b = 0.0f;
 
 	// Initialize the position, scale, and physics components
 	auto& motion = registry.motions.emplace(entity);
@@ -954,10 +954,10 @@ Entity createPeashooter(RenderSystem *renderer, vec2 position)
 	// Store a reference to the potentially re-used mesh object
 	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
 	registry.meshPtrs.emplace(entity, &mesh);
-	auto& c = registry.colors.emplace(entity);
-	c.r = 0.0f;
-	c.g = 1.0f;
-	c.b = 0.0f;
+	//auto& c = registry.colors.emplace(entity);
+	//c.r = 0.0f;
+	//c.g = 1.0f;
+	//c.b = 0.0f;
 
 	// Initialize the position, scale, and physics components
 	auto& motion = registry.motions.emplace(entity);
