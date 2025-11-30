@@ -479,7 +479,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		tutorialText();
 	}
 
-	if (current_level == -1 || current_level == -3 || current_level == -4 || current_level == -5 || current_level == -1000) {
+	if (current_level == -1 || current_level == -3 || current_level == -4 || current_level == -5 || current_level == -6 || current_level == -1000) {
 		if (agrade) {
 
 			if (current_level != 1000 && registry.bakedtexts.has(gradeText)) {
