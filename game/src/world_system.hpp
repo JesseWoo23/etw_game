@@ -67,6 +67,7 @@ private:
 	void major_death(Entity entity);
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_move(vec2 pos);
+	void on_mouse_click(int button, int action, int mods);
     void stepDoors(float elapsed_ms_since_last_update);
     void stepRockets(float elapsed_ms_since_last_update);
 	void stepIframes(float elapsed_ms_since_last_update);
