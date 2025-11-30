@@ -781,13 +781,14 @@ void WorldSystem::restart_game() {
 	//player = createPlayer(renderer, vec2(100, -1250));
 	player = createPlayer(renderer, vec2(100, 700));
 
-	//loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 
     InSpace player_space = registry.inspaces.get(player);
-    //createCage(renderer, player_space.position);
+    createCage(renderer, player_space.position);
+	current_level = 0;
 
-	switch_level(6);
-	current_level = 6;
+	//switch_level(6);
+	//current_level = 6;
 
 	// Start the game timer
 	total_game_time_ms = 0.0f;
