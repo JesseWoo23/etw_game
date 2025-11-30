@@ -96,6 +96,9 @@ GLFWwindow *WorldSystem::create_window()
 	auto cursor_pos_redirect = [](GLFWwindow *wnd, double _0, double _1)
 	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_move({_0, _1}); };
 	glfwSetKeyCallback(window, key_redirect);
+	auto mouse_button_redirect = [](GLFWwindow *wnd, int _0, int _1, int _2)
+	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_click(_0, _1, _2); };
+	glfwSetMouseButtonCallback(window, mouse_button_redirect);
 	glfwSetCursorPosCallback(window, cursor_pos_redirect);
 
 	//////////////////////////////////////
@@ -1965,6 +1968,30 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 void WorldSystem::on_mouse_move(vec2 mouse_position)
 {
 	//  std::cout << registry.motions.get(player).velocity.y << std::endl;
+}
+
+void WorldSystem::on_mouse_click(int button, int action, int mods)
+{
+    // Only handle left mouse button clicks when paused
+    if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS && isPaused)
+    {
+        // Get current mouse position
+        double xpos, ypos;
+        glfwGetCursorPos(window, &xpos, &ypos);
+        
+        // Divide window into thirds horizontally
+        float left_third = 0;
+        float middle_third_x = window_width_px / 3.0f;
+        float right_third_x = (2.0f * window_width_px) / 3.0f;
+        float far_right = window_width_px;
+        
+        // Divide window into thirds vertically
+        // GLFW mouse Y=0 is at TOP of window, increases downward
+        float top = 0;
+        float top_third_y = window_height_px / 3.0f;
+        float middle_third_y = (2.0f * window_height_px) / 3.0f;
+        float bottom = window_height_px;
+	}
 }
 
 void WorldSystem::update_camera(float elapsed_ms_since_last_update)
