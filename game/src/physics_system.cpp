@@ -138,6 +138,16 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 					a.frames = { TEXTURE_ASSET_ID::PEASHOOTER_1, TEXTURE_ASSET_ID::PEASHOOTER_2 };
 				}
 
+				if (registry.aggros.has(entity) && registry.crabs.has(entity)) {
+					Animation& a = registry.animations.get(entity);
+					a.frames = { TEXTURE_ASSET_ID::ACRAB_1, TEXTURE_ASSET_ID::ACRAB_2 };
+				}
+
+				if (!registry.aggros.has(entity) && registry.crabs.has(entity)) {
+					Animation& a = registry.animations.get(entity);
+					a.frames = { TEXTURE_ASSET_ID::CRAB_1, TEXTURE_ASSET_ID::CRAB_2 };
+				}
+
             } else {
                 continue;
             }

@@ -144,8 +144,10 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_firework = Mix_LoadWAV(audio_path("fireworks.wav").c_str());
 	chunk_slime = Mix_LoadWAV(audio_path("slime.wav").c_str());
 	chunk_roar = Mix_LoadWAV(audio_path("epic-dragon-roar.wav").c_str());
+	chunk_cage = Mix_LoadWAV(audio_path("cage.wav").c_str());
 	Mix_VolumeChunk(chunk_firework, MIX_MAX_VOLUME / 4);
 	Mix_VolumeChunk(chunk_roar, MIX_MAX_VOLUME / 6);
+	Mix_VolumeChunk(chunk_cage, MIX_MAX_VOLUME / 2);
 
 	checkSound(chunk_coin1);
 	checkSound(chunk_coin2);
@@ -164,6 +166,7 @@ GLFWwindow *WorldSystem::create_window()
 	checkSound(chunk_firework);
 	checkSound(chunk_slime);
 	checkSound(chunk_roar);
+	checkSound(chunk_cage);
 	return window;
 }
 
@@ -197,7 +200,8 @@ enum SOUNDS {
     fireball,
 	firework,
 	slime,
-	roar
+	roar,
+	cage
 };
 
 void WorldSystem::playMusic(int id) {
@@ -260,6 +264,9 @@ void WorldSystem::playSound(int id) {
 	}
 	else if (id == roar) {
 		Mix_PlayChannel(-1, chunk_roar, 0);
+	}
+	else if (id == cage) {
+		Mix_PlayChannel(-1, chunk_cage, 0);
 	}
 }
 
@@ -1122,6 +1129,18 @@ void WorldSystem::handle_collisions()
 					//a.frame_duration_ms = 250;
 				}
 
+				if (registry.aggros.has(entity) && registry.crabs.has(entity)) {
+					Animation& a = registry.animations.get(entity);
+					a.frames = { TEXTURE_ASSET_ID::ACRAB_S_1, TEXTURE_ASSET_ID::ACRAB_S_2 };
+					//a.frame_duration_ms = 250;
+				}
+
+				if (!registry.aggros.has(entity) && registry.crabs.has(entity)) {
+					Animation& a = registry.animations.get(entity);
+					a.frames = { TEXTURE_ASSET_ID::CRAB_S_1, TEXTURE_ASSET_ID::CRAB_S_2 };
+					//a.frame_duration_ms = 250;
+				}
+
 				//std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
 				//std::uniform_real_distribution<float> speedDist(80.f, 200.f);
 
@@ -1481,8 +1500,10 @@ void WorldSystem::handle_collisions()
         for (Entity e : registry.dias.entities) {
             registry.remove_all_components_of(e);
         }
+		playSound(SOUNDS::cage);
     }
-   
+
+
     for (const auto& unpressed : pressed_buttons) {
         ButtonComponent& button = registry.buttons.get(unpressed.second);
         button.is_pressed = false;
