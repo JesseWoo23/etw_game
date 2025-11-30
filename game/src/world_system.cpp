@@ -1991,7 +1991,56 @@ void WorldSystem::on_mouse_click(int button, int action, int mods)
         float top_third_y = window_height_px / 3.0f;
         float middle_third_y = (2.0f * window_height_px) / 3.0f;
         float bottom = window_height_px;
-	}
+        
+        // Check which button was clicked
+        // Top-middle: Resume (O icon) - position 1 (lowest Y values, near top of screen)
+        if (xpos >= middle_third_x && xpos <= right_third_x && 
+            ypos >= top && ypos <= top_third_y)
+        {
+            // Resume game
+            isPaused = false;
+            registry.renderRequests.get(pause_screen).used_texture = TEXTURE_ASSET_ID::PAUSE2;
+            registry.texts.get(pause_text).content = "ESC";
+            std::cout << "Resume clicked\n";
+        }
+        // Middle-left: Restart (M icon) - position 2
+        else if (xpos >= left_third && xpos <= middle_third_x && 
+                 ypos >= top_third_y && ypos <= middle_third_y)
+        {
+            // Restart level
+            isPaused = false;
+            visited_levels.erase(current_level);
+            switch_level(current_level);
+            std::cout << "Restart clicked\n";
+        }
+        // Middle-middle: Music toggle (note icon) - position 3
+        else if (xpos >= middle_third_x && xpos <= right_third_x && 
+                 ypos >= top_third_y && ypos <= middle_third_y)
+        {
+            // Toggle music
+            isMuted = !isMuted;
+            if (isMuted)
+            {
+                setVolume(0);
+                std::cout << "Music: MUTED\n";
+            }
+            else
+            {
+                setVolume(32);
+                std::cout << "Music: UNMUTED\n";
+            }
+        }
+        // Middle-right: Quit (X icon) - position 4
+        else if (xpos >= right_third_x && xpos <= far_right && 
+                 ypos >= top_third_y && ypos <= middle_third_y)
+        {
+            // Quit game
+            high_score = 0;
+            save_high_score();
+            glfwSetWindowShouldClose(window, GLFW_TRUE);
+            std::cout << "Quit clicked\n";
+        }
+    }
 }
 
 void WorldSystem::update_camera(float elapsed_ms_since_last_update)
