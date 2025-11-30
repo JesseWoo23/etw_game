@@ -781,13 +781,13 @@ void WorldSystem::restart_game() {
 	//player = createPlayer(renderer, vec2(100, -1250));
 	player = createPlayer(renderer, vec2(100, 700));
 
-	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+	//loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 
     InSpace player_space = registry.inspaces.get(player);
-    createCage(renderer, player_space.position);
+    //createCage(renderer, player_space.position);
 
-	//switch_level(5);
-	//current_level = 5;
+	switch_level(6);
+	current_level = 6;
 
 	// Start the game timer
 	total_game_time_ms = 0.0f;
@@ -859,6 +859,7 @@ void WorldSystem::switch_level(int level_number) {
 	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
 	visited_levels.insert(level_number);
     InSpace& player_space = registry.inspaces.get(player);
+
 	switch (level_number) {
 		case 1:
             createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
@@ -937,7 +938,7 @@ void WorldSystem::switch_level(int level_number) {
 			score = 0;
 			
 			loadLevel(this, renderer, 3, levels_path("level_3.json"));
-			createDeathPit(renderer, pit_y, -35);
+			createDeathPit(renderer, pit_y, -32);
 			start = vec2(640, -2400);
 			Text& text = registry.texts.get(score_text);
 			text.content = "Score: " + std::to_string(score);
@@ -949,11 +950,26 @@ void WorldSystem::switch_level(int level_number) {
 			coins = 0;
 			score = 0;
 			loadLevel(this, renderer, 4, levels_path("level_4.json"));
-			createDeathPit(renderer, pit_y, -20);
+			createDeathPit(renderer, pit_y, -18);
 			start = vec2(640, -2400);
 			Text& text = registry.texts.get(score_text);
 			text.content = "Score: " + std::to_string(score);
 			current_level = 5;
+			break;
+		}
+		case 6: {
+			playMusic(level);
+			coins = 0;
+			score = 0;
+			loadLevel(this, renderer, 5, levels_path("level_5.json"));
+			createDeathPit(renderer, pit_y, -20);
+			start = vec2(640, -2400);
+			//registry.inspaces.get(player).position = {100, 300};
+			//registry.inspaces.get(player).position = {675, -300};
+			//registry.inspaces.get(player).position = {825, -1725};
+			Text& text = registry.texts.get(score_text);
+			text.content = "Score: " + std::to_string(score);
+			current_level = 6;
 			break;
 		}
 		case 0:
@@ -1005,8 +1021,15 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			start = vec2(640, -100);
 			current_level = -5;
-			//loadHallway(this, renderer, 5, 6);
-			loadHallway(this, renderer, 5, -1000); // TO FINAL GRADE ROOM
+			loadHallway(this, renderer, 5, 6);
+			//loadHallway(this, renderer, 5, -1000); // TO FINAL GRADE ROOM
+			break;
+		}
+		case -6: { // level 5 to final grade room hallway
+			playMusic(hallway);
+			start = vec2(640, -100);
+			current_level = -6;
+			loadHallway(this, renderer, 6, -1000);
 			break;
 		}
 		case -500: { // tutorial hall 1
@@ -1281,8 +1304,11 @@ void WorldSystem::handle_collisions()
 				player.moving_platform = &registry.motions.get(entity);
 			}
 			else {
-				//std::cout << "hit" << std::endl;
-				minor_death(entity_other);
+                Motion& motion_e = registry.motions.get(entity);
+                if (motion_e.stunned == 0) {
+                    minor_death(entity_other);
+                }
+				
 			}
 		}
 

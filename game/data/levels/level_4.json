@@ -365,8 +365,8 @@
     },
     {
         "Terrain": {
-            "upLeft": [800, -1125],
-            "bottomRight": [1000, -1250]
+            "upLeft": [800, -1250],
+            "bottomRight": [1000, -1125]
         }
     },
     {
@@ -609,5 +609,69 @@
         "Coin": {
             "position": [1170, 720]
         }
-    }
+    },
+	{
+		"Checkpoint": {
+			"upLeft": [ 50, 500 ],
+			"bottomRight": [ 400, 800 ],
+			"respawn_point": [ 100, 780 ],
+			"id": 1
+		}
+	},
+	{
+		"Checkpoint": {
+			"upLeft": [ 1100, 500 ],
+			"bottomRight": [ 1200, 630 ],
+			"respawn_point": [ 1150, 600 ],
+			"id": 2
+		}
+	},
+	{
+		"Checkpoint": {
+			"upLeft": [ 450, -50 ],
+			"bottomRight": [ 500, 100 ],
+			"respawn_point": [ 500, 70 ],
+			"id": 3
+		}
+	},
+	{
+		"Checkpoint": {
+			"upLeft": [ 150, -300 ],
+			"bottomRight": [ 200, -150 ],
+			"respawn_point": [ 170, -200 ],
+			"id": 4
+		}
+	},
+	{
+		"Checkpoint": {
+			"upLeft": [ 900, -800 ],
+			"bottomRight": [ 1000, -500 ],
+			"respawn_point": [ 950, -530 ],
+			"id": 5
+		}
+	},
+	{
+		"Checkpoint": {
+			"upLeft": [ 400, -1240 ],
+			"bottomRight": [ 500, -900 ],
+			"respawn_point": [ 500, -930 ],
+			"id": 6
+		}
+	},
+	{
+		"Checkpoint": {
+			"upLeft": [ 200, -1250 ],
+			"bottomRight": [ 800, -1225 ],
+			"respawn_point": [ 500, -1380 ],
+			"id": 7
+		}
+	},
+	{
+		"Checkpoint": {
+			"upLeft": [ 500, -1650 ],
+			"bottomRight": [ 600, -1500 ],
+			"respawn_point": [ 250, -1830 ],
+			"id": 8
+		}
+	}
 ]

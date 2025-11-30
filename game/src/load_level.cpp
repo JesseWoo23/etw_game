@@ -233,7 +233,7 @@ void loadHallway(WorldSystem* world, RenderSystem *renderer, int previous_level,
 
     createBakedText("Try Level " + std::to_string(previous_level - 1) + " Again?", 1, { 100, 700 }, { 1, 1, 1 });
     if (next_level == -1000) {
-        createBakedText("Go to Final Grade Room", 1, { 950, 700 }, { 1, 1, 1 });
+        createBakedText("Escape", 1, { 950, 700 }, { 1, 1, 1 });
     } else {
         if (next_level < -10){
             createBakedText("Go to Level " + std::to_string(next_level + 501), 1, { 950, 700 }, { 1, 1, 1 });
@@ -257,14 +257,18 @@ void loadFinalGradeRoom(WorldSystem* world, RenderSystem *renderer) {
         time_factor = (world->total_game_time_ms - 420000.0f) / (900000.0f - 420000.0f);
     }
 
+    float r = 0.7f - (0.6f * time_factor); 
+	float g = 0.8f - (0.7f * time_factor);
+	float b = 1.0f - (0.7f * time_factor);
+
     // Day: lighter blue (0.7, 0.8, 1.0)
     // Night: darker blue (0.1, 0.1, 0.3)
 	for (Entity bg : registry.backgrounds.entities) {
 		if (registry.colors.has(bg)) {
 			vec3& bg_color = registry.colors.get(bg);
-			bg_color.r = 0.7f - (0.6f * time_factor); 
-			bg_color.g = 0.8f - (0.7f * time_factor);
-			bg_color.b = 1.0f - (0.7f * time_factor);
+			bg_color.r = r;
+			bg_color.g = g;
+			bg_color.b = b;
 		}
 	}
 
@@ -272,8 +276,9 @@ void loadFinalGradeRoom(WorldSystem* world, RenderSystem *renderer) {
     float star_opacity = (world->total_game_time_ms < 700000.f) ? 0.f : time_factor;
 
     createTerrain(renderer, { 0, 670}, { 1280, 1080 });
-    createTerrain(renderer, { -20, -100 }, { 0, 1000 });
-    createTerrain(renderer, { 1280, -100 }, { 1300, 1000 });
+    createTerrain(renderer, { -20, -500 }, { 0, 1000 });
+    createTerrain(renderer, { 1280, -500 }, { 1300, 1000 });
+    createBlueSkyTerrain(renderer, { -20, -520 }, { 1300, -500 }, { r, g, b });
 
     createLevelDoor(renderer, vec2(200, 630), vec3(1.0f, 1.0f, 1.0f), -1002, -1); 
     createBakedText("Restart?", 1, { 135, 730 }, { 1, 1, 1 });

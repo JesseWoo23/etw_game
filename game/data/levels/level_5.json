@@ -1,0 +1,614 @@
+[
+    {
+        "Terrain": {
+            "upLeft": [0, 800],
+            "bottomRight": [1280, 2000]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [0, -4000],
+            "bottomRight": [50, 800]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1230, -4000],
+            "bottomRight": [1280, 800]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [50, 650],
+            "bottomRight": [200, 675]
+        }
+    },
+    {
+        "LevelDoor": {
+            "position": [125, 610],
+            "color": [0, 1, 1],
+            "next_level": -5,
+            "door_id": 4
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [50, 800],
+            "bottomRight": [1000, 825]
+        }
+    },
+    {
+        "Rocket": {
+            "start": [375, 650],
+            "end": 500,
+            "acceleration": 85,
+            "up_speed": 250,
+            "down_speed": 35
+        }
+    },
+    {
+        "Rocket": {
+            "start": [625, 650],
+            "end": 500,
+            "acceleration": 85,
+            "up_speed": 250,
+            "down_speed": 35
+        }
+    },
+    {
+        "Rocket": {
+            "start": [875, 650],
+            "end": 500,
+            "acceleration": 85,
+            "up_speed": 250,
+            "down_speed": 35
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [1000, 500],
+            "bottomRight": [1050, 800]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1050, 550],
+            "bottomRight": [1230, 800]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [50, 375],
+            "bottomRight": [800, 425]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [50, 400],
+            "bottomRight": [750, 425]
+        }
+    },
+    {
+        "Item": {
+            "position": [1150, 300],
+            "type": "JUMPER"
+        }
+    },
+    {
+        "Coin": {
+            "position": [1195, 300]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1095, 300]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1145, 250]
+        }
+    },
+    {
+        "Coin": {
+            "position": [1145, 350]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [200, 175],
+            "bottomRight": [1230, 200]
+        }
+    },
+    {
+        "Rocket": {
+            "start": [75, 330],
+            "end": -150,
+            "acceleration": 65,
+            "up_speed": 200,
+            "down_speed": 100
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [425, 25],
+            "bottomRight": [1125, 50]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [575, -125],
+            "bottomRight": [1000, -100]
+        }
+    },
+    {
+        "Rocket": {
+            "start": [625, -180],
+            "end": -400,
+            "acceleration": 65,
+            "up_speed": 200,
+            "down_speed": 100
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1100, -100],
+            "bottomRight": [1125, 25]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1000, -225],
+            "bottomRight": [1230, -200]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [425, -100],
+            "bottomRight": [450, 25]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [400, -250],
+            "bottomRight": [575, -225]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [300, -125],
+            "bottomRight": [450, -100]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [200, 0],
+            "bottomRight": [325, 175]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [300, -375],
+            "bottomRight": [475, -350]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [475, -500],
+            "bottomRight": [600, -475]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [575, -475],
+            "bottomRight": [600, -125]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [300, -350],
+            "bottomRight": [325, -125]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [375, -625],
+            "bottomRight": [400, -375]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [200, -500],
+            "bottomRight": [225, 0]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [225, -500],
+            "bottomRight": [275, -475]
+        }
+    },
+    {
+        "Gate": {
+            "upLeft": [600, -450],
+            "bottomRight": [750, -400],
+            "key_id": 50,
+            "color": [0.84, 0, 0.84]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [750, -475],
+            "bottomRight": [775, -250]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [750, -500],
+            "bottomRight": [1125, -475]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft":   [1100, -475],
+            "bottomRight": [1125, -350]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [775, -275],
+            "bottomRight": [900, -250]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [975, -350],
+            "bottomRight": [1000, -125]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [850, -375],
+            "bottomRight": [1000, -350]
+        }
+    },
+    {
+        "Key": {
+            "position": [675, -250],
+            "id": 50,
+            "color": [0.84, 0, 0.84]
+        }
+    },
+    {
+        "Item": {
+            "position": [675, -300],
+            "type": "JUMPER"
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [775, -800],
+            "bottomRight": [1230, -625]
+        }
+    },
+    {
+        "Key": {
+            "position": [675, -750],
+            "id": 60,
+            "color": [0.84, 0.2, 0.2]
+        }
+    },
+    {
+        "Gate": {
+            "upLeft": [600, -850],
+            "bottomRight": [750, -800],
+            "key_id": 60,
+            "color": [0.84, 0.2, 0.2]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [750, -775],
+            "bottomRight": [775, -650]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [50, -800],
+            "bottomRight": [575, -625]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [575, -775],
+            "bottomRight": [600, -650]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [50, -975],
+            "bottomRight": [600, -775]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [750, -850],
+            "bottomRight": [1230, -775]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [600, -1050],
+            "bottomRight": [750, -975]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [750, -1775],
+            "bottomRight": [775, -1000]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [750, -1000],
+            "bottomRight": [1100, -975]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [850, -1100],
+            "bottomRight": [975, -1075]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [850, -1125],
+            "bottomRight": [875, -1100]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [950, -1125],
+            "bottomRight": [975, -1100]
+        }
+    },
+    {
+        "Slime": {
+            "position": [900, -1130]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1125, -875],
+            "bottomRight": [1150, -850]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1205, -950],
+            "bottomRight": [1230, -925]
+        }
+    },
+    {
+        "Slime": {
+            "position": [1185, -900]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [1100, -1300],
+            "bottomRight": [1230, -1275]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [775, -1025],
+            "bottomRight": [1050, -1000]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [850, -1500],
+            "bottomRight": [1050, -1475]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [1230, -1800],
+            "bottomRight": [1250, -1600]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [750, -1800],
+            "bottomRight": [1000, -1775]
+        }
+    },
+    {
+        "Item": {
+            "position": [825, -1725],
+            "type": "JUMPER"
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [200, -2000],
+            "bottomRight": [225, -1100]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [550, -1800],
+            "bottomRight": [650, -1700]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [350, -1650],
+            "bottomRight": [450, -1550]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [225, -1400],
+            "bottomRight": [275, -1300]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [500, -1300],
+            "bottomRight": [600, -1200]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [600, -1075],
+            "bottomRight": [750, -1050]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [450, -1000],
+            "bottomRight": [600, -975]
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [225, -1125],
+            "bottomRight": [350, -1100]
+        }
+    },
+    {
+        "KillerBrick": {
+            "upLeft": [600, -1500],
+            "bottomRight": [700, -1400]
+        }
+    },
+    {
+        "Coin": {
+            "position": [260, -1160]
+        }
+    },
+    {
+        "Coin": {
+            "position": [310, -1160]
+        }
+    },
+    {
+        "Coin": {
+            "position": [260, -1210]
+        }
+    },
+    {
+        "Coin": {
+            "position": [310, -1210]
+        }
+    },
+    {
+        "Coin": {
+            "position": [260, -1260]
+        }
+    },
+    {
+        "Coin": {
+            "position": [310, -1260]
+        }
+    },
+    {
+        "LevelDoor": {
+            "position": [125, -1940],
+            "color": [1, 1, 1],
+            "next_level": -6,
+            "door_id": 8
+        }
+    },
+    {
+        "Item": {
+            "position": [125, -1125],
+            "type": "JUMPER"
+        }
+    },
+    {
+        "Coin": {
+            "position": [120, -1175]
+        }
+    },
+    {
+        "Item": {
+            "position": [125, -1225],
+            "type": "JUMPER"
+        }
+    },
+    {
+        "Coin": {
+            "position": [120, -1275]
+        }
+    },
+    {
+        "Item": {
+            "position": [125, -1325],
+            "type": "JUMPER"
+        }
+    },
+    {
+        "Coin": {
+            "position": [120, -1375]
+        }
+    },
+    {
+        "Item": {
+            "position": [125, -1425],
+            "type": "JUMPER"
+        }
+    },
+    {
+        "Coin": {
+            "position": [120, -1475]
+        }
+    },
+    {
+        "Item": {
+            "position": [125, -1525],
+            "type": "JUMPER"
+        }
+    },
+    {
+        "Coin": {
+            "position": [120, -1575]
+        }
+    },
+    {
+        "Item": {
+            "position": [125, -1625],
+            "type": "JUMPER"
+        }
+    },
+    {
+        "Coin": {
+            "position": [120, -1675]
+        }
+    },
+    {
+        "Item": {
+            "position": [125, -1725],
+            "type": "JUMPER"
+        }
+    },
+    {
+        "Coin": {
+            "position": [120, -1775]
+        }
+    },
+    {
+        "Item": {
+            "position": [675, -30],
+            "type": "HOURGLASS"
+        }
+    },
+    {
+        "Terrain": {
+            "upLeft": [50, -2800],
+            "bottomRight": [1230, -2000]
+        }
+    }
+]

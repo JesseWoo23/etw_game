@@ -65,3 +65,4 @@ Entity createCheckpoint(RenderSystem* renderer, vec2 ul, vec2 br, vec2 respawn_p
 Entity createBlueSkyBackground(RenderSystem* renderer, float parallax, float darken, float height, float width);
 Entity createCloud(RenderSystem* renderer, vec2 position, float alpha);
 Entity createStar(RenderSystem* renderer, vec2 position, float alpha);
+Entity createBlueSkyTerrain(RenderSystem* renderer, vec2 ul, vec2 br, vec3 color);
