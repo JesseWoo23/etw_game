@@ -118,6 +118,12 @@ private:
 	Mix_Music* calm_music;
 	Mix_Music* level_music;
 
+	Mix_Chunk* tutorial_main;
+
+	Mix_Chunk* level_1_main;
+	Mix_Chunk* level_1_drum_main;
+	Mix_Chunk* level_1_drum_secondary;
+
 	// sound references
 	Mix_Chunk* chunk_coin1;
 	Mix_Chunk* chunk_coin2;
