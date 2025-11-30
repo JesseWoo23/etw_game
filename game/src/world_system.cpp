@@ -1064,6 +1064,9 @@ void WorldSystem::switch_level(int level_number) {
 			score = 0;
 			loadLevel(this, renderer, -498, levels_path("tutorial_hall_4.json"));
 			start = vec2(640, -100);
+
+			//createBat(renderer, { 600, 500 }, { 800, 500 }, { 700, 600 });
+
 			current_level = -497;
 			break;
 		}
@@ -1162,6 +1165,12 @@ void WorldSystem::handle_collisions()
 				if (!registry.aggros.has(entity) && registry.crabs.has(entity)) {
 					Animation& a = registry.animations.get(entity);
 					a.frames = { TEXTURE_ASSET_ID::CRAB_S_1, TEXTURE_ASSET_ID::CRAB_S_2 };
+					//a.frame_duration_ms = 250;
+				}
+
+				if (registry.bats.has(entity)) {
+					Animation& a = registry.animations.get(entity);
+					a.frames = { TEXTURE_ASSET_ID::BAT_S_1, TEXTURE_ASSET_ID::BAT_S_2 };
 					//a.frame_duration_ms = 250;
 				}
 

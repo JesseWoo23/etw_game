@@ -92,7 +92,9 @@ enum class TEXTURE_ASSET_ID
 	ACRAB_S_2 = 59,
 	CRAB_S_1 = 60,
 	CRAB_S_2 = 61,
-	TEXTURE_COUNT = CRAB_S_2 + 1,
+	BAT_S_1 = 62,
+	BAT_S_2 = 63,
+	TEXTURE_COUNT = BAT_S_2 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
