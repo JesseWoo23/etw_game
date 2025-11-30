@@ -829,7 +829,7 @@ void WorldSystem::switch_level(int level_number) {
 
 	registry.list_all_components();
 	checkpoint_id = 0;
-    still_caged = true;
+    //still_caged = true;
 	//Player
 	/* createBackground(renderer);
 
