@@ -108,7 +108,13 @@ class RenderSystem {
         textures_path("dialogue.png"),
 		textures_path("blue_sky.png"),
 		textures_path("cloud.png"),
-		textures_path("star.png")
+		textures_path("star.png"),
+		textures_path("peashooter_stun1.png"),
+		textures_path("peashooter_stun2.png"),
+		textures_path("acrab_stun1.png"),
+		textures_path("acrab_stun2.png"),
+		textures_path("crab_stun1.png"),
+		textures_path("crab_stun2.png"),
 	};
 
 	std::array<GLuint, effect_count> effects;

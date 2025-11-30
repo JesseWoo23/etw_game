@@ -144,8 +144,10 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_firework = Mix_LoadWAV(audio_path("fireworks.wav").c_str());
 	chunk_slime = Mix_LoadWAV(audio_path("slime.wav").c_str());
 	chunk_roar = Mix_LoadWAV(audio_path("epic-dragon-roar.wav").c_str());
+	chunk_cage = Mix_LoadWAV(audio_path("cage.wav").c_str());
 	Mix_VolumeChunk(chunk_firework, MIX_MAX_VOLUME / 4);
 	Mix_VolumeChunk(chunk_roar, MIX_MAX_VOLUME / 6);
+	Mix_VolumeChunk(chunk_cage, MIX_MAX_VOLUME / 2);
 
 	checkSound(chunk_coin1);
 	checkSound(chunk_coin2);
@@ -164,6 +166,7 @@ GLFWwindow *WorldSystem::create_window()
 	checkSound(chunk_firework);
 	checkSound(chunk_slime);
 	checkSound(chunk_roar);
+	checkSound(chunk_cage);
 	return window;
 }
 
@@ -197,7 +200,8 @@ enum SOUNDS {
     fireball,
 	firework,
 	slime,
-	roar
+	roar,
+	cage
 };
 
 void WorldSystem::playMusic(int id) {
@@ -260,6 +264,9 @@ void WorldSystem::playSound(int id) {
 	}
 	else if (id == roar) {
 		Mix_PlayChannel(-1, chunk_roar, 0);
+	}
+	else if (id == cage) {
+		Mix_PlayChannel(-1, chunk_cage, 0);
 	}
 }
 
@@ -472,18 +479,21 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		tutorialText();
 	}
 
-	if (current_level == -1 || current_level == -3 || current_level == -4) {
+	if (current_level == -1 || current_level == -3 || current_level == -4 || current_level == -5 || current_level == -1000) {
 		if (agrade) {
-			auto& text = registry.bakedtexts.get(gradeText);
-			
-			rainbow += 0.02f;
-			if (rainbow > 6.283f) {
-				rainbow -= 6.283f;
-			}
 
-			text.color.x = 0.5f + 0.5f * sin(rainbow + 0.0f);     
-			text.color.y = 0.5f + 0.5f * sin(rainbow + 2.094f);  
-			text.color.z = 0.5f + 0.5f * sin(rainbow + 4.188f);
+			if (current_level != 1000 && registry.bakedtexts.has(gradeText)) {
+				auto& text = registry.bakedtexts.get(gradeText);
+
+				rainbow += 0.02f;
+				if (rainbow > 6.283f) {
+					rainbow -= 6.283f;
+				}
+
+				text.color.x = 0.5f + 0.5f * sin(rainbow + 0.0f);
+				text.color.y = 0.5f + 0.5f * sin(rainbow + 2.094f);
+				text.color.z = 0.5f + 0.5f * sin(rainbow + 4.188f);
+			}
 
 			if (fireworks > 100) {
 				playSound(SOUNDS::firework);
@@ -842,6 +852,8 @@ void WorldSystem::switch_level(int level_number) {
 	pause_screen = createPauseScreen(renderer,
 			vec2(window_width_px / 2, window_height_px / 2));
 
+	agrade = false;
+
 	// Check if this is the first visit to this level
 	vec2 start, target;
 	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
@@ -1002,7 +1014,7 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			start = vec2(640, -100);
 			current_level = -4;
-			loadHallway(this, renderer, 4, 5); 
+			loadHallway(this, renderer, 4, -497); 
 			break;
 		}
 		case -5: { // level 4 to 5 hallway
@@ -1043,6 +1055,15 @@ void WorldSystem::switch_level(int level_number) {
 			loadLevel(this, renderer, -498, levels_path("tutorial_hall_3.json"));
 			start = vec2(640, -100);
 			current_level = -498;
+			break;
+		}
+		case -497: { // tutorial hall 4
+			playMusic(hallway);
+			total_score += score;
+			score = 0;
+			loadLevel(this, renderer, -498, levels_path("tutorial_hall_4.json"));
+			start = vec2(640, -100);
+			current_level = -497;
 			break;
 		}
 		case -1000: { // final grade room
@@ -1120,10 +1141,28 @@ void WorldSystem::handle_collisions()
         if (registry.fireProj.has(entity_other)) {
             if (registry.crabs.has(entity) || registry.bats.has(entity) || registry.golems.has(entity) || registry.peashooters.has(entity)) {
                 Motion& motion_e = registry.motions.get(entity);
-                motion_e.stunned = 2000;
+                motion_e.stunned = 3000;
 				InSpace& fbSpace = registry.inspaces.get(entity_other);
 
 				createParticleEmitter(renderer, fbSpace.position, 100, 200, 300, true, true, 150, { 0, 0 }, { 1.f, 0.3f, 1.f, 1.f }, 350.0f, 4);
+
+				if (registry.peashooters.has(entity)) {
+					Animation& a = registry.animations.get(entity);
+					a.frames = { TEXTURE_ASSET_ID::PEASHOOTER_S_1, TEXTURE_ASSET_ID::PEASHOOTER_S_2 };
+					//a.frame_duration_ms = 250;
+				}
+
+				if (registry.aggros.has(entity) && registry.crabs.has(entity)) {
+					Animation& a = registry.animations.get(entity);
+					a.frames = { TEXTURE_ASSET_ID::ACRAB_S_1, TEXTURE_ASSET_ID::ACRAB_S_2 };
+					//a.frame_duration_ms = 250;
+				}
+
+				if (!registry.aggros.has(entity) && registry.crabs.has(entity)) {
+					Animation& a = registry.animations.get(entity);
+					a.frames = { TEXTURE_ASSET_ID::CRAB_S_1, TEXTURE_ASSET_ID::CRAB_S_2 };
+					//a.frame_duration_ms = 250;
+				}
 
 				//std::uniform_real_distribution<float> angleDist(0.f, 2.f * 3.14159f);
 				//std::uniform_real_distribution<float> speedDist(80.f, 200.f);
@@ -1487,8 +1526,10 @@ void WorldSystem::handle_collisions()
         for (Entity e : registry.dias.entities) {
             registry.remove_all_components_of(e);
         }
+		playSound(SOUNDS::cage);
     }
-   
+
+
     for (const auto& unpressed : pressed_buttons) {
         ButtonComponent& button = registry.buttons.get(unpressed.second);
         button.is_pressed = false;

@@ -434,9 +434,21 @@ void RenderSystem::draw()
 
 	mat3 projection_2D = createProjectionMatrix();
 	// Draw all textured meshes that have a position and size component
+
+	for (Entity e : registry.backgrounds.entities) {
+		if (registry.renderRequests.has(e)) {
+			drawTexturedMesh(e, projection_2D);
+		}
+	}
+	for (Entity e : registry.levelDoors.entities) {
+		if (registry.renderRequests.has(e)) {
+			drawTexturedMesh(e, projection_2D);
+		}
+	}
 	for (Entity entity : registry.renderRequests.entities)
 	{
-		if (registry.cages.has(entity) || registry.players.has(entity) || registry.deathPits.has(entity) || registry.pauseScreens.has(entity)) {
+		if (registry.cages.has(entity) || registry.players.has(entity) || registry.deathPits.has(entity) || registry.pauseScreens.has(entity)
+			|| registry.levelDoors.has(entity) || registry.backgrounds.has(entity)) {
 			continue;
 		}
 		// if (!registry.motions.has(entity))
