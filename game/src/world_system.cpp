@@ -847,6 +847,7 @@ void WorldSystem::switch_level(int level_number) {
 	bool is_first_visit = (visited_levels.find(level_number) == visited_levels.end());
 	visited_levels.insert(level_number);
     InSpace& player_space = registry.inspaces.get(player);
+
 	switch (level_number) {
 		case 1:
             createTerrain(renderer, { 0, 670 }, { 1280, 1000 });
@@ -1264,8 +1265,11 @@ void WorldSystem::handle_collisions()
 				player.moving_platform = &registry.motions.get(entity);
 			}
 			else {
-				//std::cout << "hit" << std::endl;
-				minor_death(entity_other);
+                Motion& motion_e = registry.motions.get(entity);
+                if (motion_e.stunned == 0) {
+                    minor_death(entity_other);
+                }
+				
 			}
 		}
 
