@@ -17,6 +17,8 @@ bool isPaused = false;
 bool showFPS = false;
 bool isMuted = false;
 const float CAMERA_OFFSET = (window_height_px / 8);
+const int MAX_VOLUME = 16;
+const int MAX_VOLUME_DRUMTWO = 32;
 
 // create the underwater world
 WorldSystem::WorldSystem()
@@ -100,6 +102,7 @@ GLFWwindow *WorldSystem::create_window()
 
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
+	Mix_AllocateChannels(64);
 	if (SDL_Init(SDL_INIT_AUDIO) < 0)
 	{
 		fprintf(stderr, "Failed to initialize SDL Audio");
@@ -127,6 +130,16 @@ GLFWwindow *WorldSystem::create_window()
 		return nullptr;
 	}
 
+	tutorial_main = Mix_LoadWAV(audio_path("tutorial_main.wav").c_str());
+	level_1_main = Mix_LoadWAV(audio_path("level_1_main.wav").c_str());
+	level_1_drum_main = Mix_LoadWAV(audio_path("level_1_drum_main.wav").c_str());
+	level_1_drum_secondary = Mix_LoadWAV(audio_path("level_1_drum_secondary.wav").c_str());
+
+	checkSound(tutorial_main);
+	checkSound(level_1_main);
+	checkSound(level_1_drum_main);
+	checkSound(level_1_drum_secondary);
+	
 	chunk_coin1 = Mix_LoadWAV(audio_path("coin1.wav").c_str());
 	chunk_coin2 = Mix_LoadWAV(audio_path("coin2.wav").c_str());
 	chunk_coin3 = Mix_LoadWAV(audio_path("coin3.wav").c_str());
@@ -182,6 +195,14 @@ enum MUSIC {
 	level
 };
 
+static constexpr int MUSIC_CHANNEL_MAIN = 28;
+static constexpr int MUSIC_CHANNEL_DRUMONE = 29;
+static constexpr int MUSIC_CHANNEL_DRUMTWO = 30;
+
+static constexpr float DRUM1_FADE_DISTANCE = 600.0f;
+static constexpr float DRUM2_FADE_DISTANCE = 600.0f;
+static constexpr float DRUM1_MIN_VOLUME_FACTOR = 0.5f;
+
 // TODO: increment coin sound for cool effect
 enum SOUNDS {
 	coin1,
@@ -205,11 +226,33 @@ enum SOUNDS {
 };
 
 void WorldSystem::playMusic(int id) {
+	Mix_AllocateChannels(std::max(MUSIC_CHANNEL_DRUMTWO+1, Mix_AllocateChannels(-1)));
+	Mix_HaltMusic();
+	Mix_HaltChannel(MUSIC_CHANNEL_MAIN);
+	Mix_HaltChannel(MUSIC_CHANNEL_DRUMONE);
+	Mix_HaltChannel(MUSIC_CHANNEL_DRUMTWO);
+
+	Mix_Volume(MUSIC_CHANNEL_MAIN, MAX_VOLUME);
+	Mix_Volume(MUSIC_CHANNEL_DRUMONE, MAX_VOLUME);
+	Mix_Volume(MUSIC_CHANNEL_DRUMTWO, MAX_VOLUME);
+
 	if (id == hallway) {
-		Mix_PlayMusic(calm_music, -1);
+		if (tutorial_main) {
+			Mix_PlayChannel(MUSIC_CHANNEL_MAIN, tutorial_main, -1);
+		}
+		else {
+			Mix_PlayMusic(calm_music, -1);
+		}
 	}
 	else if (id == level) {
-		Mix_PlayMusic(level_music, -1);
+		if (level_1_main && level_1_drum_main && level_1_drum_secondary) {
+			Mix_PlayChannel(MUSIC_CHANNEL_MAIN, level_1_main, -1);
+			Mix_PlayChannel(MUSIC_CHANNEL_DRUMONE, level_1_drum_main, -1);
+			Mix_PlayChannel(MUSIC_CHANNEL_DRUMTWO, level_1_drum_secondary, -1);
+		}
+		else {
+			Mix_PlayMusic(level_music, -1);
+		}
 	}
 }
 
@@ -273,6 +316,39 @@ void WorldSystem::playSound(int id) {
 // Volume from 0-128
 void setVolume(int volume) {
 	Mix_VolumeMusic(volume);
+	Mix_Volume(MUSIC_CHANNEL_MAIN, volume);
+	Mix_Volume(MUSIC_CHANNEL_DRUMONE, volume);
+	Mix_Volume(MUSIC_CHANNEL_DRUMTWO, volume);
+}
+
+void modulateVolume() {
+	// set the volumes of the DRUMONE and DRMTWO channels based on distance of the death pit to the player
+	if (isMuted) {
+		return;
+	}
+	if (registry.players.entities.empty() || registry.deathPits.entities.empty()) {
+        return;
+    }
+	float player_y = registry.inspaces.get(registry.players.entities[0]).position.y;
+    float pit_y = registry.inspaces.get(registry.deathPits.entities[0]).position.y;
+
+	float distance = std::fabs(pit_y - player_y) - 300;
+
+    float t1 = 1.0f - (distance / DRUM1_FADE_DISTANCE);
+    if (t1 < 0.0f) t1 = 0.0f;
+    if (t1 > 1.0f) t1 = 1.0f;
+    float drum1_factor = DRUM1_MIN_VOLUME_FACTOR + t1 * (1.0f - DRUM1_MIN_VOLUME_FACTOR);
+
+    float t2 = 1.0f - (distance / DRUM2_FADE_DISTANCE);
+    if (t2 < 0.0f) t2 = 0.0f;
+    if (t2 > 1.0f) t2 = 1.0f;
+    float drum2_factor = t2;
+
+    int drum1_vol = std::min<int>(MAX_VOLUME, std::max<int>(0, int(std::round(MAX_VOLUME * drum1_factor))));
+    int drum2_vol = std::min<int>(MAX_VOLUME_DRUMTWO, std::max<int>(0, int(std::round(MAX_VOLUME_DRUMTWO * drum2_factor))));
+
+    Mix_Volume(MUSIC_CHANNEL_DRUMONE, drum1_vol);
+    Mix_Volume(MUSIC_CHANNEL_DRUMTWO, drum2_vol);
 }
 
 void WorldSystem::init(RenderSystem *renderer_arg)
@@ -281,7 +357,7 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 	// Playing background music indefinitely
 	//fprintf(stderr, "Loaded music\n");
 
-	setVolume(32);
+	setVolume(MAX_VOLUME);
 	
 	title_screen = createTitleScreen(renderer, vec2(window_width_px / 2.0f, window_height_px / 2.0f));
     showing_title = true;
@@ -520,6 +596,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 		}
 	}
+
+	modulateVolume();
 
 	return true;
 }
@@ -1768,7 +1846,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		}
 		else
 		{
-			setVolume(32);
+			setVolume(MAX_VOLUME);
 			std::cout << "Volume: UNMUTED\n";
 		}
 	}
