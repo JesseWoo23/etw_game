@@ -233,7 +233,7 @@ void loadHallway(WorldSystem* world, RenderSystem *renderer, int previous_level,
 
     createBakedText("Try Level " + std::to_string(previous_level - 1) + " Again?", 1, { 100, 700 }, { 1, 1, 1 });
     if (next_level == -1000) {
-        createBakedText("Escape", 1, { 950, 700 }, { 1, 1, 1 });
+        createBakedText("Escape", 1, { 1000, 700 }, { 1, 1, 1 });
     } else {
         if (next_level < -10){
             createBakedText("Go to Level " + std::to_string(next_level + 501), 1, { 950, 700 }, { 1, 1, 1 });

@@ -167,9 +167,9 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_slime = Mix_LoadWAV(audio_path("slime.wav").c_str());
 	chunk_roar = Mix_LoadWAV(audio_path("epic-dragon-roar.wav").c_str());
 	chunk_cage = Mix_LoadWAV(audio_path("cage.wav").c_str());
-	Mix_VolumeChunk(chunk_firework, MIX_MAX_VOLUME / 4);
-	Mix_VolumeChunk(chunk_roar, MIX_MAX_VOLUME / 6);
-	Mix_VolumeChunk(chunk_cage, MIX_MAX_VOLUME / 2);
+	Mix_VolumeChunk(chunk_firework, MAX_VOLUME / 2);
+	Mix_VolumeChunk(chunk_roar, MAX_VOLUME);
+	Mix_VolumeChunk(chunk_cage, MAX_VOLUME);
 
 	checkSound(chunk_coin1);
 	checkSound(chunk_coin2);
@@ -575,7 +575,7 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 		tutorialText();
 	}
 
-	if (current_level == -1 || current_level == -3 || current_level == -4 || current_level == -5 || current_level == -1000) {
+	if (current_level == -1 || current_level == -3 || current_level == -4 || current_level == -5 || current_level == -6 || current_level == -1000) {
 		if (agrade) {
 
 			if (current_level != 1000 && registry.bakedtexts.has(gradeText)) {
@@ -879,13 +879,14 @@ void WorldSystem::restart_game() {
 	//player = createPlayer(renderer, vec2(100, -1250));
 	player = createPlayer(renderer, vec2(100, 700));
 
-	//loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 
     InSpace player_space = registry.inspaces.get(player);
-    //createCage(renderer, player_space.position);
-
-	switch_level(0);
+    createCage(renderer, player_space.position);
 	current_level = 0;
+
+	//switch_level(0);
+	//current_level = 0;
 
 	// Start the game timer
 	total_game_time_ms = 0.0f;
@@ -926,7 +927,7 @@ void WorldSystem::switch_level(int level_number) {
 
 	registry.list_all_components();
 	checkpoint_id = 0;
-    still_caged = true;
+    //still_caged = true;
 	//Player
 	/* createBackground(renderer);
 
@@ -1161,6 +1162,9 @@ void WorldSystem::switch_level(int level_number) {
 			score = 0;
 			loadLevel(this, renderer, -498, levels_path("tutorial_hall_4.json"));
 			start = vec2(640, -100);
+
+			//createBat(renderer, { 600, 500 }, { 800, 500 }, { 700, 600 });
+
 			current_level = -497;
 			break;
 		}
@@ -1259,6 +1263,12 @@ void WorldSystem::handle_collisions()
 				if (!registry.aggros.has(entity) && registry.crabs.has(entity)) {
 					Animation& a = registry.animations.get(entity);
 					a.frames = { TEXTURE_ASSET_ID::CRAB_S_1, TEXTURE_ASSET_ID::CRAB_S_2 };
+					//a.frame_duration_ms = 250;
+				}
+
+				if (registry.bats.has(entity)) {
+					Animation& a = registry.animations.get(entity);
+					a.frames = { TEXTURE_ASSET_ID::BAT_S_1, TEXTURE_ASSET_ID::BAT_S_2 };
 					//a.frame_duration_ms = 250;
 				}
 
