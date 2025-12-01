@@ -38,6 +38,8 @@ In Escape the Wizard, the player will platform up vertically scrolling levels in
 
 ![Image](/doc/level-5.png)
 
+![Image](/doc/level-11.png)
+
 ![Image](/doc/level-8.png)
 
 ![Image](/doc/level-6.png)
