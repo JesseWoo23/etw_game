@@ -162,6 +162,12 @@ void loadLevel(WorldSystem* world, RenderSystem *renderer, int level_id, std::st
                 vec2 position = {first_value["position"][0], first_value["position"][1]};
                 createPeashooter(renderer, position);
                 std::cout << "Peashooter" << i << " created" << std::endl;
+
+            } else if (first_key == "Turtle") {
+                vec2 position = {first_value["position"][0], first_value["position"][1]};
+                createTurtle(renderer, position);
+                std::cout << "Turtle" << i << " created" << std::endl;
+
             } else if (first_key == "Checkpoint") {
                 vec2 ul = { first_value["upLeft"][0], first_value["upLeft"][1] };
                 vec2 br = { first_value["bottomRight"][0], first_value["bottomRight"][1] };

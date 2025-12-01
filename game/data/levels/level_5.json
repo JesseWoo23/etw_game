@@ -130,6 +130,11 @@
         }
     },
     {
+        "Turtle":{
+            "position": [ 675, 145]
+        }
+    },
+    {
         "Terrain": {
             "upLeft": [425, 25],
             "bottomRight": [1125, 50]

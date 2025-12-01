@@ -150,6 +150,47 @@ void updateEnemies(float dt)
 	return;
 }
 
+void updateTurtles(float dt) {
+	for (Entity e : registry.turtles.entities) {
+            if (!registry.animations.has(e) || !registry.inspaces.has(e)) {
+				continue;
+            }
+
+            RenderRequest& rr = registry.renderRequests.get(e);
+            InSpace& is = registry.inspaces.get(e);
+            Motion& m = registry.motions.get(e);
+
+            // flip sprite based on facing (moving left -> negative scale.x)
+            float base_scale = std::abs(is.scale.x);
+            if (m.velocity.x > 0)
+                is.scale.x = base_scale;
+            else if (m.velocity.x < 0)
+                is.scale.x = -base_scale;
+
+            // If there's an animation component and player should run, advance it.
+            if (registry.animations.has(e))
+            {
+                Animation& anim = registry.animations.get(e);
+			
+                anim.timer_ms += dt;
+                if (anim.timer_ms >= anim.frame_duration_ms)
+                {
+                    anim.timer_ms -= anim.frame_duration_ms;
+                    anim.current_frame++;
+                    if (anim.current_frame >= (int)anim.frames.size())
+                    {
+                        if (anim.looping)
+                            anim.current_frame = 0;
+                        else
+                            anim.current_frame = (int)anim.frames.size() - 1;
+                    }
+                }
+                rr.used_texture = anim.frames[anim.current_frame];
+            }
+        }
+	return;
+}
+
 void updateGolems(float dt)
 {
 	for (auto group : { registry.golems.entities}) {
@@ -357,6 +398,7 @@ void AnimationSystem::step(float dt, bool still_caged)
 	updateCage(dt, still_caged);
 	updateEnemies(dt);
 	updateGolems(dt);
+	updateTurtles(dt);
 	updateCoins(dt);
 	updateItems(dt);
 	updateKillerBricks(dt);

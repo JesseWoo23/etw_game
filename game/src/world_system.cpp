@@ -755,6 +755,12 @@ void WorldSystem::stepIframes(float elapsed_ms_since_last_update) {
 void WorldSystem::stepTurtles(float elapsed_ms_since_last_update) {
 	for (Entity entity : registry.turtles.entities) {
 		Turtle& turtle = registry.turtles.get(entity);
+		Motion& turtle_m = registry.motions.get(entity);
+
+		if (turtle_m.velocity.x == 0) 
+		{
+			turtle_m.velocity.x = turtle.blocked_direction * -80.f;	
+		}
 		
 		// Update state timer
 		turtle.state_timer_ms -= elapsed_ms_since_last_update;
@@ -772,8 +778,11 @@ void WorldSystem::stepTurtles(float elapsed_ms_since_last_update) {
 					registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::TURTLE_DANGEROUS_1;
 				}
 				if (registry.animations.has(entity)) {
-					registry.animations.get(entity).frames = { TEXTURE_ASSET_ID::TURTLE_DANGEROUS_1 };
+					registry.animations.get(entity).frames = { TEXTURE_ASSET_ID::TURTLE_DANGEROUS_1,
+															   TEXTURE_ASSET_ID::TURTLE_DANGEROUS_2,
+															   TEXTURE_ASSET_ID::TURTLE_DANGEROUS_3 };
 				}
+				
 			} else {
 				turtle.state_timer_ms = turtle.safe_duration_ms;
 				
@@ -782,8 +791,11 @@ void WorldSystem::stepTurtles(float elapsed_ms_since_last_update) {
 					registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::TURTLE_SAFE_1;
 				}
 				if (registry.animations.has(entity)) {
-					registry.animations.get(entity).frames = { TEXTURE_ASSET_ID::TURTLE_SAFE_1 };
+					registry.animations.get(entity).frames = { TEXTURE_ASSET_ID::TURTLE_SAFE_1,
+															   TEXTURE_ASSET_ID::TURTLE_SAFE_2,
+															   TEXTURE_ASSET_ID::TURTLE_SAFE_3 };
 				}
+				
 			}
 		}
 	}
@@ -827,8 +839,8 @@ void WorldSystem::restart_game() {
     InSpace player_space = registry.inspaces.get(player);
     //createCage(renderer, player_space.position);
 
-	switch_level(-2);
-	current_level = -2;
+	switch_level(6);
+	current_level = 6;
 
 	// Start the game timer
 	total_game_time_ms = 0.0f;
@@ -1280,7 +1292,7 @@ void WorldSystem::handle_collisions()
 
 			if (registry.motions.has(entity_other))
 			{
-				// std::cout << "hit" << std::endl;
+				// std::cout << "hit" << std::endl;	
 
 				Terrain &t = registry.terrains.get(entity);
 				InSpace &is = registry.inspaces.get(entity_other);
@@ -1302,12 +1314,16 @@ void WorldSystem::handle_collisions()
 					m.blockLeft = true;
 					blockDir = 1;
 					//std::cout << "left" << std::endl;
+					if (registry.turtles.has(entity_other)) {
+				}
 				}
 				if (rightDist == closest)
 				{
 					m.blockRight = true;
 					blockDir = 2;
 					//std::cout << "right" << std::endl;
+					if (registry.turtles.has(entity_other)) {
+				}
 				}
 				if (upDist == closest)
 				{
@@ -1358,6 +1374,7 @@ void WorldSystem::handle_collisions()
 			Turtle& turtle = registry.turtles.get(entity);
 			InSpace& turtle_is = registry.inspaces.get(entity);
 			InSpace& player_is = registry.inspaces.get(entity_other);
+			//printf("Turtle Collision");
 
 			// Skip all collision interactions if player is invincible (i-frames)
 			if (player.is_invincible) {
@@ -1371,10 +1388,10 @@ void WorldSystem::handle_collisions()
 				// Safe state - completely harmless
 				bool player_on_top = PhysicsSystem::collideOnTop(entity_other, entity);
 		
-			if (player_on_top) {
-				// Player is on top - can use as platform, turtle keeps moving
+			if (player_is.position.y < turtle_is.position.y && player_is.position.x < turtle_is.position.x + abs(turtle_is.scale.x) / 2 - 35
+				&& player_is.position.x > turtle_is.position.x - abs(turtle_is.scale.x) / 2 + 35) {
+				//std::cout << "safe hit" << std::endl;
 				player.moving_platform = &registry.motions.get(entity);
-				// Turtle continues walking normally - don't stop it
 			} else {
 				// Side collision - temporarily stop turtle movement
 				if (registry.motions.has(entity)) {
@@ -1383,9 +1400,7 @@ void WorldSystem::handle_collisions()
 					turtle.is_blocked = true;
 					turtle.blocked_direction = (turtle_motion.velocity.x > 0) ? 1 : -1;
 					
-					turtle_motion.velocity.x *= -1;
-					turtle_is.position.x += 10 * -turtle.blocked_direction;
-					turtle_is.scale.x *= -1;
+					turtle_motion.velocity.x = 0;
 				}
 			}
 			}

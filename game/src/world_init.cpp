@@ -332,7 +332,10 @@ Entity createTurtle(RenderSystem *renderer, vec2 position)
 		 GEOMETRY_BUFFER_ID::SPRITE });
 
 	auto& anim = registry.animations.emplace(entity);
-	anim.frames = { TEXTURE_ASSET_ID::TURTLE_SAFE_1, };
+	anim.frames = { TEXTURE_ASSET_ID::TURTLE_SAFE_1,
+					TEXTURE_ASSET_ID::TURTLE_SAFE_2,
+					TEXTURE_ASSET_ID::TURTLE_SAFE_3
+					};
 	anim.frame_duration_ms = 150.f;
 	anim.timer_ms = 0.f;
 	anim.current_frame = 0;
