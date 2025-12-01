@@ -145,9 +145,9 @@ GLFWwindow *WorldSystem::create_window()
 	chunk_slime = Mix_LoadWAV(audio_path("slime.wav").c_str());
 	chunk_roar = Mix_LoadWAV(audio_path("epic-dragon-roar.wav").c_str());
 	chunk_cage = Mix_LoadWAV(audio_path("cage.wav").c_str());
-	Mix_VolumeChunk(chunk_firework, MIX_MAX_VOLUME / 4);
-	Mix_VolumeChunk(chunk_roar, MIX_MAX_VOLUME / 6);
-	Mix_VolumeChunk(chunk_cage, MIX_MAX_VOLUME / 2);
+	Mix_VolumeChunk(chunk_firework, MAX_VOLUME / 2);
+	Mix_VolumeChunk(chunk_roar, MAX_VOLUME);
+	Mix_VolumeChunk(chunk_cage, MAX_VOLUME);
 
 	checkSound(chunk_coin1);
 	checkSound(chunk_coin2);

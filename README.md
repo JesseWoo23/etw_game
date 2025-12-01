@@ -25,7 +25,28 @@ Escape the Wizard is a vertically scrolling platformer where the player, an ex-p
  - Esc: pause the game, or unpause if paused
 	- R (while paused): restart level
 	- Q (while paused): quit game
+	- Left-click icons for respective actions
 
+
+### Gameplay
+
+In Escape the Wizard, the player will platform up vertically scrolling levels in order to escape the rising monster tide. They avoid hazards and monsters all while finding the way ahead, solving puzzles, using items, and collecting motes for a better score.
+
+![Image](/doc/tutorial-3.png)
+
+![Image](/doc/level-10.png)
+
+![Image](/doc/level-5.png)
+
+![Image](/doc/level-8.png)
+
+![Image](/doc/level-6.png)
+
+![Image](/doc/tutorial-hall-2.png)
+
+![Image](/doc/level-7.png)
+
+![Image](/doc/final-2.png)
 
 ## Proposal
 
@@ -34,6 +55,30 @@ Escape the Wizard is a vertically scrolling platformer where the player, an ex-p
 ## Milestone 4
 
 ### Screenshots
+
+![Image](/doc/final-1.png)
+
+Here, the player has beaten the game (in a very quick fashion), and has received a new highscore with accompanying fireworks.
+
+![Image](/doc/level-5.png)
+
+Here, the player is dangerously close to the pit, with the screen tinting red to reflect that.
+
+![Image](/doc/level-8.png)
+
+Here, the player has frozen the death pit with the hourglass, gaining time to move.
+
+![Image](/doc/level-9.png)
+
+Here, the player is in level 4, having just used a jumper item to reach the exit.
+
+![Image](/doc/level-10.png)
+
+Here, the player is in the tutorial having broken out of their cage. Around them is the updated, clearer tutorial text. The pause icon is also in the top right.
+
+![Image](/doc/tutorial-hall-2.png)
+
+Here, the player is in tutorial hall 4, having just used a fireball to stun the crab and peashooter.
 
 ### Required Elements
  - Playability: 10 minutes of gameplay with tutorial, tutorial hallways, and 5 levels, each showing off new mechanics or gameplay 
@@ -44,7 +89,7 @@ Escape the Wizard is a vertically scrolling platformer where the player, an ex-p
  - Robustness, Memory Management: Limited life entities deleted properly as needed (particles, projectiles, items), clean up between levels
  - Robustness, User Input: User inputs processed accordingly, unknown user inputs do not cause any errors or crashes
  - Robustness, Realtime Performance: Inefficient code avoided where possible, segmented tutorial for less draw calls, and instanced rendering for particles work to make sure game runs smoothly
- - Reporting: see readme.md for new sections. No known bugs at this time, any bugs that occurred during this milestone were small and quick enough to fix when found, without a github issue. 
+ - Reporting: see README.md for new sections. No known bugs at this time, any bugs that occurred during this milestone were small and quick enough to fix when found, without a github issue. 
 	- See [file](/doc/M4-Test-Plan.pdf) in /doc/. for new systems and elements.
 
 ### Creative Elements
@@ -56,7 +101,7 @@ Escape the Wizard is a vertically scrolling platformer where the player, an ex-p
 		- Tutorial song
 		- Track for levels 1, 2 and 3
 		- Track for levels 4 and 5
-		- These songs are dynamic, and certain instruments in the songs fade in and out depending on the player’s proximity to the danger pit
+		- These songs are dynamic, and certain instruments in the songs fade in and out depending on the playerï¿½s proximity to the danger pit
 		- Tool: Sunvox
 	- Assets created by team members through art creation tools
  - Game Balance
@@ -165,7 +210,7 @@ Here, the player is stepping on the button to open the gate, and has awoken the 
 
 ### Required Elements
  - Game AI: Decision tree AI struct made and added for the AggroCrab, Crab, and the Golem. Crab bounces against walls. The AggroCrab will move left and right to patrol their platform and upon seeing a player, it will immediately move towards them. The golem will remain static while unable to see the player, but move towards the player upon detection. 
- - Animation & Assets: Assets are added as .png files. Animations are done by cycling through the given assets for each entity based on the entity’s state and the parameters given at creation (frames, timing between frames, etc.). For example, there is a walk cycle for the player that plays while the player is running, changing scale.y based on the player's direction.
+ - Animation & Assets: Assets are added as .png files. Animations are done by cycling through the given assets for each entity based on the entityï¿½s state and the parameters given at creation (frames, timing between frames, etc.). For example, there is a walk cycle for the player that plays while the player is running, changing scale.y based on the player's direction.
  - Mesh-based Collision Detection & Resolution: The crabs and bats have mesh-based collision. Both entities have concave meshes and collide with the bounding box of the player/box of terrain etc. The top of the heads of both entities are safe for the players to land/walk on, but the sides (claws of the crab and wings of the bat) will kill the player if they move too far laterally.
  - Help: The player starts in the basic tutorial for movement, controls, coins, and crabs. Other features are discovered through play.
  - FPS counter: The FPS counter is added in the top left, toggleable via semicolon (;).
@@ -181,9 +226,9 @@ Here, the player is stepping on the button to open the gate, and has awoken the 
 	- Bat: The bat is created with A (endpoint), B (endpoint), and C (midpoint) to form a Bezier curve. Its velocity vector is updated using the tangent of this curve at its current position for a smooth, curved path.
  - Audio feedback
 	- There are two separate tracks (calm and level) that play during their assigned stages using the SDL2_mixer library. Sound effects for the coin collection, minor death, major death, door open, key collection, jumping, and gate opening are also played with use of this library.
-	- Credit to DJARTMUSIC for “The Return Of The 8-Bit Era”
+	- Credit to DJARTMUSIC for ï¿½The Return Of The 8-Bit Eraï¿½
 		- https://pixabay.com/music/video-games-the-return-of-the-8-bit-era-301292/
-	- Credit to Chris Collins, indiemusicbox.com for “Chiptune Fantasy”
+	- Credit to Chris Collins, indiemusicbox.com for ï¿½Chiptune Fantasyï¿½
 		- https://indiemusicbox.com/downloads/chiptune-fantasy/
 	- Sound effects were custom-made using Bfxr
 		- https://github.com/increpare/bfxr2
