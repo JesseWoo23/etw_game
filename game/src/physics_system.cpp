@@ -148,6 +148,11 @@ void PhysicsSystem::moveMotions(float elapsed_ms)
 					a.frames = { TEXTURE_ASSET_ID::CRAB_1, TEXTURE_ASSET_ID::CRAB_2 };
 				}
 
+				if (registry.bats.has(entity)) {
+					Animation& a = registry.animations.get(entity);
+					a.frames = { TEXTURE_ASSET_ID::BAT_1, TEXTURE_ASSET_ID::BAT_2 };
+				}
+
             } else {
                 continue;
             }

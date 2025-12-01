@@ -671,10 +671,10 @@ Entity createBat(RenderSystem* renderer, vec2 start, vec2 end, vec2 hit)
 	// Store a reference to the potentially re-used mesh object
 	Mesh &mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::TERRAIN);
 	registry.meshPtrs.emplace(entity, &mesh);
-	auto &c = registry.colors.emplace(entity);
-	c.r = 1.0f;
-	c.g = 0;
-	c.b = 0;
+	//auto &c = registry.colors.emplace(entity);
+	//c.r = 1.0f;
+	//c.g = 0;
+	//c.b = 0;
 
 	// Initialize the position, scale, and physics components
 	auto &motion = registry.motions.emplace(entity);
