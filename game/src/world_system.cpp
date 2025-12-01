@@ -17,6 +17,8 @@ bool isPaused = false;
 bool showFPS = false;
 bool isMuted = false;
 const float CAMERA_OFFSET = (window_height_px / 8);
+const int MAX_VOLUME = 16;
+const int MAX_VOLUME_DRUMTWO = 32;
 
 // create the underwater world
 WorldSystem::WorldSystem()
@@ -96,10 +98,14 @@ GLFWwindow *WorldSystem::create_window()
 	auto cursor_pos_redirect = [](GLFWwindow *wnd, double _0, double _1)
 	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_move({_0, _1}); };
 	glfwSetKeyCallback(window, key_redirect);
+	auto mouse_button_redirect = [](GLFWwindow *wnd, int _0, int _1, int _2)
+	{ ((WorldSystem *)glfwGetWindowUserPointer(wnd))->on_mouse_click(_0, _1, _2); };
+	glfwSetMouseButtonCallback(window, mouse_button_redirect);
 	glfwSetCursorPosCallback(window, cursor_pos_redirect);
 
 	//////////////////////////////////////
 	// Loading music and sounds with SDL
+	Mix_AllocateChannels(64);
 	if (SDL_Init(SDL_INIT_AUDIO) < 0)
 	{
 		fprintf(stderr, "Failed to initialize SDL Audio");
@@ -127,6 +133,22 @@ GLFWwindow *WorldSystem::create_window()
 		return nullptr;
 	}
 
+	tutorial_main = Mix_LoadWAV(audio_path("tutorial_main.wav").c_str());
+	level_1_main = Mix_LoadWAV(audio_path("level_1_main.wav").c_str());
+	level_1_drum_main = Mix_LoadWAV(audio_path("level_1_drum_main.wav").c_str());
+	level_1_drum_secondary = Mix_LoadWAV(audio_path("level_1_drum_secondary.wav").c_str());
+	level_2_main = Mix_LoadWAV(audio_path("level_2_main.wav").c_str());
+	level_2_drum_main = Mix_LoadWAV(audio_path("level_2_drum_main.wav").c_str());
+	level_2_drum_secondary = Mix_LoadWAV(audio_path("level_2_drum_secondary.wav").c_str());
+
+	checkSound(tutorial_main);
+	checkSound(level_1_main);
+	checkSound(level_1_drum_main);
+	checkSound(level_1_drum_secondary);
+	checkSound(level_2_main);
+	checkSound(level_2_drum_main);
+	checkSound(level_2_drum_secondary);
+	
 	chunk_coin1 = Mix_LoadWAV(audio_path("coin1.wav").c_str());
 	chunk_coin2 = Mix_LoadWAV(audio_path("coin2.wav").c_str());
 	chunk_coin3 = Mix_LoadWAV(audio_path("coin3.wav").c_str());
@@ -179,8 +201,17 @@ void WorldSystem::checkSound(Mix_Chunk* sound) {
 
 enum MUSIC {
 	hallway,
-	level
+	levelOne,
+	levelTwo
 };
+
+static constexpr int MUSIC_CHANNEL_MAIN = 28;
+static constexpr int MUSIC_CHANNEL_DRUMONE = 29;
+static constexpr int MUSIC_CHANNEL_DRUMTWO = 30;
+
+static constexpr float DRUM1_FADE_DISTANCE = 600.0f;
+static constexpr float DRUM2_FADE_DISTANCE = 600.0f;
+static constexpr float DRUM1_MIN_VOLUME_FACTOR = 0.5f;
 
 // TODO: increment coin sound for cool effect
 enum SOUNDS {
@@ -205,11 +236,43 @@ enum SOUNDS {
 };
 
 void WorldSystem::playMusic(int id) {
+	Mix_AllocateChannels(std::max(MUSIC_CHANNEL_DRUMTWO+1, Mix_AllocateChannels(-1)));
+	Mix_HaltMusic();
+	Mix_HaltChannel(MUSIC_CHANNEL_MAIN);
+	Mix_HaltChannel(MUSIC_CHANNEL_DRUMONE);
+	Mix_HaltChannel(MUSIC_CHANNEL_DRUMTWO);
+
+	Mix_Volume(MUSIC_CHANNEL_MAIN, MAX_VOLUME);
+	Mix_Volume(MUSIC_CHANNEL_DRUMONE, MAX_VOLUME);
+	Mix_Volume(MUSIC_CHANNEL_DRUMTWO, MAX_VOLUME);
+
 	if (id == hallway) {
-		Mix_PlayMusic(calm_music, -1);
+		if (tutorial_main) {
+			Mix_PlayChannel(MUSIC_CHANNEL_MAIN, tutorial_main, -1);
+		}
+		else {
+			Mix_PlayMusic(calm_music, -1);
+		}
 	}
-	else if (id == level) {
-		Mix_PlayMusic(level_music, -1);
+	else if (id == levelOne) {
+		if (level_1_main && level_1_drum_main && level_1_drum_secondary) {
+			Mix_PlayChannel(MUSIC_CHANNEL_MAIN, level_1_main, -1);
+			Mix_PlayChannel(MUSIC_CHANNEL_DRUMONE, level_1_drum_main, -1);
+			Mix_PlayChannel(MUSIC_CHANNEL_DRUMTWO, level_1_drum_secondary, -1);
+		}
+		else {
+			Mix_PlayMusic(level_music, -1);
+		}
+	}
+	else if (id == levelTwo) {
+		if (level_2_main && level_2_drum_main && level_2_drum_secondary) {
+			Mix_PlayChannel(MUSIC_CHANNEL_MAIN, level_2_main, -1);
+			Mix_PlayChannel(MUSIC_CHANNEL_DRUMONE, level_2_drum_main, -1);
+			Mix_PlayChannel(MUSIC_CHANNEL_DRUMTWO, level_2_drum_secondary, -1);
+		}
+		else {
+			Mix_PlayMusic(level_music, -1);
+		}
 	}
 }
 
@@ -273,6 +336,39 @@ void WorldSystem::playSound(int id) {
 // Volume from 0-128
 void setVolume(int volume) {
 	Mix_VolumeMusic(volume);
+	Mix_Volume(MUSIC_CHANNEL_MAIN, volume);
+	Mix_Volume(MUSIC_CHANNEL_DRUMONE, volume);
+	Mix_Volume(MUSIC_CHANNEL_DRUMTWO, volume);
+}
+
+void modulateVolume() {
+	// set the volumes of the DRUMONE and DRMTWO channels based on distance of the death pit to the player
+	if (isMuted) {
+		return;
+	}
+	if (registry.players.entities.empty() || registry.deathPits.entities.empty()) {
+        return;
+    }
+	float player_y = registry.inspaces.get(registry.players.entities[0]).position.y;
+    float pit_y = registry.inspaces.get(registry.deathPits.entities[0]).position.y;
+
+	float distance = std::fabs(pit_y - player_y) - 300;
+
+    float t1 = 1.0f - (distance / DRUM1_FADE_DISTANCE);
+    if (t1 < 0.0f) t1 = 0.0f;
+    if (t1 > 1.0f) t1 = 1.0f;
+    float drum1_factor = DRUM1_MIN_VOLUME_FACTOR + t1 * (1.0f - DRUM1_MIN_VOLUME_FACTOR);
+
+    float t2 = 1.0f - (distance / DRUM2_FADE_DISTANCE);
+    if (t2 < 0.0f) t2 = 0.0f;
+    if (t2 > 1.0f) t2 = 1.0f;
+    float drum2_factor = t2;
+
+    int drum1_vol = std::min<int>(MAX_VOLUME, std::max<int>(0, int(std::round(MAX_VOLUME * drum1_factor))));
+    int drum2_vol = std::min<int>(MAX_VOLUME_DRUMTWO, std::max<int>(0, int(std::round(MAX_VOLUME_DRUMTWO * drum2_factor))));
+
+    Mix_Volume(MUSIC_CHANNEL_DRUMONE, drum1_vol);
+    Mix_Volume(MUSIC_CHANNEL_DRUMTWO, drum2_vol);
 }
 
 void WorldSystem::init(RenderSystem *renderer_arg)
@@ -281,7 +377,7 @@ void WorldSystem::init(RenderSystem *renderer_arg)
 	// Playing background music indefinitely
 	//fprintf(stderr, "Loaded music\n");
 
-	setVolume(32);
+	setVolume(MAX_VOLUME);
 	
 	title_screen = createTitleScreen(renderer, vec2(window_width_px / 2.0f, window_height_px / 2.0f));
     showing_title = true;
@@ -520,6 +616,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 
 		}
 	}
+
+	modulateVolume();
 
 	return true;
 }
@@ -787,8 +885,8 @@ void WorldSystem::restart_game() {
     createCage(renderer, player_space.position);
 	current_level = 0;
 
-	//switch_level(6);
-	//current_level = 6;
+	//switch_level(0);
+	//current_level = 0;
 
 	// Start the game timer
 	total_game_time_ms = 0.0f;
@@ -903,7 +1001,7 @@ void WorldSystem::switch_level(int level_number) {
 			current_level = 1;
             break;
 		case 2: {
-			playMusic(level);
+			playMusic(levelOne);
 			coins = 0;
 			score = 0;
 			
@@ -920,7 +1018,7 @@ void WorldSystem::switch_level(int level_number) {
 			break;
 		}
 		case 3: {
-			playMusic(level);
+			playMusic(levelOne);
 			coins = 0;
 			score = 0;
 			
@@ -934,7 +1032,7 @@ void WorldSystem::switch_level(int level_number) {
 			break;
 		}
 		case 4: {
-			playMusic(level);
+			playMusic(levelOne);
 			coins = 0;
 			score = 0;
 			
@@ -947,7 +1045,7 @@ void WorldSystem::switch_level(int level_number) {
 			break;
 		}
 		case 5: {
-			playMusic(level);
+			playMusic(levelTwo);
 			coins = 0;
 			score = 0;
 			loadLevel(this, renderer, 4, levels_path("level_4.json"));
@@ -959,7 +1057,7 @@ void WorldSystem::switch_level(int level_number) {
 			break;
 		}
 		case 6: {
-			playMusic(level);
+			playMusic(levelTwo);
 			coins = 0;
 			score = 0;
 			loadLevel(this, renderer, 5, levels_path("level_5.json"));
@@ -1778,7 +1876,7 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 		}
 		else
 		{
-			setVolume(32);
+			setVolume(MAX_VOLUME);
 			std::cout << "Volume: UNMUTED\n";
 		}
 	}
@@ -1975,6 +2073,79 @@ void WorldSystem::on_key(int key, int, int action, int mod)
 void WorldSystem::on_mouse_move(vec2 mouse_position)
 {
 	//  std::cout << registry.motions.get(player).velocity.y << std::endl;
+}
+
+void WorldSystem::on_mouse_click(int button, int action, int mods)
+{
+    // Only handle left mouse button clicks when paused
+    if (button == GLFW_MOUSE_BUTTON_LEFT && action == GLFW_PRESS && isPaused)
+    {
+        // Get current mouse position
+        double xpos, ypos;
+        glfwGetCursorPos(window, &xpos, &ypos);
+        
+        // Divide window into thirds horizontally
+        float left_third = 0;
+        float middle_third_x = window_width_px / 3.0f;
+        float right_third_x = (2.0f * window_width_px) / 3.0f;
+        float far_right = window_width_px;
+        
+        // Divide window into thirds vertically
+        // GLFW mouse Y=0 is at TOP of window, increases downward
+        float top = 0;
+        float top_third_y = window_height_px / 3.0f;
+        float middle_third_y = (2.0f * window_height_px) / 3.0f;
+        float bottom = window_height_px;
+        
+        // Check which button was clicked
+        // Top-middle: Resume (O icon) - position 1 (lowest Y values, near top of screen)
+        if (xpos >= middle_third_x && xpos <= right_third_x && 
+            ypos >= top && ypos <= top_third_y)
+        {
+            // Resume game
+            isPaused = false;
+            registry.renderRequests.get(pause_screen).used_texture = TEXTURE_ASSET_ID::PAUSE2;
+            registry.texts.get(pause_text).content = "ESC";
+            std::cout << "Resume clicked\n";
+        }
+        // Middle-left: Restart (M icon) - position 2
+        else if (xpos >= left_third && xpos <= middle_third_x && 
+                 ypos >= top_third_y && ypos <= middle_third_y)
+        {
+            // Restart level
+            isPaused = false;
+            visited_levels.erase(current_level);
+            switch_level(current_level);
+            std::cout << "Restart clicked\n";
+        }
+        // Middle-middle: Music toggle (note icon) - position 3
+        else if (xpos >= middle_third_x && xpos <= right_third_x && 
+                 ypos >= top_third_y && ypos <= middle_third_y)
+        {
+            // Toggle music
+            isMuted = !isMuted;
+            if (isMuted)
+            {
+                setVolume(0);
+                std::cout << "Music: MUTED\n";
+            }
+            else
+            {
+                setVolume(32);
+                std::cout << "Music: UNMUTED\n";
+            }
+        }
+        // Middle-right: Quit (X icon) - position 4
+        else if (xpos >= right_third_x && xpos <= far_right && 
+                 ypos >= top_third_y && ypos <= middle_third_y)
+        {
+            // Quit game
+            high_score = 0;
+            save_high_score();
+            glfwSetWindowShouldClose(window, GLFW_TRUE);
+            std::cout << "Quit clicked\n";
+        }
+    }
 }
 
 void WorldSystem::update_camera(float elapsed_ms_since_last_update)

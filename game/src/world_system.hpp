@@ -67,6 +67,7 @@ private:
 	void major_death(Entity entity);
 	void on_key(int key, int, int action, int mod);
 	void on_mouse_move(vec2 pos);
+	void on_mouse_click(int button, int action, int mods);
     void stepDoors(float elapsed_ms_since_last_update);
     void stepRockets(float elapsed_ms_since_last_update);
 	void stepIframes(float elapsed_ms_since_last_update);
@@ -116,6 +117,16 @@ private:
 	// music references
 	Mix_Music* calm_music;
 	Mix_Music* level_music;
+
+	Mix_Chunk* tutorial_main;
+
+	Mix_Chunk* level_1_main;
+	Mix_Chunk* level_1_drum_main;
+	Mix_Chunk* level_1_drum_secondary;
+
+	Mix_Chunk* level_2_main;
+	Mix_Chunk* level_2_drum_main;
+	Mix_Chunk* level_2_drum_secondary;
 
 	// sound references
 	Mix_Chunk* chunk_coin1;
