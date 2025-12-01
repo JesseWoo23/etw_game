@@ -31,6 +31,51 @@ Escape the Wizard is a vertically scrolling platformer where the player, an ex-p
 
 [Link](/doc/proposal.pdf)
 
+## Milestone 4
+
+### Screenshots
+
+### Required Elements
+ - Playability: 10 minutes of gameplay with tutorial, tutorial hallways, and 5 levels, each showing off new mechanics or gameplay 
+ - Level 4 (new): Fireball item, hourglass item, slimes
+ - Level 5 (new): expanding on basic game mechanics requiring tighter player control, lookahead and planning
+ - Stability: Game does not have any known bugs, quitting supported through pause menu and end of game, game resolution is fixed across different machines.
+ - User Experience: Basic tutorial and tutorial hallways demonstrate new mechanics. Text explains controls, and pause icon + screen explain pause controls. Controls tested and refined for user experience through third-party testing and review.
+ - Robustness, Memory Management: Limited life entities deleted properly as needed (particles, projectiles, items), clean up between levels
+ - Robustness, User Input: User inputs processed accordingly, unknown user inputs do not cause any errors or crashes
+ - Robustness, Realtime Performance: Inefficient code avoided where possible, segmented tutorial for less draw calls, and instanced rendering for particles work to make sure game runs smoothly
+ - Reporting: see readme.md for new sections. No known bugs at this time, any bugs that occurred during this milestone were small and quick enough to fix when found, without a github issue. 
+	- See [file](/doc/M4-Test-Plan.pdf) in /doc/. for new systems and elements.
+
+### Creative Elements
+ - Numerous sophisticated integrated assets
+	- Continuing on from previous milestones. 
+	- Sprites updated to use the same pixel scale and overall update replacing some placeholders.
+	- New animations for when enemies are stunned.
+	- Three new songs have been composed from scratch for the game
+		- Tutorial song
+		- Track for levels 1, 2 and 3
+		- Track for levels 4 and 5
+		- These songs are dynamic, and certain instruments in the songs fade in and out depending on the player’s proximity to the danger pit
+		- Tool: Sunvox
+	- Assets created by team members through art creation tools
+ - Game Balance
+	- Wall Jumping
+		- Wall jumping evolved over the course of feedback from cross plays and external reviews for more ease
+		- Has been a point of interest each cross-play, with most peer-reviews mentioning it
+		- Different iterations tested, with current one being the most liked
+	- Death pit
+		- Cross play reviews were often unable to make it too far, having issues where the pit would rise too fast for them
+		- Death pit speed is now individually adjusted for each level, making some easier or harder
+	- New elements
+		- Cross play reviews often indicated a wish for enemy projectiles and movement based power-ups to introduce new challenges
+		- Peashooter enemy tested and added for a projectile-based enemy
+		- Jumper item introduced as a movement power-up
+	- Overall level testing for fairness and fun through developers and external reviewers, with adjustments made as necessary
+
+### Credits:
+ - Credit DRAGON-STUDIO on pixabay for Epic Dragon Roar
+
 ## Milestone 3
 
 ### Screenshots
@@ -87,8 +132,8 @@ Here, the player has received a grade of A, resulting in rainbow shifting text a
 	- Particle system implemented with particles and particle emitters with customizable attributes given at creation. Particles are rendered with instanced rendering, where the list of particle structs is put into VBO with appropriate divisors to show the size, colour, and position for each individual particle to be used in a single draw call.
 	- Particles used in wall sliding, projectiles, grade A fireworks, and more.
 
-## Credits:
- - Credit DRAGON-STUDIO on pixabat for Fireworks 08 sound effect
+### Credits:
+ - Credit DRAGON-STUDIO on pixabay for Fireworks 08 sound effect
 
 ## Milestone 2
 
