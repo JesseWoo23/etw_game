@@ -834,13 +834,14 @@ void WorldSystem::restart_game() {
 	//player = createPlayer(renderer, vec2(100, -1250));
 	player = createPlayer(renderer, vec2(100, 700));
 
-	//loadLevel(this, renderer, 0, levels_path("tutorial.json"));
+	loadLevel(this, renderer, 0, levels_path("tutorial.json"));
 
     InSpace player_space = registry.inspaces.get(player);
-    //createCage(renderer, player_space.position);
+    createCage(renderer, player_space.position);
+	current_level = 0;
 
-	switch_level(6);
-	current_level = 6;
+	//switch_level(6);
+	//current_level = 6;
 
 	// Start the game timer
 	total_game_time_ms = 0.0f;
@@ -1074,7 +1075,7 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			start = vec2(640, -100);
 			current_level = -5;
-			loadHallway(this, renderer, 5, 6);
+			loadHallway(this, renderer, 5, -496);
 			//loadHallway(this, renderer, 5, -1000); // TO FINAL GRADE ROOM
 			break;
 		}
@@ -1088,6 +1089,7 @@ void WorldSystem::switch_level(int level_number) {
 		case -500: { // tutorial hall 1
 			playMusic(hallway);
 			loadLevel(this, renderer, -500, levels_path("tutorial_hall_1.json"));
+			registry.inspaces.get(player).position = { 100, 750 };
 			start = vec2(640, -100);
 			current_level = -500;
 			break;
@@ -1097,6 +1099,7 @@ void WorldSystem::switch_level(int level_number) {
 			total_score += score;
 			score = 0;
 			loadLevel(this, renderer, -499, levels_path("tutorial_hall_2.json"));
+			registry.inspaces.get(player).position = { 100, 750 };
 			start = vec2(640, -100);
 			current_level = -499;
 			break;
@@ -1106,6 +1109,7 @@ void WorldSystem::switch_level(int level_number) {
 			total_score += score;
 			score = 0;
 			loadLevel(this, renderer, -498, levels_path("tutorial_hall_3.json"));
+			registry.inspaces.get(player).position = { 100, 750 };
 			start = vec2(640, -100);
 			current_level = -498;
 			break;
@@ -1115,8 +1119,19 @@ void WorldSystem::switch_level(int level_number) {
 			total_score += score;
 			score = 0;
 			loadLevel(this, renderer, -498, levels_path("tutorial_hall_4.json"));
+			registry.inspaces.get(player).position = { 100, 750 };
 			start = vec2(640, -100);
 			current_level = -497;
+			break;
+		}
+		case -496: { // tutorial hall 5
+			playMusic(hallway);
+			total_score += score;
+			score = 0;
+			loadLevel(this, renderer, -496, levels_path("tutorial_hall_5.json"));
+			start = vec2(640, -100);
+			registry.inspaces.get(player).position = { 100, 750 };
+			current_level = -496;
 			break;
 		}
 		case -1000: { // final grade room
