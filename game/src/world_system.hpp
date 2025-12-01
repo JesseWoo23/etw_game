@@ -124,6 +124,10 @@ private:
 	Mix_Chunk* level_1_drum_main;
 	Mix_Chunk* level_1_drum_secondary;
 
+	Mix_Chunk* level_2_main;
+	Mix_Chunk* level_2_drum_main;
+	Mix_Chunk* level_2_drum_secondary;
+
 	// sound references
 	Mix_Chunk* chunk_coin1;
 	Mix_Chunk* chunk_coin2;

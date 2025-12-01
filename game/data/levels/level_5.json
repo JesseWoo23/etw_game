@@ -610,5 +610,53 @@
             "upLeft": [50, -2800],
             "bottomRight": [1230, -2000]
         }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 0, 500 ],
+            "bottomRight": [ 200, 800 ],
+            "respawn_point": [ 100, 600 ],
+            "id": 1
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 1080, 200 ],
+            "bottomRight": [ 1100, 600 ],
+            "respawn_point": [ 1150, 500 ],
+            "id": 2
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 700, 200 ],
+            "bottomRight": [ 800, 375 ],
+            "respawn_point": [ 750, 350 ],
+            "id": 3
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 500, -650 ],
+            "bottomRight": [ 600, -500 ],
+            "respawn_point": [ 550, -550 ],
+            "id": 4
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 750, -1000 ],
+            "bottomRight": [ 800, -850 ],
+            "respawn_point": [ 800, -900 ],
+            "id": 5
+        }
+    },
+    {
+        "Checkpoint": {
+            "upLeft": [ 1000, -1800 ],
+            "bottomRight": [ 1300, -1775 ],
+            "respawn_point": [ 950, -1850 ],
+            "id": 6
+        }
     }
 ]
