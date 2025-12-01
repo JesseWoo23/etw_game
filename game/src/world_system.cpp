@@ -839,8 +839,8 @@ void WorldSystem::restart_game() {
     InSpace player_space = registry.inspaces.get(player);
     //createCage(renderer, player_space.position);
 
-	switch_level(6);
-	current_level = 6;
+	switch_level(-2);
+	current_level = -2;
 
 	// Start the game timer
 	total_game_time_ms = 0.0f;
@@ -1314,16 +1314,12 @@ void WorldSystem::handle_collisions()
 					m.blockLeft = true;
 					blockDir = 1;
 					//std::cout << "left" << std::endl;
-					if (registry.turtles.has(entity_other)) {
-				}
 				}
 				if (rightDist == closest)
 				{
 					m.blockRight = true;
 					blockDir = 2;
 					//std::cout << "right" << std::endl;
-					if (registry.turtles.has(entity_other)) {
-				}
 				}
 				if (upDist == closest)
 				{
