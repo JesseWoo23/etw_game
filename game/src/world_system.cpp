@@ -328,7 +328,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	stepIframes(elapsed_ms_since_last_update);
 	stepParticleEmitters(elapsed_ms_since_last_update);
 	stepParticles(elapsed_ms_since_last_update);
-
+	stepTurtles(elapsed_ms_since_last_update);
+	
 	for (Entity entity : registry.deathtimers.entities)
 	{
 		DeathTimer& counter = registry.deathtimers.get(entity);
@@ -751,6 +752,43 @@ void WorldSystem::stepIframes(float elapsed_ms_since_last_update) {
 	}
 }
 
+void WorldSystem::stepTurtles(float elapsed_ms_since_last_update) {
+	for (Entity entity : registry.turtles.entities) {
+		Turtle& turtle = registry.turtles.get(entity);
+		
+		// Update state timer
+		turtle.state_timer_ms -= elapsed_ms_since_last_update;
+		
+		// Check if it's time to switch states
+		if (turtle.state_timer_ms <= 0.0f) {
+			turtle.is_dangerous = !turtle.is_dangerous;
+			
+			// New timer based off state
+			if (turtle.is_dangerous) {
+				turtle.state_timer_ms = turtle.danger_duration_ms;
+				
+				// Switch to dangerous sprite
+				if (registry.renderRequests.has(entity)) {
+					registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::TURTLE_DANGEROUS_1;
+				}
+				if (registry.animations.has(entity)) {
+					registry.animations.get(entity).frames = { TEXTURE_ASSET_ID::TURTLE_DANGEROUS_1 };
+				}
+			} else {
+				turtle.state_timer_ms = turtle.safe_duration_ms;
+				
+				// Switch to safe sprite
+				if (registry.renderRequests.has(entity)) {
+					registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::TURTLE_SAFE_1;
+				}
+				if (registry.animations.has(entity)) {
+					registry.animations.get(entity).frames = { TEXTURE_ASSET_ID::TURTLE_SAFE_1 };
+				}
+			}
+		}
+	}
+}
+
 // Reset the world state to its initial state
 /*
 TODO: encapsulate level generation
@@ -789,8 +827,8 @@ void WorldSystem::restart_game() {
     InSpace player_space = registry.inspaces.get(player);
     //createCage(renderer, player_space.position);
 
-	switch_level(6);
-	current_level = 6;
+	switch_level(-2);
+	current_level = -2;
 
 	// Start the game timer
 	total_game_time_ms = 0.0f;
@@ -1312,6 +1350,44 @@ void WorldSystem::handle_collisions()
                     minor_death(entity_other);
                 }
 				
+			}
+		}
+
+		if (registry.turtles.has(entity) && registry.players.has(entity_other)) {
+			Player& player = registry.players.get(entity_other);
+			Turtle& turtle = registry.turtles.get(entity);
+			InSpace& turtle_is = registry.inspaces.get(entity);
+			InSpace& player_is = registry.inspaces.get(entity_other);
+
+			// Skip all collision interactions if player is invincible (i-frames)
+			if (player.is_invincible) {
+				continue;
+			}
+
+			if (turtle.is_dangerous) {
+				// Dangerous state - any contact kills player
+				minor_death(entity_other);
+			} else {
+				// Safe state - completely harmless
+				bool player_on_top = PhysicsSystem::collideOnTop(entity_other, entity);
+		
+			if (player_on_top) {
+				// Player is on top - can use as platform, turtle keeps moving
+				player.moving_platform = &registry.motions.get(entity);
+				// Turtle continues walking normally - don't stop it
+			} else {
+				// Side collision - temporarily stop turtle movement
+				if (registry.motions.has(entity)) {
+					Motion& turtle_motion = registry.motions.get(entity);
+					// Mark that turtle is being blocked, but store the direction
+					turtle.is_blocked = true;
+					turtle.blocked_direction = (turtle_motion.velocity.x > 0) ? 1 : -1;
+					
+					turtle_motion.velocity.x *= -1;
+					turtle_is.position.x += 10 * -turtle.blocked_direction;
+					turtle_is.scale.x *= -1;
+				}
+			}
 			}
 		}
 

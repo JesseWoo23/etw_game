@@ -92,9 +92,11 @@ enum class TEXTURE_ASSET_ID
 	ACRAB_S_2 = 59,
 	CRAB_S_1 = 60,
 	CRAB_S_2 = 61,
-	TURTLE_SAFE = 62,
-	TURTLE_DANGEROUS = 63,
-	TEXTURE_COUNT = TURTLE_DANGEROUS + 1,
+	TURTLE_SAFE_1 = 62,
+	TURTLE_SAFE_2 = 63,
+	TURTLE_DANGEROUS_1 = 64,
+	TURTLE_DANGEROUS_2 = 65,
+	TEXTURE_COUNT = TURTLE_DANGEROUS_2 + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -301,6 +303,9 @@ struct Turtle
 	float state_timer_ms = 0.0f;
 	float safe_duration_ms = 4000.0f; 
 	float danger_duration_ms = 2000.0f;
+	float normal_speed = 80.0f;
+	bool is_blocked = false;  // True when player is blocking from the side
+	int blocked_direction = -1;
 };
 
 struct Peashooter {

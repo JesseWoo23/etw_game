@@ -116,6 +116,14 @@ bool AISystem::shouldMoveRight(Entity e) {
 void AISystem::turnLeft(Entity e) {
 	if (registry.peashooters.has(e) && registry.inspaces.has(e)) {
 		registry.inspaces.get(e).scale.x = -abs(registry.inspaces.get(e).scale.x);
+
+	} else if (registry.turtles.has(e) && registry.inspaces.has(e)) {
+		// Flip turtle sprite to face left
+		registry.inspaces.get(e).scale.x = -abs(registry.inspaces.get(e).scale.x);
+		if (registry.motions.has(e)) {
+			registry.motions.get(e).velocity.x = -abs(registry.motions.get(e).velocity.x);
+		}
+
 	} else if (registry.motions.has(e)) {
 		registry.motions.get(e).velocity.x = -abs(registry.motions.get(e).velocity.x);
 	}
@@ -124,6 +132,14 @@ void AISystem::turnLeft(Entity e) {
 void AISystem::turnRight(Entity e) {
 	if (registry.peashooters.has(e) && registry.inspaces.has(e)) {
 		registry.inspaces.get(e).scale.x = abs(registry.inspaces.get(e).scale.x);
+	
+	} else if (registry.turtles.has(e) && registry.inspaces.has(e)) {
+		// Flip turtle sprite to face right
+		registry.inspaces.get(e).scale.x = abs(registry.inspaces.get(e).scale.x);
+		if (registry.motions.has(e)) {
+			registry.motions.get(e).velocity.x = abs(registry.motions.get(e).velocity.x);
+		}
+
 	} else if (registry.motions.has(e)) {
 		registry.motions.get(e).velocity.x = abs(registry.motions.get(e).velocity.x);
 	}
@@ -349,9 +365,10 @@ void AISystem::enemyBehaviour(float elapsed_ms) {
 		PeashooterTree->evaluate(entity, conditionMap, actionMap, fActionMap);
 	}
 
+
 	for (Entity entity : registry.turtles.entities)
-	{
-	TurtleTree->evaluate(entity, conditionMap, actionMap, fActionMap);
+	{	
+		TurtleTree->evaluate(entity, conditionMap, actionMap, fActionMap);
 	}
 }
 

@@ -327,19 +327,30 @@ Entity createTurtle(RenderSystem *renderer, vec2 position)
 
 	registry.renderRequests.insert(
 		entity,
-		{ TEXTURE_ASSET_ID::TURTLE_SAFE,
+		{ TEXTURE_ASSET_ID::TURTLE_SAFE_1,
 		 EFFECT_ASSET_ID::TEXTURED,
 		 GEOMETRY_BUFFER_ID::SPRITE });
 
 	auto& anim = registry.animations.emplace(entity);
-	anim.frames = { TEXTURE_ASSET_ID::TURTLE_SAFE };
+	anim.frames = { TEXTURE_ASSET_ID::TURTLE_SAFE_1, };
 	anim.frame_duration_ms = 150.f;
 	anim.timer_ms = 0.f;
 	anim.current_frame = 0;
 	anim.looping = true;
 
 	CMesh& cm = registry.meshes.emplace(entity);
-	cm.triangles = loadMesh(mesh_path("crab.obj"));  // Or create a turtle.obj
+	Triangle t1, t2;
+	// Use normalized coordinates (-1 to 1), will be scaled by entity scale
+	t1.v0 = vec3(-1.0f, -1.0f, 0.0f);
+	t1.v1 = vec3(1.0f, -1.0f, 0.0f);
+	t1.v2 = vec3(1.0f, 1.0f, 0.0f);
+
+	t2.v0 = vec3(-1.0f, -1.0f, 0.0f);
+	t2.v1 = vec3(1.0f, 1.0f, 0.0f);
+	t2.v2 = vec3(-1.0f, 1.0f, 0.0f);
+
+	cm.triangles.push_back(t1);
+	cm.triangles.push_back(t2);
 
 	return entity;
 }
