@@ -117,6 +117,12 @@ class RenderSystem {
 		textures_path("crab_stun2.png"),
 		textures_path("bats1.png"),
 		textures_path("bats2.png"),
+    textures_path("turtle_safe_1.png"),
+		textures_path("turtle_safe_2.png"),
+		textures_path("turtle_safe_3.png"),
+		textures_path("turtle_dangerous_1.png"),
+		textures_path("turtle_dangerous_2.png"),
+		textures_path("turtle_dangerous_3.png")
 	};
 
 	std::array<GLuint, effect_count> effects;

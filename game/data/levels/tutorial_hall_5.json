@@ -1,0 +1,67 @@
+[
+	{
+		"Terrain": {
+			"upLeft": [ 0, 800 ],
+			"bottomRight": [ 1280, 1300 ]
+		}
+	},
+	{
+		"Terrain": {
+			"upLeft": [ 0, -400 ],
+			"bottomRight": [ 50, 800 ]
+		}
+	},
+	{
+		"Terrain": {
+			"upLeft": [ 1230, -400 ],
+			"bottomRight": [ 1280, 800 ]
+		}
+	},
+	{
+		"Terrain": {
+			"upLeft": [ 0, -600 ],
+			"bottomRight": [ 1300, 500 ]
+		}
+	},
+	{
+		"Terrain": {
+			"upLeft": [ 350, 700 ],
+			"bottomRight": [ 375, 800 ]
+		}
+	},
+	{
+		"Terrain": {
+			"upLeft": [ 875, 700 ],
+			"bottomRight": [ 900, 800 ]
+		}
+	},
+	{
+		"Turtle": {
+			"position": [ 600, 750 ]
+		}
+	},
+	{
+		"LevelDoor": {
+			"position": [ 100, 760 ],
+			"color": [ 1, 1, 1 ],
+			"next_level": -5,
+			"door_id": 1
+		}
+	},
+	{
+		"LevelDoor": {
+			"position": [ 1150, 760 ],
+			"color": [ 1, 1, 1 ],
+			"next_level": 6,
+			"door_id": 8
+		}
+	},
+	{
+		"Checkpoint": {
+			"upLeft": [ 50, 500 ],
+			"bottomRight": [ 400, 800 ],
+			"respawn_point": [ 100, 780 ],
+			"id": 1
+		}
+	}
+]

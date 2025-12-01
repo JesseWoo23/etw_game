@@ -73,13 +73,33 @@
   },
   {
     "Terrain": {
-      "upLeft": [ 500, -200 ],
-      "bottomRight": [ 575, -175 ]
+      "upLeft": [ 450, -200 ],
+      "bottomRight": [ 350, -175 ]
+    }
+  },
+
+  {
+    "Terrain": {
+      "upLeft": [ 650, -150 ],
+      "bottomRight": [ 675, -70 ]
+    }
+  },
+
+  {
+    "Terrain": {
+      "upLeft": [ 1075, -150 ],
+      "bottomRight": [ 1050, -70 ]
+    }
+  },
+
+  {
+    "Crab": {
+        "position": [ 350, 635 ]
     }
   },
   {
-    "AggroCrab": {
-        "position": [ 350, 635 ]
+    "Turtle": {
+        "position": [ 950, -110 ]
     }
   },
   {
@@ -94,7 +114,7 @@
   },
   {
     "Peashooter": {
-        "position": [ 550, -230 ]
+        "position": [ 400, -230 ]
     }
   },
   {

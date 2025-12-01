@@ -129,6 +129,10 @@ private:
 	std::unique_ptr<AISystem::DecisionTree> PeashooterTree;
 	std::unique_ptr<AISystem::DecisionTree> makePeashooterDecisionTree();
 
+	std::unique_ptr<DecisionTree> TurtleTree;
+	std::unique_ptr<AISystem::DecisionTree> makeTurtleDecisionTree();
+
+
 	void enemyBehaviour(float elapsed_ms);
 	
 public:

@@ -73,6 +73,7 @@ private:
 	void stepIframes(float elapsed_ms_since_last_update);
 	void stepParticleEmitters(float elapsed_ms_since_last_update);
 	void stepParticles(float elapsed_ms_since_last_update);
+	void stepTurtles(float elapsed_ms_since_last_update);
 	// camera update
 	void update_camera(float elapsed_ms_since_last_update);
 

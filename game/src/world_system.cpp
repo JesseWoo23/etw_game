@@ -421,7 +421,8 @@ bool WorldSystem::step(float elapsed_ms_since_last_update)
 	stepIframes(elapsed_ms_since_last_update);
 	stepParticleEmitters(elapsed_ms_since_last_update);
 	stepParticles(elapsed_ms_since_last_update);
-
+	stepTurtles(elapsed_ms_since_last_update);
+	
 	for (Entity entity : registry.deathtimers.entities)
 	{
 		DeathTimer& counter = registry.deathtimers.get(entity);
@@ -846,6 +847,55 @@ void WorldSystem::stepIframes(float elapsed_ms_since_last_update) {
 	}
 }
 
+void WorldSystem::stepTurtles(float elapsed_ms_since_last_update) {
+	for (Entity entity : registry.turtles.entities) {
+		Turtle& turtle = registry.turtles.get(entity);
+		Motion& turtle_m = registry.motions.get(entity);
+
+		if (turtle_m.velocity.x == 0) 
+		{
+			turtle_m.velocity.x = turtle.blocked_direction * -80.f;	
+		}
+		
+		// Update state timer
+		turtle.state_timer_ms -= elapsed_ms_since_last_update;
+		
+		// Check if it's time to switch states
+		if (turtle.state_timer_ms <= 0.0f) {
+			turtle.is_dangerous = !turtle.is_dangerous;
+			
+			// New timer based off state
+			if (turtle.is_dangerous) {
+				turtle.state_timer_ms = turtle.danger_duration_ms;
+				
+				// Switch to dangerous sprite
+				if (registry.renderRequests.has(entity)) {
+					registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::TURTLE_DANGEROUS_1;
+				}
+				if (registry.animations.has(entity)) {
+					registry.animations.get(entity).frames = { TEXTURE_ASSET_ID::TURTLE_DANGEROUS_1,
+															   TEXTURE_ASSET_ID::TURTLE_DANGEROUS_2,
+															   TEXTURE_ASSET_ID::TURTLE_DANGEROUS_3 };
+				}
+				
+			} else {
+				turtle.state_timer_ms = turtle.safe_duration_ms;
+				
+				// Switch to safe sprite
+				if (registry.renderRequests.has(entity)) {
+					registry.renderRequests.get(entity).used_texture = TEXTURE_ASSET_ID::TURTLE_SAFE_1;
+				}
+				if (registry.animations.has(entity)) {
+					registry.animations.get(entity).frames = { TEXTURE_ASSET_ID::TURTLE_SAFE_1,
+															   TEXTURE_ASSET_ID::TURTLE_SAFE_2,
+															   TEXTURE_ASSET_ID::TURTLE_SAFE_3 };
+				}
+				
+			}
+		}
+	}
+}
+
 // Reset the world state to its initial state
 /*
 TODO: encapsulate level generation
@@ -1120,7 +1170,7 @@ void WorldSystem::switch_level(int level_number) {
 			playMusic(hallway);
 			start = vec2(640, -100);
 			current_level = -5;
-			loadHallway(this, renderer, 5, 6);
+			loadHallway(this, renderer, 5, -496);
 			//loadHallway(this, renderer, 5, -1000); // TO FINAL GRADE ROOM
 			break;
 		}
@@ -1134,6 +1184,7 @@ void WorldSystem::switch_level(int level_number) {
 		case -500: { // tutorial hall 1
 			playMusic(hallway);
 			loadLevel(this, renderer, -500, levels_path("tutorial_hall_1.json"));
+			registry.inspaces.get(player).position = { 100, 750 };
 			start = vec2(640, -100);
 			current_level = -500;
 			break;
@@ -1143,6 +1194,7 @@ void WorldSystem::switch_level(int level_number) {
 			total_score += score;
 			score = 0;
 			loadLevel(this, renderer, -499, levels_path("tutorial_hall_2.json"));
+			registry.inspaces.get(player).position = { 100, 750 };
 			start = vec2(640, -100);
 			current_level = -499;
 			break;
@@ -1152,6 +1204,7 @@ void WorldSystem::switch_level(int level_number) {
 			total_score += score;
 			score = 0;
 			loadLevel(this, renderer, -498, levels_path("tutorial_hall_3.json"));
+			registry.inspaces.get(player).position = { 100, 750 };
 			start = vec2(640, -100);
 			current_level = -498;
 			break;
@@ -1161,11 +1214,22 @@ void WorldSystem::switch_level(int level_number) {
 			total_score += score;
 			score = 0;
 			loadLevel(this, renderer, -498, levels_path("tutorial_hall_4.json"));
+			registry.inspaces.get(player).position = { 100, 750 };
 			start = vec2(640, -100);
 
 			//createBat(renderer, { 600, 500 }, { 800, 500 }, { 700, 600 });
 
 			current_level = -497;
+			break;
+		}
+		case -496: { // tutorial hall 5
+			playMusic(hallway);
+			total_score += score;
+			score = 0;
+			loadLevel(this, renderer, -496, levels_path("tutorial_hall_5.json"));
+			start = vec2(640, -100);
+			registry.inspaces.get(player).position = { 100, 750 };
+			current_level = -496;
 			break;
 		}
 		case -1000: { // final grade room
@@ -1347,7 +1411,7 @@ void WorldSystem::handle_collisions()
 
 			if (registry.motions.has(entity_other))
 			{
-				// std::cout << "hit" << std::endl;
+				// std::cout << "hit" << std::endl;	
 
 				Terrain &t = registry.terrains.get(entity);
 				InSpace &is = registry.inspaces.get(entity_other);
@@ -1417,6 +1481,43 @@ void WorldSystem::handle_collisions()
                     minor_death(entity_other);
                 }
 				
+			}
+		}
+
+		if (registry.turtles.has(entity) && registry.players.has(entity_other)) {
+			Player& player = registry.players.get(entity_other);
+			Turtle& turtle = registry.turtles.get(entity);
+			InSpace& turtle_is = registry.inspaces.get(entity);
+			InSpace& player_is = registry.inspaces.get(entity_other);
+			//printf("Turtle Collision");
+
+			// Skip all collision interactions if player is invincible (i-frames)
+			if (player.is_invincible) {
+				continue;
+			}
+
+			if (turtle.is_dangerous) {
+				// Dangerous state - any contact kills player
+				minor_death(entity_other);
+			} else {
+				// Safe state - completely harmless
+				bool player_on_top = PhysicsSystem::collideOnTop(entity_other, entity);
+		
+			if (player_is.position.y < turtle_is.position.y && player_is.position.x < turtle_is.position.x + abs(turtle_is.scale.x) / 2 - 35
+				&& player_is.position.x > turtle_is.position.x - abs(turtle_is.scale.x) / 2 + 35) {
+				//std::cout << "safe hit" << std::endl;
+				player.moving_platform = &registry.motions.get(entity);
+			} else {
+				// Side collision - temporarily stop turtle movement
+				if (registry.motions.has(entity)) {
+					Motion& turtle_motion = registry.motions.get(entity);
+					// Mark that turtle is being blocked, but store the direction
+					turtle.is_blocked = true;
+					turtle.blocked_direction = (turtle_motion.velocity.x > 0) ? 1 : -1;
+					
+					turtle_motion.velocity.x = 0;
+				}
+			}
 			}
 		}
 

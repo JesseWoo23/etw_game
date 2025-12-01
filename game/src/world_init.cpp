@@ -299,6 +299,65 @@ Entity createAggroCrab(RenderSystem* renderer, vec2 position)
 	return entity;
 }
 
+Entity createTurtle(RenderSystem *renderer, vec2 position)
+{
+	auto entity = Entity();
+
+	Mesh& mesh = renderer->getMesh(GEOMETRY_BUFFER_ID::SPRITE);
+	registry.meshPtrs.emplace(entity, &mesh);
+
+	auto &motion = registry.motions.emplace(entity);
+	auto &is = registry.inspaces.emplace(entity);
+
+	is.angle = 0.f;
+	motion.velocity = {-80, 0};
+	is.position = position;
+
+	auto &terrain = registry.terrains.emplace(entity);
+	terrain.bottomRight = {position.x + (std::abs(TURTLE_WIDTH) / 2), position.y + (std::abs(TURTLE_HEIGHT) / 2)};
+	terrain.upLeft = {position.x - (std::abs(TURTLE_WIDTH) / 2), position.y - (std::abs(TURTLE_HEIGHT) / 2)};
+
+	// Add turtle component - starts in safe state
+	Turtle& turtle = registry.turtles.emplace(entity);
+	turtle.is_dangerous = false;
+	turtle.state_timer_ms = turtle.safe_duration_ms;
+
+	// Setting initial values
+	is.scale = vec2({TURTLE_WIDTH, TURTLE_HEIGHT});
+
+	registry.renderRequests.insert(
+		entity,
+		{ TEXTURE_ASSET_ID::TURTLE_SAFE_1,
+		 EFFECT_ASSET_ID::TEXTURED,
+		 GEOMETRY_BUFFER_ID::SPRITE });
+
+	auto& anim = registry.animations.emplace(entity);
+	anim.frames = { TEXTURE_ASSET_ID::TURTLE_SAFE_1,
+					TEXTURE_ASSET_ID::TURTLE_SAFE_2,
+					TEXTURE_ASSET_ID::TURTLE_SAFE_3
+					};
+	anim.frame_duration_ms = 150.f;
+	anim.timer_ms = 0.f;
+	anim.current_frame = 0;
+	anim.looping = true;
+
+	CMesh& cm = registry.meshes.emplace(entity);
+	Triangle t1, t2;
+	// Use normalized coordinates (-1 to 1), will be scaled by entity scale
+	t1.v0 = vec3(-1.0f, -1.0f, 0.0f);
+	t1.v1 = vec3(1.0f, -1.0f, 0.0f);
+	t1.v2 = vec3(1.0f, 1.0f, 0.0f);
+
+	t2.v0 = vec3(-1.0f, -1.0f, 0.0f);
+	t2.v1 = vec3(1.0f, 1.0f, 0.0f);
+	t2.v2 = vec3(-1.0f, 1.0f, 0.0f);
+
+	cm.triangles.push_back(t1);
+	cm.triangles.push_back(t2);
+
+	return entity;
+}
+
 Entity createPlayer(RenderSystem *renderer, vec2 position)
 {
 	// Reserve en entity
