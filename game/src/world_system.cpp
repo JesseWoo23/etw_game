@@ -137,11 +137,17 @@ GLFWwindow *WorldSystem::create_window()
 	level_1_main = Mix_LoadWAV(audio_path("level_1_main.wav").c_str());
 	level_1_drum_main = Mix_LoadWAV(audio_path("level_1_drum_main.wav").c_str());
 	level_1_drum_secondary = Mix_LoadWAV(audio_path("level_1_drum_secondary.wav").c_str());
+	level_2_main = Mix_LoadWAV(audio_path("level_2_main.wav").c_str());
+	level_2_drum_main = Mix_LoadWAV(audio_path("level_2_drum_main.wav").c_str());
+	level_2_drum_secondary = Mix_LoadWAV(audio_path("level_2_drum_secondary.wav").c_str());
 
 	checkSound(tutorial_main);
 	checkSound(level_1_main);
 	checkSound(level_1_drum_main);
 	checkSound(level_1_drum_secondary);
+	checkSound(level_2_main);
+	checkSound(level_2_drum_main);
+	checkSound(level_2_drum_secondary);
 	
 	chunk_coin1 = Mix_LoadWAV(audio_path("coin1.wav").c_str());
 	chunk_coin2 = Mix_LoadWAV(audio_path("coin2.wav").c_str());
@@ -195,7 +201,8 @@ void WorldSystem::checkSound(Mix_Chunk* sound) {
 
 enum MUSIC {
 	hallway,
-	level
+	levelOne,
+	levelTwo
 };
 
 static constexpr int MUSIC_CHANNEL_MAIN = 28;
@@ -247,11 +254,21 @@ void WorldSystem::playMusic(int id) {
 			Mix_PlayMusic(calm_music, -1);
 		}
 	}
-	else if (id == level) {
+	else if (id == levelOne) {
 		if (level_1_main && level_1_drum_main && level_1_drum_secondary) {
 			Mix_PlayChannel(MUSIC_CHANNEL_MAIN, level_1_main, -1);
 			Mix_PlayChannel(MUSIC_CHANNEL_DRUMONE, level_1_drum_main, -1);
 			Mix_PlayChannel(MUSIC_CHANNEL_DRUMTWO, level_1_drum_secondary, -1);
+		}
+		else {
+			Mix_PlayMusic(level_music, -1);
+		}
+	}
+	else if (id == levelTwo) {
+		if (level_2_main && level_2_drum_main && level_2_drum_secondary) {
+			Mix_PlayChannel(MUSIC_CHANNEL_MAIN, level_2_main, -1);
+			Mix_PlayChannel(MUSIC_CHANNEL_DRUMONE, level_2_drum_main, -1);
+			Mix_PlayChannel(MUSIC_CHANNEL_DRUMTWO, level_2_drum_secondary, -1);
 		}
 		else {
 			Mix_PlayMusic(level_music, -1);
@@ -867,8 +884,8 @@ void WorldSystem::restart_game() {
     InSpace player_space = registry.inspaces.get(player);
     //createCage(renderer, player_space.position);
 
-	switch_level(6);
-	current_level = 6;
+	switch_level(0);
+	current_level = 0;
 
 	// Start the game timer
 	total_game_time_ms = 0.0f;
@@ -983,7 +1000,7 @@ void WorldSystem::switch_level(int level_number) {
 			current_level = 1;
             break;
 		case 2: {
-			playMusic(level);
+			playMusic(levelOne);
 			coins = 0;
 			score = 0;
 			
@@ -1000,7 +1017,7 @@ void WorldSystem::switch_level(int level_number) {
 			break;
 		}
 		case 3: {
-			playMusic(level);
+			playMusic(levelOne);
 			coins = 0;
 			score = 0;
 			
@@ -1014,7 +1031,7 @@ void WorldSystem::switch_level(int level_number) {
 			break;
 		}
 		case 4: {
-			playMusic(level);
+			playMusic(levelOne);
 			coins = 0;
 			score = 0;
 			
@@ -1027,7 +1044,7 @@ void WorldSystem::switch_level(int level_number) {
 			break;
 		}
 		case 5: {
-			playMusic(level);
+			playMusic(levelTwo);
 			coins = 0;
 			score = 0;
 			loadLevel(this, renderer, 4, levels_path("level_4.json"));
@@ -1039,7 +1056,7 @@ void WorldSystem::switch_level(int level_number) {
 			break;
 		}
 		case 6: {
-			playMusic(level);
+			playMusic(levelTwo);
 			coins = 0;
 			score = 0;
 			loadLevel(this, renderer, 5, levels_path("level_5.json"));

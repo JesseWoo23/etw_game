@@ -201,7 +201,7 @@
     },
     {
         "Terrain": {
-            "upLeft": [750, -900],
+            "upLeft": [750, -1000],
             "bottomRight": [850, -650]
         }
     },
@@ -310,12 +310,6 @@
         "Terrain": {
             "upLeft": [475, -1450],
             "bottomRight": [1230, -1425]
-        }
-    },
-    {
-        "Terrain": {
-            "upLeft": [825, -1525],
-            "bottomRight": [850, -1450]
         }
     },
     {
