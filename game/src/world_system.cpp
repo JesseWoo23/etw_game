@@ -1329,16 +1329,12 @@ void WorldSystem::handle_collisions()
 					m.blockLeft = true;
 					blockDir = 1;
 					//std::cout << "left" << std::endl;
-					if (registry.turtles.has(entity_other)) {
-				}
 				}
 				if (rightDist == closest)
 				{
 					m.blockRight = true;
 					blockDir = 2;
 					//std::cout << "right" << std::endl;
-					if (registry.turtles.has(entity_other)) {
-				}
 				}
 				if (upDist == closest)
 				{
