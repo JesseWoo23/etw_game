@@ -31,6 +31,8 @@ const float CLOUD_WIDTH = 150.0f;
 const float CLOUD_HEIGHT = 100.0f;
 const float STAR_WIDTH = 32.0f;
 const float STAR_HEIGHT = 32.0f;
+const float TURTLE_WIDTH = 140.0f;
+const float TURTLE_HEIGHT = 70.0f;
 
 Entity createDoor(RenderSystem *renderer, vec2 ul, vec2 br, int button_id, vec3 color, float open_speed, float close_speed);
 Entity createTerrain(RenderSystem *renderer, vec2 ul, vec2 br);
@@ -66,3 +68,4 @@ Entity createBlueSkyBackground(RenderSystem* renderer, float parallax, float dar
 Entity createCloud(RenderSystem* renderer, vec2 position, float alpha);
 Entity createStar(RenderSystem* renderer, vec2 position, float alpha);
 Entity createBlueSkyTerrain(RenderSystem* renderer, vec2 ul, vec2 br, vec3 color);
+Entity createTurtle(RenderSystem* renderer, vec2 position);

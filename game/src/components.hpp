@@ -92,7 +92,9 @@ enum class TEXTURE_ASSET_ID
 	ACRAB_S_2 = 59,
 	CRAB_S_1 = 60,
 	CRAB_S_2 = 61,
-	TEXTURE_COUNT = CRAB_S_2 + 1,
+	TURTLE_SAFE = 62,
+	TURTLE_DANGEROUS = 63,
+	TEXTURE_COUNT = TURTLE_DANGEROUS + 1,
 };
 const int texture_count = (int)TEXTURE_ASSET_ID::TEXTURE_COUNT;
 
@@ -291,6 +293,14 @@ struct Slime
 	SlimeState state = SlimeState::HORIZONTAL_LEFT;
 	vec2 destination = {0, 0};           // Current destination point
 	int wall_side = -1;
+};
+
+struct Turtle
+{
+	bool is_dangerous = false;
+	float state_timer_ms = 0.0f;
+	float safe_duration_ms = 4000.0f; 
+	float danger_duration_ms = 2000.0f;
 };
 
 struct Peashooter {

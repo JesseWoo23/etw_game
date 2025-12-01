@@ -54,6 +54,8 @@ public:
 	ComponentContainer<Cloud> clouds;
 	ComponentContainer<Star> stars;
 	ComponentContainer<Opacity> opacities;
+	ComponentContainer<Turtle> turtles;
+
 	// constructor that adds all containers for looping over them
 	// IMPORTANT: Don't forget to add any newly added containers!
 	ECSRegistry()
@@ -99,6 +101,8 @@ public:
 		registry_list.push_back(&clouds);
 		registry_list.push_back(&stars);
 		registry_list.push_back(&opacities);
+		registry_list.push_back(&turtles);
+
 	}
 
 	void clear_all_components()
@@ -120,6 +124,8 @@ public:
 		doors.clear();
 		buttons.clear();
 		bakedtexts.clear();
+		turtles.clear();
+
 		/* motions.clear();
 		collisions.clear();
 		players.clear();
