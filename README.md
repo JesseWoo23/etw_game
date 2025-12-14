@@ -1,6 +1,6 @@
 # team04
 
-Escape the Wizard, by JUMP.KT
+Escape the Wizard, by JUMP.KT.
 
 Members:
 - Jesse Woo (39616545)
